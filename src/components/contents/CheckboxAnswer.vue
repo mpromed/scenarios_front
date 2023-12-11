@@ -1,0 +1,91 @@
+<template>
+  <li>
+    <div class="answer-checkbox">
+      <div class="answer-checkbox-container">
+        <div
+          :class="{
+            'white-checkbox': !isChecked,
+            'purple-checkbox': isChecked,
+            'cursor-pointer': !isDisable            
+          }"
+          class="answer-checkbox-rectangle"
+        >
+          <img v-if="isChecked" src="@/assets/images/answerCheckMark.svg" alt="check mark" />
+        </div>
+      </div>
+
+      <div
+        v-html="answerText"
+        :class="{ 'cursor-pointer': !isDisable }"
+        class="answer-checkbox-text"
+      ></div>
+    </div>
+  </li>
+</template>
+
+<script setup>
+const props = defineProps({
+  isChecked: { type: Boolean, default: false },
+  isDisable: { type: Boolean, default: false },
+  answerText: { type: String, default: '' }
+})
+</script>
+
+<style scoped>
+li {
+  list-style-type: none;
+}
+
+/* Ответы чекбоксами */
+.disable-element{
+  pointer-events: none;
+}
+
+.answer-checkbox {
+  display: flex;
+}
+.answer-checkbox-container {
+  display: flex;
+  align-items: center;
+}
+.answer-checkbox-rectangle {
+  width: 25px;
+  height: 25px;        
+  border: 1px solid #121717;
+  border-radius: 3px;
+  position: relative;
+}
+.cursor-pointer {
+  cursor: pointer;
+}
+.white-checkbox {
+  background: #ffffff;
+}
+.purple-checkbox {
+  background: #5735AC;
+}
+.answer-check-mark {
+  position: absolute;
+}
+.answer-checkbox-text {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 24px;
+  color: #121717;
+  padding-left: 25px;
+  user-select: none;
+}
+
+@media screen and (max-width: 480px){
+  /* .answer-checkbox-rectangle {
+    width: 20px;
+    height: 20px;
+  } */
+  .answer-checkbox-text{
+    font-size: 16px;
+    padding-left: 10px;
+  }
+}
+</style>

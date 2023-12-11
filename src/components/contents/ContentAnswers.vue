@@ -1,0 +1,145 @@
+<template>
+  <div class="content-answers">
+    <div v-if="props.componentData.hints">
+      <div v-html="props.componentData.hintText" class="answers-hint-text"></div>
+    </div>
+
+    <ul v-if="props.componentData.answersButtonType === 'checkboxes'" class="answers-checkboxes-list">
+      <CheckboxAnswer
+        v-for="(answer, index) in props.componentData.answersList"
+        :key="index"
+        :answerText="answer.answerText"
+        :isChecked="answer.isChecked ? true : false"
+        :isDisable = "props.componentData.isComplete? true : false"
+        @click="switchAnswer(index)"
+        class="answers-checkboxes-list-iiem"
+      />
+    </ul>
+
+    <div v-if="props.componentData.answersButtonType === 'buttons'" class="answers-buttons-list">
+      <ButtonAnswer
+        v-for="(answer, index) in props.componentData.answersList"
+        :answerText="answer.answerText"
+        :isChecked="answer.isChecked ? true : false"
+        @click="switchAnswer(index)"
+        class="answers-buttons-list-iiem"
+      />
+    </div>
+  </div>
+</template>
+
+<script setup>
+// import { ref} from 'vue'
+import ButtonAnswer from '@/components/contents/ButtonAnswer.vue'
+import CheckboxAnswer from '@/components/contents/CheckboxAnswer.vue'
+const props = defineProps(['componentData'])
+
+// const columnNumbers = ref("")
+// if (props.componentData.answersButtonType === 'checkboxes') {
+//   columnNumbers = "repeat(1, minmax(0, 1fr))"
+// }
+// else {
+//   columnNumbers = "repeat(2, minmax(0, 1fr))"
+// }
+
+
+const switchAnswer = (index) => {
+  if (props.componentData.isComplete) {
+    return
+  }
+  if (props.componentData.multiple) {
+    if (props.componentData.answersList[index].isChecked) {
+      props.componentData.answersList[index].isChecked = false
+    } else {
+      props.componentData.answersList[index].isChecked = true
+    }
+  } else {
+    for (let i = 0; i < props.componentData.answersList.length; i++) {
+      props.componentData.answersList[i].isChecked = false
+    }
+    props.componentData.answersList[index].isChecked = true
+  }
+}
+</script>
+
+<style>
+.answers-checkboxes-list{
+  padding-top: 20px;
+  padding-left: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 40px;
+  row-gap: 10px;
+  justify-items: stretch;
+  width: 80%;
+}
+.answers-buttons-list{
+  padding-top: 20px;
+  padding-bottom: 30px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 20px;
+  column-gap: 40px;
+  /* width: 800px; */
+  justify-items: stretch;
+  width: 90%;
+}
+.answers-buttons-list-iiem{
+  min-height: 78px;
+  border: 1px solid #787D7F;
+  display: flex;
+  align-items: center;
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 19px;
+  line-height: 23px;
+  color: #121717;
+  /* transition-duration: 300ms; */
+  user-select: none;
+
+  /* justify-self: stretch; */
+}
+.answers-checkboxes-list-iiem{
+  padding-bottom: 25px;
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 29px;
+  color: #121717;  
+}
+.content-answers{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  flex-grow: 1;
+  width: 100%;
+}
+.answers-hint-text{
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 29px;
+  text-align: center;
+  color: #5735AC;
+}
+
+@media screen and (max-width: 480px){
+  .answers-hint-text{
+    font-size: 18px;
+  }
+  .answers-buttons-list{
+    column-gap: 10px;    
+    row-gap: 10px;
+    /* grid-template-columns: v-bind(columnNumbers); */
+    
+  }
+  .answers-buttons-list-iiem{
+    font-size: 14px;
+    word-wrap: break-word;
+  }
+}
+</style>

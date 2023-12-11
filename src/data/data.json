@@ -1,0 +1,1038 @@
+{
+  "data": {
+    "data": {
+      "id": 1,
+      "body": {
+        "testStyle":{
+          "wrapperStyle": {
+            "backgroundURL": "@/assets/images/bg_office_small.jpg"            
+          },
+          "containerStyle": {
+            "backgroundColor": "white",
+            "widthPercent": 80,
+            "maxHeightPercent": 90,
+            "minHeightPercent": 50,
+            "paddingTopPx": 40,
+            "paddingBottomPx": 40,
+            "paddingLeftPx": 40,
+            "paddingRightPx": 40
+          }
+        }
+      },
+      "questions": [
+        {
+          "seq_no": 0,
+          "internal_id": 1,
+          "body": {
+            "globalStyles": {},
+            "name": "1 Вопрос",
+            "content": [
+              {
+                "id": 1,
+                "componentName": "ContentTitle",
+                "componentData": {
+                  "title": "<h2>Заголовок"                  
+                },
+                "componentStyle": {
+
+                }
+              },
+              {
+                "id": 55,
+                "componentName": "ContentImagesAnswers",
+                "componentData": {
+                  "imagesData":{
+                    "imagesWidthPercent": 100,
+                    "imagesList": [
+                      {
+                        "imageURL": "cup.svg",
+                        "label": ""
+                      }
+                    ]                  
+                  },
+                  "textData": {
+                    "text": "texttexttexttexttext texttext text"
+                  },
+                  "answersData": {
+                    "multiple": false,
+                    "answersButtonType": "buttons",
+                    "hints": false,
+                    "totalHints": 1,
+                    "hintText": "",
+                    "hintWarning": {
+                      "text": "Будет дана подсказка",
+                      "color": "",
+                      "image": {
+                            "label": "",
+                            "imageURL": ""
+                          },
+                      "showTime": 0,
+                      "buttons": [
+                        {
+                          "buttonName": "Закрыть",
+                          "action": {
+                            "name": "closeModalWarning"
+                          }
+                        }
+                      ]
+                    },
+          
+                    "warnings": true,
+                    "allCorrect": {
+                      "text": "Все верно",
+                      "color": "",
+                      "image": {
+                            "label": "",
+                            "imageURL": ""
+                          },
+                      "showTime": 0,
+                      "buttons": [
+                        {
+                          "buttonName": "Закрыть",
+                          "action": {
+                            "name": "closeModalWarning"
+                          }
+                        }
+                      ]
+                    },
+                    "allInorrectPartlyIncorrect": {
+                      "text": "Неверно, скорректируйте»",
+                      "color": "",
+                      "image": {
+                            "label": "",
+                            "imageURL": ""
+                          },
+                      "showTime": 0,
+                      "buttons": [
+                        {
+                          "buttonName": "Закрыть",
+                          "action": {
+                            "name": "closeModalWarning"
+                          }
+                        }
+                      ]
+                    },
+                    "partlyCorrect": {
+                      "text": "Не все верные отмечены",
+                      "color": "",
+                      "image": {
+                            "label": "",
+                            "imageURL": ""
+                          },
+                      "showTime": 0,
+                      "buttons": [
+                        {
+                          "buttonName": "Закрыть",
+                          "action": {
+                            "name": "closeModalWarning"
+                          }
+                        }
+                      ]
+                    },
+                    "partlyCorrectpartlyIncorrect": {
+                      "text": "Не все верные отмечены, отмечены лишние пункты",
+                      "color": "",
+                      "image": {
+                            "label": "",
+                            "imageURL": ""
+                          },
+                      "showTime": 0,
+                      "buttons": [
+                        {
+                          "buttonName": "Закрыть",
+                          "action": {
+                            "name": "closeModalWarning"
+                          }
+                        }
+                      ]
+                    },
+                    "allCorrectPartlyIncorrect": {
+                      "text": "Отмечены лишние пункты",
+                      "color": "",
+                      "image": {
+                            "label": "",
+                            "imageURL": ""
+                          },
+                      "showTime": 0,
+                      "buttons": [
+                        {
+                          "buttonName": "Закрыть",
+                          "action": {
+                            "name": "closeModalWarning"
+                          }
+                        }
+                      ]
+                    },
+                    "combinationOfAnswers": [],                   
+                    "answersList": [
+                      {
+                        "answerText": "Вопрос 1",
+                        "isRight": false,
+                        "notRequired": false
+                      },
+                      {
+                        "answerText": "Вопрос 2",
+                        "isRight": false,
+                        "notRequired": false
+                      },
+                      {
+                        "answerText": "Вопрос 3",
+                        "isRight": true,
+                        "notRequired": false
+                      },
+                      {
+                        "answerText": "Вопрос 4",
+                        "isRight": true,
+                        "notRequired": false
+                      }
+                    ]
+                  }
+                  
+                }
+              },
+              {
+                "id": 77,
+                "componentName": "СontentPercentInfo",
+                "componentData": {
+                  "text" : "Только пользователей сумели пройти этот сценарий с первого раза!",
+                  "firstPercent" : 60,
+                  "secondPercent" : 80,
+                  "image": {
+                    "label": "",
+                    "imageURL": "cup.svg"
+                  }
+                }
+              },
+              {
+                "id": 2,
+                "componentName": "ContentAcceptCheckbox",
+                "componentData": {
+                  "isAccepted": false,
+                  "text": "Принимаю",
+                  "checkQuestion":true,
+                  "styleType": 1,
+                  "warningParameters": {
+                    "text": "Нажмите Принимаю",
+                    "color": "red",
+                    "image": "",
+                    "showTime": 0,
+                    "buttons": [
+                      {
+                        "buttonName": "Закрыть",
+                        "action": {
+                          "name": "closeModalWarning"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": 7,
+                "componentName": "ContentButtons",
+                "componentData": {
+                  "buttonsList": [
+                    {
+                      "buttonName": "Назад",
+                      "action": {
+                        "name": "previous"
+                      }
+                    },
+                    {
+                      "buttonName": "Далее",
+                      "action": {
+                        "name": "next",
+                        "checkQuestion": true
+                      }
+                    },
+                    {
+                      "buttonName": "Перейти к 3 шагу",
+                      "action": {
+                        "name": "moveToStep",
+                        "internalId": 3
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "seq_no": 1,
+          "internal_id": 1,
+          "body": {
+            "globalStyles": {},
+            "name": "1 Вопрос",
+            "content": [
+              {
+                "id": 1,
+                "componentName": "ContentAcceptCheckbox",
+                "componentData": {
+                  "isAccept": false,
+                  "text": "Принимаю",
+                  "checkQuestion":true,
+                  "styleType": 1,
+                  "acceptCheckboxWarning": {
+                    "text": "Нажмите Принимаю",
+                    "color": "red",
+                    "image": "",
+                    "showTime": 0,
+                    "buttons": [
+                      {
+                        "buttonName": "Закрыть",
+                        "action": {
+                          "name": "closeModalWarning"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": 2,
+                "componentName": "ContentTitle",
+                "componentData": {
+                  "title": "<h2>Общая информация111",
+                  "styleType": 1
+                }
+              },
+              {
+                "id": 3,
+                "componentName": "ContentSubtitle",
+                "componentData": {
+                  "subtitle": "<h3>Подзаголовок",
+                  "styleType": 1
+                }
+              },
+              {
+                "id": 4,
+                "componentName": "ContentImages",
+                "componentData": {
+                  "imagesWidthPercent": 100,
+                  "imagesList": [
+                    {"name": "congress1/result2.jpg",
+                    "label": "Рис.1"
+                    },
+                    {"name": "congress1/result2.jpg",
+                    "label": "Рис.2"
+                    }
+                  ]                  
+                }
+              },
+              {
+                "id": 5,
+                "componentName": "ContentText",
+                "componentData": {
+                  "text": "<p>Тестовый текст Тестовый текст Тестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текст<p>Тестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текст",
+                  "styleType": 1
+                }
+              },
+              {
+                "id": 6,
+                "componentName": "ContentAnswers",
+                "componentData": {
+                  "multiple": true,
+                  "answersButtonType": "answers",
+                  "hints": true,
+                  "totalHints": 3,
+                  "hintText": "Текст для подсказки",
+                  
+                  "hintWarning": {
+                    "text": "Будет дана подсказка",
+                    "color": "red",
+                    "image": "correct.svg",
+                    "showTime": 0,
+                    "buttons": [
+                      {
+                        "buttonName": "Закрыть",
+                        "action": {
+                          "name": "closeModalWarning"
+                        }
+                      }
+                    ]
+                  },
+
+                  "warnings": true,
+                  
+                    "allCorrect": {
+                      "text": "Все верно",
+                      "color": "red",
+                      "image": "correct.svg",
+                      "showTime": 0,
+                      "buttons": [
+                        {
+                          "buttonName": "Закрыть",
+                          "action": {
+                            "name": "closeModalWarning"
+                          }
+                        }
+                      ]
+                    },
+                    "allInorrectPartlyIncorrect": {
+                      "text": "Неверно, скорректируйте»",
+                      "color": "red",
+                      "image": "correct.svg",
+                      "showTime": 0,
+                      "buttons": [
+                        {
+                          "buttonName": "Закрыть",
+                          "action": {
+                            "name": "closeModalWarning"
+                          }
+                        }
+                      ]
+                    },
+                    "partlyCorrect": {
+                      "text": "Не все верные отмечены",
+                      "color": "red",
+                      "image": "correct.svg",
+                      "showTime": 0,
+                      "buttons": [
+                        {
+                          "buttonName": "Закрыть",
+                          "action": {
+                            "name": "closeModalWarning"
+                          }
+                        }
+                      ]
+                    },
+                    "partlyCorrectpartlyIncorrect": {
+                      "text": "Не все верные отмечены, отмечены лишние пункты",
+                      "color": "red",
+                      "image": "correct.svg",
+                      "showTime": 0,
+                      "buttons": [
+                        {
+                          "buttonName": "Закрыть",
+                          "action": {
+                            "name": "closeModalWarning"
+                          }
+                        }
+                      ]
+                    },
+                    "allCorrectPartlyIncorrect": {
+                      "text": "Отмечены лишние пункты",
+                      "color": "red",
+                      "image": "correct.svg",
+                      "showTime": 0,
+                      "buttons": [
+                        {
+                          "buttonName": "Закрыть",
+                          "action": {
+                            "name": "closeModalWarning"
+                          }
+                        }
+                      ]
+                    },
+                    "combinationOfAnswers": [
+                      {
+                        "name": "1,2",
+                        "isCorrect": true,
+                        "combinationWarning": {
+                          "text": "Комбинация 1",
+                          "color": "red",
+                          "image": "correct.svg",
+                          "showTime": 0,
+                          "buttons": [
+                            {
+                              "buttonName": "Закрыть",
+                              "action": {
+                                "name": "closeModalWarning"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "3,4,5",
+                        "isCorrect": false,
+                        "combinationWarning": {
+                          "text": "Комбинация 2",
+                          "color": "red",
+                          "image": "correct.svg",
+                          "showTime": 0,
+                          "buttons": [
+                            {
+                              "buttonName": "Закрыть",
+                              "action": {
+                                "name": "closeModalWarning"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  ,
+                  "answersList": [
+                    { "answerText": "Ответ 1", "isRight": true, "notRequired": true },
+                    { "answerText": "Ответ 2", "isRight": false },
+                    { "answerText": "Ответ 3", "isRight": true },
+                    { "answerText": "Ответ 4", "isRight": true },
+                    { "answerText": "Ответ 5", "isRight": false },
+                    { "answerText": "Ответ 6", "isRight": false },
+                    { "answerText": "Ответ 7", "isRight": false },
+                    { "answerText": "Ответ 8", "isRight": false }
+                  ]
+                }
+              },
+              {
+                "id": 7,
+                "componentName": "ContentTitle",
+                "componentData": {
+                  "title": "<h2>Общая информация111",
+                  "styleType": 1
+                }
+              },
+              {
+                "id": 8,
+                "componentName": "ContentSections",
+                "componentData": {
+                  "checkSections": true,
+                  "sectionsList": [
+                    {
+                      "buttonName": "Жалобы",
+                      "image": "ex_1.svg",
+                      "action": {
+                        "name": "moveToStep",
+                        "internalId": 4
+                      }
+                    },
+                    {
+                      "buttonName": "Объективные данные",
+                      "image": "ex_2.svg",
+                      "action": {
+                        "name": "moveToStep",
+                        "internalId": 5
+                      }
+                    }
+                  ]
+                }
+              },
+              
+              {
+                "id": 9,
+                "componentName": "ContentButtons",
+                "componentData": {
+                  "buttonsList": [
+                    {
+                      "buttonName": "Назад",
+                      "action": {
+                        "name": "previous"
+                      }
+                    },
+                    {
+                      "buttonName": "Далее",
+                      "action": {
+                        "name": "next",
+                        "checkQuestion": true
+                      }
+                    },
+                    {
+                      "buttonName": "Перейти к 3 шагу",
+                      "action": {
+                        "name": "moveToStep",
+                        "internalId": 3
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": 2,
+          "question_type_id": 2
+        },
+        {
+          "seq_no": 2,
+          "internal_id": 2,
+          "body": {
+            "globalStyles": {},
+            "name": "1 Вопрос",
+            "content": [
+              {
+                "id": 1,
+                "componentName": "ContentTitle",
+                "componentData": {
+                  "title": "<h2>Общая информация222",
+                  "styleType": 1
+                }
+              },
+              {
+                "id": 2,
+                "componentName": "ContentSubtitle",
+                "componentData": {
+                  "subtitle": "<h3>Подзаголовок",
+                  "styleType": 1
+                }
+              },
+              {
+                "id": 3,
+                "componentName": "ContentImage",
+                "componentData": {
+                  "name": "congress1/result2.jpg",
+                  "imageWidthPercent": 100
+                }
+              },
+              {
+                "id": 4,
+                "componentName": "ContentText",
+                "componentData": {
+                  "text": "<p>Тестовый текст Тестовый текст Тестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текст<p>Тестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текст",
+                  "styleType": 1
+                }
+              },
+              {
+                "id": 5,
+                "componentName": "ContentAnswers",
+                "componentData": {
+                  "multiple": true,
+                  "answersButtonType": "checkboxes",
+                  "hints": true,
+                  "totalHints": 3,
+                  "hintText": "",
+                  "warnings": true,
+                  "warningsData": {
+                    "allCorrect": {
+                      "text": "Все верно",
+                      "color": "red",
+                      "image": "correct.svg",
+                      "showTime": 0,
+                      "buttons": [
+                        {
+                          "buttonName": "Закрыть",
+                          "action": {
+                            "name": "closeModalWarning"
+                          }
+                        }
+                      ]
+                    },
+                    "allInorrectPartlyIncorrect": {
+                      "text": "Неверно, скорректируйте»",
+                      "color": "red",
+                      "image": "correct.svg",
+                      "showTime": 0,
+                      "buttons": [
+                        {
+                          "buttonName": "Закрыть",
+                          "action": {
+                            "name": "closeModalWarning"
+                          }
+                        }
+                      ]
+                    },
+                    "partlyCorrect": {
+                      "text": "Не все верные отмечены",
+                      "color": "red",
+                      "image": "correct.svg",
+                      "showTime": 0,
+                      "buttons": [
+                        {
+                          "buttonName": "Закрыть",
+                          "action": {
+                            "name": "closeModalWarning"
+                          }
+                        }
+                      ]
+                    },
+                    "partlyCorrectpartlyIncorrect": {
+                      "text": "Не все верные отмечены, отмечены лишние пункты",
+                      "color": "red",
+                      "image": "correct.svg",
+                      "showTime": 0,
+                      "buttons": [
+                        {
+                          "buttonName": "Закрыть",
+                          "action": {
+                            "name": "closeModalWarning"
+                          }
+                        }
+                      ]
+                    },
+                    "allCorrectPartlyIncorrect": {
+                      "text": "Отмечены лишние пункты",
+                      "color": "red",
+                      "image": "correct.svg",
+                      "showTime": 0,
+                      "buttons": [
+                        {
+                          "buttonName": "Закрыть",
+                          "action": {
+                            "name": "closeModalWarning"
+                          }
+                        }
+                      ]
+                    },
+                    "combinationOfAnswers": [
+                      {
+                        "name": "1,2",
+                        "isCorrect": true,
+                        "combinationWarning": {
+                          "text": "Комбинация 1",
+                          "color": "red",
+                          "image": "correct.svg",
+                          "showTime": 0,
+                          "buttons": [
+                            {
+                              "buttonName": "Закрыть",
+                              "action": {
+                                "name": "closeModalWarning"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "3,4,5",
+                        "isCorrect": false,
+                        "combinationWarning": {
+                          "text": "Комбинация 2",
+                          "color": "red",
+                          "image": "correct.svg",
+                          "showTime": 0,
+                          "buttons": [
+                            {
+                              "buttonName": "Закрыть",
+                              "action": {
+                                "name": "closeModalWarning"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "answersList": [
+                    { "answerText": "Ответ 1", "isRight": false, "notRequired": true },
+                    { "answerText": "Ответ 2", "isRight": false },
+                    { "answerText": "Ответ 3", "isRight": true },
+                    { "answerText": "Ответ 4", "isRight": false },
+                    { "answerText": "Ответ 5", "isRight": false },
+                    { "answerText": "Ответ 6", "isRight": false },
+                    { "answerText": "Ответ 7", "isRight": false },
+                    { "answerText": "Ответ 8", "isRight": false }
+                  ]
+                }
+              },              
+              {
+                "id": 7,
+                "componentName": "ContentButtons",
+                "componentData": {
+                  "buttonsList": [
+                    {
+                      "buttonName": "Назад",
+                      "action": {
+                        "name": "previous"
+                      }
+                    },
+                    {
+                      "buttonName": "Далее",
+                      "action": {
+                        "name": "next"
+                      }
+                    },
+                    {
+                      "buttonName": "Перейти к 3 шагу",
+                      "action": {
+                        "name": "moveToStep",
+                        "internalId": 3
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": 2,
+          "question_type_id": 2
+        },
+        {
+          "seq_no": 3,
+          "internal_id": 3,
+          "body": {
+            "globalStyles": {},
+            "name": "1 Вопрос",
+            "content": [
+              {
+                "id": 1,
+                "componentName": "ContentTitle",
+                "componentData": {
+                  "title": "<h2>Общая информация333",
+                  "styleType": 1
+                }
+              },
+              {
+                "id": 2,
+                "componentName": "ContentSubtitle",
+                "componentData": {
+                  "subtitle": "<h3>Подзаголовок",
+                  "styleType": 1
+                }
+              },
+              {
+                "id": 3,
+                "componentName": "ContentImage",
+                "componentData": {
+                  "name": "congress1/result2.jpg",
+                  "imageWidthPercent": 100
+                }
+              },
+              {
+                "id": 4,
+                "componentName": "ContentText",
+                "componentData": {
+                  "text": "<p>Тестовый текст Тестовый текст Тестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текст<p>Тестовый текстТестовый текстТестовый текстТестовый текстТестовый текстТестовый текст",
+                  "styleType": 1
+                }
+              },
+              {
+                "id": 5,
+                "componentName": "ContentAnswers",
+                "componentData": {
+                  "multiple": false,
+                  "answersButtonType": "checkboxes",
+                  "hints": true,
+                  "totalHints": 3,
+                  "hintText": "",
+                  "warnings": true,
+                  "warningsData": {
+                    "allCorrect": {
+                      "text": "Все верно",
+                      "color": "red",
+                      "image": "correct.svg",
+                      "showTime": 0,
+                      "buttons": [
+                        {
+                          "buttonName": "Закрыть",
+                          "action": {
+                            "name": "closeModalWarning"
+                          }
+                        }
+                      ]
+                    },
+                    "allInorrectPartlyIncorrect": {
+                      "text": "Неверно, скорректируйте»",
+                      "color": "red",
+                      "image": "correct.svg",
+                      "showTime": 0,
+                      "buttons": [
+                        {
+                          "buttonName": "Закрыть",
+                          "action": {
+                            "name": "closeModalWarning"
+                          }
+                        }
+                      ]
+                    },
+                    "partlyCorrect": {
+                      "text": "Не все верные отмечены",
+                      "color": "red",
+                      "image": "correct.svg",
+                      "showTime": 0,
+                      "buttons": [
+                        {
+                          "buttonName": "Закрыть",
+                          "action": {
+                            "name": "closeModalWarning"
+                          }
+                        }
+                      ]
+                    },
+                    "partlyCorrectpartlyIncorrect": {
+                      "text": "Не все верные отмечены, отмечены лишние пункты",
+                      "color": "red",
+                      "image": "correct.svg",
+                      "showTime": 0,
+                      "buttons": [
+                        {
+                          "buttonName": "Закрыть",
+                          "action": {
+                            "name": "closeModalWarning"
+                          }
+                        }
+                      ]
+                    },
+                    "allCorrectPartlyIncorrect": {
+                      "text": "Отмечены лишние пункты",
+                      "color": "red",
+                      "image": "correct.svg",
+                      "showTime": 0,
+                      "buttons": [
+                        {
+                          "buttonName": "Закрыть",
+                          "action": {
+                            "name": "closeModalWarning"
+                          }
+                        }
+                      ]
+                    },
+                    "combinationOfAnswers": [
+                      {
+                        "name": "1,2",
+                        "isCorrect": true,
+                        "combinationWarning": {
+                          "text": "Комбинация 1",
+                          "color": "red",
+                          "image": "correct.svg",
+                          "showTime": 0,
+                          "buttons": [
+                            {
+                              "buttonName": "Закрыть",
+                              "action": {
+                                "name": "closeModalWarning"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "3,4,5",
+                        "isCorrect": false,
+                        "combinationWarning": {
+                          "text": "Комбинация 2",
+                          "color": "red",
+                          "image": "correct.svg",
+                          "showTime": 0,
+                          "buttons": [
+                            {
+                              "buttonName": "Закрыть",
+                              "action": {
+                                "name": "closeModalWarning"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "answersList": [
+                    { "answerText": "Ответ 1", "isRight": false, "notRequired": true },
+                    { "answerText": "Ответ 2", "isRight": false },
+                    { "answerText": "Ответ 3", "isRight": true },
+                    { "answerText": "Ответ 4", "isRight": false },
+                    { "answerText": "Ответ 5", "isRight": false },
+                    { "answerText": "Ответ 6", "isRight": false },
+                    { "answerText": "Ответ 7", "isRight": false },
+                    { "answerText": "Ответ 8", "isRight": false }
+                  ]
+                }
+              },              
+              {
+                "id": 7,
+                "componentName": "ContentButtons",
+                "componentData": {
+                  "buttonsList": [
+                    {
+                      "buttonName": "Назад",
+                      "action": {
+                        "name": "previous"
+                      }
+                    },
+                    {
+                      "buttonName": "Далее",
+                      "action": {
+                        "name": "next"
+                      }
+                    },
+                    {
+                      "buttonName": "Перейти к 3 шагу",
+                      "action": {
+                        "name": "moveToStep",
+                        "internalId": 3
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": 2,
+          "question_type_id": 2
+        },
+        {
+          "seq_no": 4,
+          "internal_id": 4,
+          "body": {
+            "globalStyles": {},
+            "name": "1 Вопрос",
+            "content": [
+              {
+                "id": 1,
+                "componentName": "ContentTitle",
+                "componentData": {
+                  "title": "<h2>Секция 1"
+                }
+              },
+              {
+                "id": 4,
+                "componentName": "ContentText",
+                "componentData": {
+                  "text": "<p>Текст секции 1 Текст секции 1 Текст секции 1 Текст секции 1"
+                }
+              },              
+              {
+                "id": 7,
+                "componentName": "ContentButtons",
+                "componentData": {
+                  "buttonsList": [                    
+                    {
+                      "buttonName": "Закрыть",
+                      "action": {
+                        "name": "moveToStep",
+                        "internalId": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": 2,
+          "question_type_id": 2
+        },
+        {
+          "seq_no": 4,
+          "internal_id": 5,
+          "body": {
+            "globalStyles": {},
+            "name": "2 Секция",
+            "content": [
+              {
+                "id": 1,
+                "componentName": "ContentTitle",
+                "componentData": {
+                  "title": "<h2>Секция 2"
+                }
+              },
+              {
+                "id": 4,
+                "componentName": "ContentText",
+                "componentData": {
+                  "text": "<p>Текст секции 2 Текст секции 2 Текст секции 2 Текст секции 2"
+                }
+              },              
+              {
+                "id": 7,
+                "componentName": "ContentButtons",
+                "componentData": {
+                  "buttonsList": [                    
+                    {
+                      "buttonName": "Закрыть",
+                      "action": {
+                        "name": "moveToStep",
+                        "internalId": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": 7,
+          "question_type_id": 2
+        }
+        
+      ]
+    }
+  }
+}
