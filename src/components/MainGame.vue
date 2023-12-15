@@ -11,6 +11,7 @@
     <div class="game-container">
       <!-- <div class="scroll-container"> -->
       <div v-if="actualView.content" class="game-content">
+        <TestTimer v-if="testParams.time" :time="testParams.time" />
         <template v-for="content in actualView.content" :key="content.id">
           <component
             :is="componentId(content.componentName)"
@@ -31,11 +32,13 @@ import { useRouter, useRoute } from 'vue-router'
 import api from '@/api'
 import gameDataJSON from '@/data/data.json'
 import ModalWarning from '@/components/ModalWarning.vue'
+import TestTimer from '@/components/TestTimer.vue'
 
 const route = useRoute()
 const gameQuestions = ref()
 const step = ref(0)
 const actualView = ref()
+const testParams = ref()
 const testStyle = ref({
   "backgroundImage": "https://ec888558-9aef-47ea-b714-138f4c46d9f3.selstorage.ru/files/style10/bg_office_small.jpg",
   "windowBorderColor": "#FFFFFF",
@@ -57,8 +60,10 @@ const urlBackgroundImage = computed(() => `url(${testStyle.value.backgroundImage
 const getTestData = async () => {
   try {
     const testData = await api.getTest(route.params.id)
+    testParams.value = testData.data.data.body
     gameQuestions.value = testData.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
     actualView.value = gameQuestions.value[step.value].body
+    console.log(testData)
 
     if (testData.data.data.global_style) {
       for (const key of Object.keys(testData.data.data.global_style)) {
