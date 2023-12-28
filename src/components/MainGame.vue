@@ -29,11 +29,16 @@
 import { ref, defineAsyncComponent, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import api from '@/api'
+import {setToken, setSession} from '@/api'
 import gameDataJSON from '@/data/data.json'
 import ModalWarning from '@/components/ModalWarning.vue'
 
 const route = useRoute()
 const gameQuestions = ref()
+
+const testData = ref()
+const isPlatform = ref(false)
+
 const step = ref(0)
 const actualView = ref()
 const testStyle = ref({
@@ -53,22 +58,59 @@ const testStyle = ref({
 
 const urlBackgroundImage = computed(() => `url(${testStyle.value.backgroundImage})`)
 
+//Случайное число из диапазона min ( включено ) и max ( не включено )
+const randomNumber = (min, max) => {
+  return Math.random() * (max - min) + min;
+}
+
 //Загрузка с бэка
 const getTestData = async () => {
   try {
-    const testData = await api.getTest(route.params.id)
-    gameQuestions.value = testData.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
+    
+    if (route.query.is_platform === "true") {
+      isPlatform.value = true
+      const response = await api.getTmpToken(route.query.token_uuid)
+      setToken(response.data.data.token.auth_token)
+      testData.value = await api.getUserTest(route.params.id)
+      setSession(testData.value.data.data.session_id)
+    }
+    else {
+      testData.value = await api.getTest(route.params.id)
+      setSession(testData.value.data.data.session_id)
+    }
+
+    //Сортировка
+    gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
+
+    if (testData.value.data.data.body.isRandomQuestions) {
+      // while (testData.value.data.data.questions.length > testData.value.data.data.body.randomQuestionsAmout) {
+      //   const randomIndex = randomNumber(0, testData.value.data.data.questions.length)
+      //   testData.value.data.data.questions.splice(randomIndex, 1);
+      // }
+
+      //Альтернативный вариант
+      const firstQuestion = testData.value.data.data.questions.shift()
+      const lastQuestion = testData.value.data.data.questions.pop()
+      testData.value.data.data.questions.sort(() => Math.random() - 0.5);
+
+      testData.value.data.data.questions.splice(testData.value.data.data.body.randomQuestionsAmout)
+      testData.value.data.data.questions.push(lastQuestion)
+      testData.value.data.data.questions.splice(0, 0, firstQuestion)
+
+      gameQuestions.value = testData.value.data.data.questions
+    } 
+    
     actualView.value = gameQuestions.value[step.value].body
 
-    if (testData.data.data.global_style) {
-      for (const key of Object.keys(testData.data.data.global_style)) {
-        if (testData.data.data.global_style[key]) {
-          testStyle.value[key] = testData.data.data.global_style[key]
+    if (testData.value.data.data.global_style) {
+      for (const key of Object.keys(testData.value.data.data.global_style)) {
+        if (testData.value.data.data.global_style[key]) {
+          testStyle.value[key] = testData.value.data.data.global_style[key]
         }
       }
     }
 
-    document.title = testData.data.data.name
+    document.title = testData.value.data.data.name
 
   } catch (error) {
     console.log(error)
@@ -90,11 +132,109 @@ const componentId = (componentName) => {
   return defineAsyncComponent(() => import(`@/components/contents/${componentName}.vue`))
 }
 
+//Отправка ответов на сервер
+
+const sendingAnswer = async (data) => {
+  await api.createAnswer(
+      {
+        "question_id": gameQuestions.value[step.value].id,
+        "test_id": Number(route.params.id),
+        "body": data
+      }
+    )
+}
+
+const closeSession = async () => {
+  const rightAnswers = gameQuestions.value.reduce((sum, x) => sum + (x.body.isRight? 1 : 0), 0)
+  const wrongAnswers = gameQuestions.value.length - rightAnswers - 2 // - 1 вычитаем последнюю страницу с кнопкой завершить и начальную
+
+  const response = await api.sendUserSummary(
+    testData.value.data.data.id, 
+    {
+      "right_answers": rightAnswers,
+      "wrong_answers": wrongAnswers
+    }
+  )
+
+  openModalWarning(
+    {
+      "text": "Тест завершен. Закройте тест или перейдите к другому.",
+      "color": "#A3D65C",
+      "image": {
+          "label": "",
+          "imageURL": ""
+      },
+      "buttons": [
+          {
+              "action": {
+                  "name": "closeModalWarning"
+              },
+              "buttonName": "Закрыть"
+          }
+      ],
+      "showTime": 0
+    },
+    true
+  )
+}
+
+
+//Выполнение actions
 const doAction = async (action) => {
   if (action.name === 'next') {
     if (step.value === gameQuestions.value.length - 1) {
+
+      //(костыль
+      // if (testData.value.data.data.body.isRandomQuestions) {
+      //   for (let i = 0; i < actualView.value.content.length; i++) {
+      //     if (actualView.value.content[i].componentName === "ContentAnswers") {
+      //       actualView.value.content[i].componentData.isComplete = true
+      //     }
+      //   }
+      //   await sendingAnswer({"isRight": true})
+      //   // console.log(testData.value.data.data.id);
+      //   await api.sendUserSummary(
+      //     testData.value.data.data.id,
+      //     {
+      //       "right_answers": 3,
+      //       "wrong_answers": 0
+      //     }
+      //   )
+      // }
+      //костыль)
+
       return
     }
+
+    if (isPlatform.value && !actualView.value.isComplete) {
+      const blockAnswers = actualView.value.content.find(x => x.componentName === "ContentAnswers")
+      if (blockAnswers) {
+
+        let isRightCheck = true
+        for (let i = 0; i < blockAnswers.componentData.answersList.length; i++) {
+          if (blockAnswers.componentData.answersList[i].isRight != blockAnswers.componentData.answersList[i].isChecked) {
+            isRightCheck = false
+            break
+          }          
+        }
+
+        const answerTextList = blockAnswers.componentData.answersList.filter(x => x.isChecked).map(x => x.answerText)
+
+        await sendingAnswer(
+          {
+            "questionText": blockAnswers.componentData.questionText,
+            "answers": answerTextList,
+            "isRight": isRightCheck
+          }
+        )
+
+        // blockAnswers.componentData.isComplete = true
+        actualView.value.isRight = isRightCheck
+        actualView.value.isComplete = true
+
+      }      
+    }
+
     if (action.checkQuestion) {
       let stepChecked = true
       stepChecked = await checkQuestion()
@@ -102,6 +242,7 @@ const doAction = async (action) => {
         return
       }
     }
+
     step.value += 1
     actualView.value = gameQuestions.value[step.value].body
   }
@@ -147,15 +288,25 @@ const doAction = async (action) => {
   if (action.name === 'closeModalWarning') {
     closeModalWarning()
   }
+  
+  if (action.name === 'closeSession') {
+    if (isPlatform.value) {
+      closeSession()
+    }    
+  }
 }
 
+//Проверка Questions
 const checkQuestion = async () => {
 
   for (let i = 0; i < actualView.value.content.length; i++) {
     
     //Проверяем ответы
     if (actualView.value.content[i].componentName === 'ContentAnswers' && !actualView.value.content[i].componentData.isComplete) {
-      let contentIsCheked = await checkAnswers(actualView.value.content[i].componentData)
+      actualView.value.content[i].componentData.numberTry = actualView.value.content[i].componentData.numberTry? actualView.value.content[i].componentData.numberTry + 1 :1
+      // let contentIsCheked = await checkAnswers(actualView.value.content[i].componentData)
+      let contentIsCheked = await checkAnswersNew(actualView.value.content[i].componentData)
+      
       if (!contentIsCheked) {
         await checkAnswerHints(actualView.value.content[i].componentData)
         return contentIsCheked
@@ -188,6 +339,7 @@ const checkQuestion = async () => {
     }
 
     if (actualView.value.content[i].componentName === 'ContentImagesAnswers' && !actualView.value.content[i].componentData.answersData.isComplete) {
+      actualView.value.content[i].componentData.numberTry = actualView.value.content[i].componentData.numberTry? actualView.value.content[i].componentData.numberTry + 1 :1
       let contentIsCheked = await checkAnswers(actualView.value.content[i].componentData.answersData)
       if (!contentIsCheked) {
         await checkAnswerHints(actualView.value.content[i].componentData.answersData)
@@ -201,9 +353,109 @@ const checkQuestion = async () => {
   return true
 }
 
-const checkAnswers = async (answersData) => {
+const checkAnswersNew = async (answersData) => {
+  let isAlt = false
+  for (let i = 0; i < answersData.answersList.length; i++) {
+    if (answersData.answersList[i].isRightAlt === true) {
+      isAlt = true
+      break
+    }    
+  }
+  
+  if (isAlt) {
 
-  answersData.numberTry = answersData.numberTry? answersData.numberTry + 1 :1
+    const withoutNotRequired = answersData.answersList.filter(x => !x.notRequired)
+    const answersList1 = withoutNotRequired.map((x) => {
+        return {isRight: x.isRight, isChecked: x.isChecked}
+    })
+    const answersList2 = withoutNotRequired.map(x => {
+        return {isRight: x.isRightAlt, isChecked: x.isChecked} 
+    })
+    let wasAnswered1 = chekWasAnswered(answersList1)
+    let wasAnswered2 = chekWasAnswered(answersList2)
+    let areWrongAnswers = false
+
+    for (let i = 0; i < withoutNotRequired.length; i++) {
+      if (!withoutNotRequired[i].isRight && !withoutNotRequired[i].isRightAlt && withoutNotRequired[i].isChecked) {
+        areWrongAnswers = true
+        break
+      }    
+    }
+    
+    let arrayText = wasAnswered1 + wasAnswered2 + areWrongAnswers
+    let action = ""
+    switch (arrayText) {
+      case "partnothingfalse":
+      case "nothingpartfalse":
+        action = await openModalWarning(answersData.partlyCorrect)
+        doAction(action)
+        return false
+      case "allnothingfalse":
+      case "nothingallfalse":
+        action = await openModalWarning(answersData.allCorrect)
+        if (action) {
+          doAction(action)
+        }
+        return true
+      case "partpartfalse":
+      case "partnothingtrue":
+      case "nothingparttrue":
+      case "partparttrue":
+        action = await openModalWarning(answersData.partlyCorrectpartlyIncorrect)
+        doAction(action)
+        return false
+      case "partallfalse":
+      case "allpartfalse":
+      case "allallfalse":
+      case "allnothingtrue":
+      case "nothingalltrue":
+      case "partalltrue":
+      case "allparttrue":
+      case "allalltrue":
+        action = await openModalWarning(answersData.allCorrectPartlyIncorrect)
+        doAction(action)
+        return false
+      case "nothingnothingtrue":
+      case "nothingnothingfalse":
+        action = await openModalWarning(
+          answersData.allInorrectPartlyIncorrect
+        )
+        doAction(action)
+        return false
+      default:
+        alert( "Что-то не сработало" );
+    }
+  }
+  else {
+    return checkAnswers(answersData)
+  }  
+}
+
+const chekWasAnswered = (answersList) => {
+  const totalCorrectAnswers = answersList.reduce(
+    (total, x) => (x.isRight ? (total += 1) : total),
+    0
+  )
+  const totalCorrectlyAnswered = answersList.reduce(
+    (total, x) => (x.isChecked && x.isRight ? (total += 1) : total),
+    0
+  )
+  if (totalCorrectlyAnswered===0) {
+    return "nothing"
+  }
+  else if (totalCorrectAnswers===totalCorrectlyAnswered) {
+    return "all"
+  }
+  else {
+    return "part"
+  }
+  
+
+}
+
+const checkAnswers = async (answersData) => {
+  
+  // answersData.numberTry = answersData.numberTry? answersData.numberTry + 1 :1
 
   const totalAnswers = answersData.answersList.reduce(
     (total, x) => (!x.notRequired ? (total += 1) : total),
@@ -349,12 +601,15 @@ const checkTransfers = async(contentTransfers) => {
 const modalWarningData = ref({ text: '', color: '', image: '', buttons: [] })
 const showModalWarning = ref(false)
 
-const openModalWarning = async (warningData) => {
+const openModalWarning = async (warningData, dontClose) => {
   modalWarningData.value = warningData
   showModalWarning.value = true
   // if (warningData.showTime) {
-  await sleep(1000)
-  return { name: 'closeModalWarning' }
+  if (!dontClose) {
+    await sleep(1000)
+    return { name: 'closeModalWarning' }
+  }
+  
   // }
 }
 const closeModalWarning = () => {

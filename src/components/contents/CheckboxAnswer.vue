@@ -5,8 +5,9 @@
         <div
           :class="{
             'white-checkbox': !isChecked,
-            'purple-checkbox': isChecked,
-            'cursor-pointer': !isDisable            
+            'purple-checkbox': isChecked||(isDisable&&isRight),
+            'cursor-pointer': !isDisable,
+            'alt-checkbox': isDisable&&isRightAlt
           }"
           class="answer-checkbox-rectangle"
         >
@@ -27,7 +28,10 @@
 const props = defineProps({
   isChecked: { type: Boolean, default: false },
   isDisable: { type: Boolean, default: false },
-  answerText: { type: String, default: '' }
+  answerText: { type: String, default: '' },
+  isRight: { type: Boolean, default: false },
+  isRightAlt: { type: Boolean, default: false },
+  checkboxColor: { type: String, default: '#2ea809'}
 })
 </script>
 
@@ -51,7 +55,7 @@ li {
 .answer-checkbox-rectangle {
   width: 25px;
   height: 25px;        
-  border: 1px solid #121717;
+  border: 1px solid #121713;
   border-radius: 3px;
   position: relative;
 }
@@ -63,6 +67,9 @@ li {
 }
 .purple-checkbox {
   background: #5735AC;
+}
+.alt-checkbox {
+  background: v-bind(checkboxColor);
 }
 .answer-check-mark {
   position: absolute;

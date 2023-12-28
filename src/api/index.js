@@ -1,15 +1,28 @@
 import axios from 'axios'
 import { BASE_URL } from '@/constants'
+import { SIGNIN_URL } from '@/constants'
 
 const api = (url = BASE_URL) => {
   return axios.create({
     baseURL: url
   })
 }
+const api2 = (url = SIGNIN_URL) => {
+  return axios.create({
+    baseURL: url
+  })
+}
 
-// const token =
-//   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3MDI2ODgzNzYuNzQzMDc3LCJpYXQiOjE3MDE2MDgzNzYuNzQzMDc4LCJ1c2VybmFtZSI6ImFkbWluIiwicm9sZXMiOlsiYWRtaW4tcGFydCIsIm1hbmFnZS11c2VycyIsIm1hbmFnZS1yb2xlcyJdfQ.F0Y0JmMTezn6Sdyz9IspsqyKAcawzZoppkuFFQuchV0'
-  
+export const setToken = (token) => {
+  // let token = ''
+  axios.defaults.headers.common['Authorization'] = `Bearer ${token}`
+}
+
+export const setSession = (session) => {
+  axios.defaults.headers.common['session-id'] = session
+}
+
+// let token = ''
 // axios.defaults.headers.common['Authorization'] = `Bearer ${token}`
 
 export default {
@@ -23,6 +36,24 @@ export default {
   createAnswer(data) {
     return api().post(`answers`, data)
   },
+
+  getTmpToken(uuid) {
+    return api2().put(`signin/${uuid}`)
+  },
+
+  //Для Авторизованных пользователей
+  getUserTest(id) {
+    return api().get(`user/test/${id}`)    
+  },
+
+  sendUserAnswer(data) {
+    return api().post(`user/answers`, data)
+  },
+
+  sendUserSummary(id, data) {
+    return api().post(`user/test/${id}/summary`, data)
+  },
+
 
   // getStyle(id) {
   //   return api().get(`admin/style/${id}`)

@@ -11,6 +11,9 @@
         :answerText="answer.answerText"
         :isChecked="answer.isChecked ? true : false"
         :isDisable = "props.componentData.isComplete? true : false"
+        :isRight="answer.isRight ? true : false"
+        :isRightAlt="answer.isRightAlt ? true : false"
+        :checkboxColor = "componentData.legendTextColor"
         @click="switchAnswer(index)"
         class="answers-checkboxes-list-iiem"
       />
@@ -25,6 +28,15 @@
         class="answers-buttons-list-iiem"
       />
     </div>
+
+    <div 
+      v-if="componentData.showLegend"
+      v-html="legendSummaryText"
+      class="answers-legend" 
+    >
+
+    </div>
+
   </div>
 </template>
 
@@ -32,6 +44,8 @@
 // import { ref} from 'vue'
 import ButtonAnswer from '@/components/contents/ButtonAnswer.vue'
 import CheckboxAnswer from '@/components/contents/CheckboxAnswer.vue'
+import { computed } from 'vue'
+
 const props = defineProps(['componentData'])
 
 // const columnNumbers = ref("")
@@ -42,6 +56,7 @@ const props = defineProps(['componentData'])
 //   columnNumbers = "repeat(2, minmax(0, 1fr))"
 // }
 
+const legendSummaryText = computed(() => `<p>${props.componentData.legendText} <span style="color: ${props.componentData.legendTextColor};">${props.componentData.legendColoredText}</span>`)
 
 const switchAnswer = (index) => {
   if (props.componentData.isComplete) {
@@ -125,6 +140,22 @@ const switchAnswer = (index) => {
   line-height: 29px;
   text-align: center;
   color: #5735AC;
+}
+
+.answers-legend{
+  width: 100%;
+  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  column-gap: 10px;
+
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 24px;
+  color: #121717;
 }
 
 @media screen and (max-width: 480px){
