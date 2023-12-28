@@ -210,7 +210,6 @@ const doAction = async (action) => {
       const blockAnswers = actualView.value.content.find(x => x.componentName === "ContentAnswers")
       if (blockAnswers) {
 
-        console.log(blockAnswers.componentData.answersList);
         let isRightCheck = true
         for (let i = 0; i < blockAnswers.componentData.answersList.length; i++) {
           if (blockAnswers.componentData.answersList[i].isChecked === undefined) {
