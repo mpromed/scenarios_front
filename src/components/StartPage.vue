@@ -2,12 +2,12 @@
   <!-- <button @click="GET_TESTS()">Все тесты</button> -->
   <div class="start-page-wrapper">
     <div class="grid-container">
-      <div v-for="test in testsList" class="item_wrapper">
+      <div v-for="test in testsList" class="item_wrapper"  @click="openGame(test.id)">
         <img :src="test.image_url_1" alt="Scenario Image" class="scenario-image">
-        <div class="scenario_info" @click="openGame(test.id)">
+        <div class="scenario_info">
           <div class="title">{{ test.title }}</div>
           <div class="subtitle">{{ test.subtitle }}</div>
-          <div class="text">{{ test.text }}</div>
+          <div class="text">{{ test.text_body }}</div>
         </div>
       </div>
     </div>
