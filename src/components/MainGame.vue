@@ -82,7 +82,7 @@ const getTestData = async () => {
     //Сортировка
     gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
 
-    if (testData.value.data.data.body.isRandomQuestions) {
+    if (testData.value.data.data.body?.isRandomQuestions) {
       // while (testData.value.data.data.questions.length > testData.value.data.data.body.randomQuestionsAmout) {
       //   const randomIndex = randomNumber(0, testData.value.data.data.questions.length)
       //   testData.value.data.data.questions.splice(randomIndex, 1);
