@@ -210,8 +210,12 @@ const doAction = async (action) => {
       const blockAnswers = actualView.value.content.find(x => x.componentName === "ContentAnswers")
       if (blockAnswers) {
 
+        console.log(blockAnswers.componentData.answersList);
         let isRightCheck = true
         for (let i = 0; i < blockAnswers.componentData.answersList.length; i++) {
+          if (blockAnswers.componentData.answersList[i].isChecked === undefined) {
+            blockAnswers.componentData.answersList[i].isChecked = false
+          }
           if (blockAnswers.componentData.answersList[i].isRight != blockAnswers.componentData.answersList[i].isChecked) {
             isRightCheck = false
             break
@@ -219,6 +223,7 @@ const doAction = async (action) => {
         }
 
         const answerTextList = blockAnswers.componentData.answersList.filter(x => x.isChecked).map(x => x.answerText)
+        
 
         await sendingAnswer(
           {
