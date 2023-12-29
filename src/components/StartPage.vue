@@ -3,11 +3,14 @@
   <div class="start-page-wrapper">
     <div class="grid-container">
       <div v-for="test in testsList" class="item_wrapper"  @click="openGame(test.id)">
-        <img :src="test.image_url_1" alt="Scenario Image" class="scenario-image">
+        <img v-if="test.image_url_1" :src="test.image_url_1" alt="Scenario Image" class="scenario-image">
+        <img v-if="!test.image_url_1" :src="stubImage" alt="Scenario Image" class="scenario-image">
         <div class="scenario_info">
-          <div class="title">{{ test.title }}</div>
+          <div class="title" v-if="!test.title">{{ test.name }}</div>
+          <div class="title" v-if="test.title">{{ test.title }}</div>
           <div class="subtitle">{{ test.subtitle }}</div>
-          <div class="text">{{ test.text_body }}</div>
+          <div class="text" v-if="!test.text_body">{{ test.description }}</div>
+          <div class="text" v-if="test.text_body">{{ test.text_body }}</div>
         </div>
       </div>
     </div>
@@ -15,6 +18,7 @@
 </template>
 
 <script setup>
+import stubImage from '@/assets/images/stub-img.png'
 import axios from 'axios'
 import {ref} from 'vue'
 import { useRouter, useRoute } from 'vue-router'
@@ -104,8 +108,10 @@ const openGame = (testId) => {
   flex-direction: column;
   font-family: 'Inter', sans-serif;
   font-weight: 400;
+  margin-left: 1vw;
 }
 .item_wrapper {
+  cursor: pointer;
   border: 1px solid #C8C8C8;
   display: flex;
 }
