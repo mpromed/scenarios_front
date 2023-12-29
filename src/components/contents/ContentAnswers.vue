@@ -19,6 +19,22 @@
       />
     </ul>
 
+    <ul v-if="props.componentData.answersButtonType === 'imageCheckboxes'" class="answers-image-checkboxes-list">
+      <CheckboxImageAnswer
+        v-for="(answer, index) in props.componentData.answersList"
+        :key="index"
+        :answerText="answer.answerText"
+        :isChecked="answer.isChecked ? true : false"
+        :isDisable = "props.componentData.isComplete? true : false"
+        :isRight="answer.isRight ? true : false"
+        :isRightAlt="answer.isRightAlt ? true : false"
+        :checkboxColor = "componentData.legendTextColor"
+        :imageURL = "answer.image.imageURL"
+        @click="switchAnswer(index)"
+        class="answers-checkboxeslist-image-iiem"
+      />
+    </ul>
+
     <div v-if="props.componentData.answersButtonType === 'buttons'" class="answers-buttons-list">
       <ButtonAnswer
         v-for="(answer, index) in props.componentData.answersList"
@@ -44,6 +60,8 @@
 // import { ref} from 'vue'
 import ButtonAnswer from '@/components/contents/ButtonAnswer.vue'
 import CheckboxAnswer from '@/components/contents/CheckboxAnswer.vue'
+import CheckboxImageAnswer from '@/components/contents/CheckboxImageAnswer.vue'
+
 import { computed } from 'vue'
 
 const props = defineProps(['componentData'])
@@ -88,6 +106,15 @@ const switchAnswer = (index) => {
   justify-items: stretch;
   width: 80%;
 }
+.answers-image-checkboxes-list{
+  padding-top: 20px;
+  padding-left: 0;
+  display: flex;
+  justify-content: center;
+  column-gap: 30px;
+  row-gap: 10px;
+  width: 80%;
+}
 .answers-buttons-list{
   padding-top: 20px;
   padding-bottom: 30px;
@@ -124,6 +151,19 @@ const switchAnswer = (index) => {
   line-height: 29px;
   color: #121717;  
 }
+.answers-checkboxeslist-image-iiem{
+  padding-bottom: 25px;
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 29px;
+  color: #121717;
+  max-width: 250px;
+  max-height: 330px;
+  width: 100%;
+  height: 100%;
+}
 .content-answers{
   display: flex;
   flex-direction: column;
@@ -158,6 +198,13 @@ const switchAnswer = (index) => {
   color: #121717;
 }
 
+@media screen and (max-width: 1000px){
+  .answers-image-checkboxes-list{
+  flex-wrap: wrap;
+  align-items: center;
+}
+}
+
 @media screen and (max-width: 480px){
   .answers-hint-text{
     font-size: 18px;
@@ -171,6 +218,11 @@ const switchAnswer = (index) => {
   .answers-buttons-list-iiem{
     font-size: 14px;
     word-wrap: break-word;
+  }
+
+  .answers-image-checkboxes-list{
+    flex-direction: column;
+    align-items: center;
   }
 }
 </style>
