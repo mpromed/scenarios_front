@@ -1,11 +1,14 @@
 <template>
   <!-- <button @click="GET_TESTS()">Все тесты</button> -->
   <div class="start-page-wrapper">
-    <div class="tests-list">
-      <div v-for="test in testsList" class="test-item">
-        <h3>{{ test.name }}</h3>
-        <div>{{ test.description }}</div>
-        <button @click="openGame(test.id)">перейти</button>
+    <div class="grid-container">
+      <div v-for="test in testsList" class="item_wrapper"  @click="openGame(test.id)">
+        <img :src="test.image_url_1" alt="Scenario Image" class="scenario-image">
+        <div class="scenario_info">
+          <div class="title">{{ test.title }}</div>
+          <div class="subtitle">{{ test.subtitle }}</div>
+          <div class="text">{{ test.text_body }}</div>
+        </div>
       </div>
     </div>
   </div>
@@ -46,6 +49,7 @@ const getPublicTests = async () => {
   try {
     const publicTests = await api.getPublicTests()
     testsList.value = publicTests.data.data
+    console.log(testsList.value)
   } catch (error) {
     //TODO Сделать 404 страницу для обработки ошибок
     console.log(error)
@@ -67,8 +71,8 @@ const openGame = (testId) => {
 .start-page-wrapper{
   width: 100%;
   height: 100vh;
-  /* display: flex;
-  justify-content: center; */
+  display: flex;
+  justify-content: center;
   margin: 0 auto; 
 }
 .tests-list{
@@ -84,5 +88,44 @@ const openGame = (testId) => {
   width: 90%;
   height: 150px;
   border: 1px solid black;
+}
+
+
+.grid-container{
+  margin-top: 19vh;
+  width: 67vw;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2vw;
+}
+.scenario_info{
+  /* width: calc(33vw - 20vh); */
+  display: flex;
+  flex-direction: column;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+}
+.item_wrapper {
+  border: 1px solid #C8C8C8;
+  display: flex;
+}
+.scenario-image{
+  height: 20vh;
+  min-width: 20vh;
+}
+.title{
+  margin-top: 1.7vh;
+  font-size: 24px;
+  line-height: 29px;
+}
+.subtitle{
+  margin-top: 2vh;
+  font-size: 20px;
+  line-height: 24px;
+}
+.text{
+  margin-top: 1.8vh;
+  font-size: 16px;
+  line-height: 20px;
 }
 </style>
