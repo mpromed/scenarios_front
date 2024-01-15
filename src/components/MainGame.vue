@@ -17,6 +17,7 @@
             :testStyle="testStyle"
             v-model:componentData="content.componentData"
             @action="doAction($event)"
+            @chooseAction="chooseAction($event)"
           />
         </template>
       </div>
@@ -29,6 +30,7 @@
 import { ref, defineAsyncComponent, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import api from '@/api'
+import { sendStatistics } from '@/Services/statistics';
 import {setToken, setSession} from '@/api'
 import gameDataJSON from '@/data/data.json'
 import ModalWarning from '@/components/ModalWarning.vue'
@@ -36,10 +38,13 @@ import ModalWarning from '@/components/ModalWarning.vue'
 const route = useRoute()
 const gameQuestions = ref()
 
+const startDate = ref()
+
 const testData = ref()
 const isPlatform = ref(false)
 
 const step = ref(0)
+const userStep = ref(0)
 const actualView = ref()
 const testStyle = ref({
   "backgroundImage": "https://ec888558-9aef-47ea-b714-138f4c46d9f3.selstorage.ru/files/style10/bg_office_small.jpg",
@@ -55,6 +60,8 @@ const testStyle = ref({
   "buttonTextColor": "#FFFFFF",
   "buttonTextColorHover": "#FFFFFF"
 })
+
+const answerAction = ref()
 
 const urlBackgroundImage = computed(() => `url(${testStyle.value.backgroundImage})`)
 
@@ -78,7 +85,7 @@ const getTestData = async () => {
       testData.value = await api.getTest(route.params.id)
       setSession(testData.value.data.data.session_id)
     }
-
+    console.log(testData.value)
     //Сортировка
     gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
 
@@ -114,7 +121,9 @@ const getTestData = async () => {
 
   } catch (error) {
     console.log(error)
-  }  
+  }  finally {
+    startDate.value = new Date()
+  }
 }
 getTestData()
 
@@ -135,13 +144,7 @@ const componentId = (componentName) => {
 //Отправка ответов на сервер
 
 const sendingAnswer = async (data) => {
-  await api.createAnswer(
-      {
-        "question_id": gameQuestions.value[step.value].id,
-        "test_id": Number(route.params.id),
-        "body": data
-      }
-    )
+  await sendStatistics(gameQuestions.value[step.value].id, route.params.id, data);
 }
 
 const closeSession = async () => {
@@ -181,6 +184,10 @@ const closeSession = async () => {
 
 //Выполнение actions
 const doAction = async (action) => {
+  if(action.clickAction === undefined || action.clickAction === true){
+    userStep.value += 1
+  }
+  console.log(action)
   if (action.name === 'next') {
     if (step.value === gameQuestions.value.length - 1) {
 
@@ -231,12 +238,15 @@ const doAction = async (action) => {
             "isRight": isRightCheck
           }
         )
-
         // blockAnswers.componentData.isComplete = true
         actualView.value.isRight = isRightCheck
         actualView.value.isComplete = true
 
       }      
+    }
+
+    if(!isPlatform.value){
+
     }
 
     if (action.checkQuestion) {
@@ -267,6 +277,15 @@ const doAction = async (action) => {
   }
 
   if (action.name === 'moveToStep') {
+    console.log("userStep.value: " + userStep.value)
+    console.log("time: " + calculateTime())
+    if(!action.isSection){
+
+      await sendingAnswer({
+        "time": calculateTime(),
+        "stepNumber": userStep.value
+      })
+    }
     if (action.checkQuestion) {
       let stepChecked = true
       stepChecked = await checkQuestion()
@@ -298,6 +317,15 @@ const doAction = async (action) => {
       closeSession()
     }    
   }
+
+  if (action.name === 'doAnswerAction') {
+    doAction(answerAction.value)
+  }
+}
+
+const chooseAction = (action) => {
+  answerAction.value = action
+  console.log(action)
 }
 
 //Проверка Questions
@@ -623,6 +651,20 @@ const closeModalWarning = () => {
 
 const sleep = (ms) => {
   return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+const calculateTime = () => {
+  const currentDate = new Date()
+  const passedTime = currentDate - startDate.value
+
+  const secondsDifference = Math.floor(passedTime / 1000);
+
+  const hours = Math.floor(secondsDifference / 3600).toString().padStart(2, '0');
+  const minutes = Math.floor((secondsDifference % 3600) / 60).toString().padStart(2, '0');
+  const seconds = (secondsDifference % 60).toString().padStart(2, '0');
+
+  const formattedPassedTime = `${hours}:${minutes}:${seconds}`;
+  return formattedPassedTime
 }
 </script>
 
