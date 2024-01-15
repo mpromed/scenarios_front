@@ -181,13 +181,26 @@ const closeSession = async () => {
   )
 }
 
-
+const answeredQuestions = {};
 //Выполнение actions
 const doAction = async (action) => {
+
+  if (action.trackRepeatAnswer && answeredQuestions[action.internalId]) {
+    // Если trackRepeatAnswer: true и вопрос уже отвечен, то отправляем данные и завершаем выполнение функции
+    console.log("Отправили внутри trackRepeatAnswer")
+    console.log(action)
+    await sendingAnswer({
+      "time": calculateTime(),
+      "stepNumber": userStep.value,
+      "internalId": action.internalId
+    });
+    // return;
+  }
+
   if(action.clickAction === undefined || action.clickAction === true){
     userStep.value += 1
   }
-  console.log(action)
+  // console.log(action)
   if (action.name === 'next') {
     if (step.value === gameQuestions.value.length - 1) {
 
@@ -246,7 +259,36 @@ const doAction = async (action) => {
     }
 
     if(!isPlatform.value){
+      const blockAnswers = actualView.value.content.find(x => x.componentName === "ContentAnswers")
+      if (blockAnswers) {
 
+        let isRightCheck = true
+        for (let i = 0; i < blockAnswers.componentData.answersList.length; i++) {
+          if (blockAnswers.componentData.answersList[i].isChecked === undefined) {
+            blockAnswers.componentData.answersList[i].isChecked = false
+          }
+          if (blockAnswers.componentData.answersList[i].isRight != blockAnswers.componentData.answersList[i].isChecked) {
+            isRightCheck = false
+            break
+          }          
+        }
+
+        const answerTextList = blockAnswers.componentData.answersList.filter(x => x.isChecked).map(x => x.answerText)
+        
+
+        await sendingAnswer(
+          {
+            "questionText": blockAnswers.componentData.questionText,
+            "answers": answerTextList,
+            "isRight": isRightCheck,
+            "stepNumber": userStep.value,
+          }
+        )
+        // blockAnswers.componentData.isComplete = true
+        actualView.value.isRight = isRightCheck
+        actualView.value.isComplete = true
+
+      }      
     }
 
     if (action.checkQuestion) {
@@ -277,14 +319,20 @@ const doAction = async (action) => {
   }
 
   if (action.name === 'moveToStep') {
-    console.log("userStep.value: " + userStep.value)
-    console.log("time: " + calculateTime())
+    // console.log("userStep.value: " + userStep.value)
+    // console.log("time: " + calculateTime())
     if(!action.isSection){
-
-      await sendingAnswer({
-        "time": calculateTime(),
-        "stepNumber": userStep.value
-      })
+      if (!answeredQuestions[action.internalId]) {
+        // Проверяем, не был ли вопрос уже отвечен, прежде чем отправить данные
+        // console.log("Отправили внутри moveToStep")
+        // console.log("userStep.value: " + userStep.value)
+        await sendingAnswer({
+          "time": calculateTime(),
+          "stepNumber": userStep.value,
+          "internalId": action.internalId
+        });
+        answeredQuestions[action.internalId] = true // Помечаем вопрос как отвеченный
+      }
     }
     if (action.checkQuestion) {
       let stepChecked = true
@@ -321,11 +369,15 @@ const doAction = async (action) => {
   if (action.name === 'doAnswerAction') {
     doAction(answerAction.value)
   }
+
+  if (action.trackRepeatAnswer) {
+      answeredQuestions[action.internalId] = true // Помечаем вопрос как отвеченный
+  }
 }
 
 const chooseAction = (action) => {
   answerAction.value = action
-  console.log(action)
+  // console.log(action)
 }
 
 //Проверка Questions
