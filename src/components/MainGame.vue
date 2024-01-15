@@ -82,23 +82,30 @@ const getTestData = async () => {
     //Сортировка
     gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
 
-    if (testData.value.data.data.body?.isRandomQuestions) {
-      // while (testData.value.data.data.questions.length > testData.value.data.data.body.randomQuestionsAmout) {
-      //   const randomIndex = randomNumber(0, testData.value.data.data.questions.length)
-      //   testData.value.data.data.questions.splice(randomIndex, 1);
-      // }
+    if (testData.value.data.data.body?.randomQuestions?.enableRandomQuestions) {
+      const rangeList = testData.value.data.data.body.randomQuestions.rangeList
+      rangeList.sort((a,b) => b.startRange - a.endRange)
+      for (let i = 0; i < rangeList.length; i++) {
+        const rangeLength = rangeList[i].endRange - rangeList[i].startRange + 1        
+        const tempRangeList = testData.value.data.data.questions.splice((rangeList[i].startRange - 1), rangeLength)
+        tempRangeList.sort(() => Math.random() - 0.5)
+        tempRangeList.splice(rangeList[i].randomQuestionsAmout)
+        testData.value.data.data.questions.splice((rangeList[i].startRange - 1), 0, ...tempRangeList)
+      }
+    }
 
-      //Альтернативный вариант
-      const firstQuestion = testData.value.data.data.questions.shift()
-      const lastQuestion = testData.value.data.data.questions.pop()
-      testData.value.data.data.questions.sort(() => Math.random() - 0.5);
+    //Старая версия - рандомные вопросы кроме первого и последнего
+    // if (testData.value.data.data.body?.isRandomQuestions) {
+    //   const firstQuestion = testData.value.data.data.questions.shift()
+    //   const lastQuestion = testData.value.data.data.questions.pop()
+    //   testData.value.data.data.questions.sort(() => Math.random() - 0.5);
 
-      testData.value.data.data.questions.splice(testData.value.data.data.body.randomQuestionsAmout)
-      testData.value.data.data.questions.push(lastQuestion)
-      testData.value.data.data.questions.splice(0, 0, firstQuestion)
+    //   testData.value.data.data.questions.splice(testData.value.data.data.body.randomQuestionsAmout)
+    //   testData.value.data.data.questions.push(lastQuestion)
+    //   testData.value.data.data.questions.splice(0, 0, firstQuestion)
 
-      gameQuestions.value = testData.value.data.data.questions
-    } 
+    //   gameQuestions.value = testData.value.data.data.questions
+    // } 
     
     actualView.value = gameQuestions.value[step.value].body
 
