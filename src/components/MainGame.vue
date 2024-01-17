@@ -27,7 +27,7 @@
 </template>
 
 <script setup>
-import { ref, defineAsyncComponent, computed } from 'vue'
+import { ref, defineAsyncComponent, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import api from '@/api'
 import { sendStatistics } from '@/Services/statistics';
@@ -40,8 +40,16 @@ const gameQuestions = ref()
 
 const startDate = ref()
 
+const timerInterval = ref()
+const totalSeconds = ref(0)
+const blockSeconds = ref(0)
+const blockTime = ref()
+const totalTime = ref()
+
 const testData = ref()
 const isPlatform = ref(false)
+const numberTry = ref(null)
+
 
 const step = ref(0)
 const userStep = ref(0)
@@ -122,11 +130,47 @@ const getTestData = async () => {
   } catch (error) {
     console.log(error)
   }  finally {
-    startDate.value = new Date()
+    if(!localStorage.getItem('startDate')){
+      startDate.value = new Date()
+      console.log(formatDate(startDate.value))
+      sendingAnswer({
+        "startDate": formatDate(startDate.value),
+      })
+      localStorage.setItem('startDate', startDate.value)
+    } else {
+      startDate.value = localStorage.getItem('startDate')
+    }
   }
 }
 getTestData()
 
+const updateTimer = () => {
+  totalSeconds.value++
+  blockSeconds.value++
+  const hours = Math.floor(totalSeconds.value / 3600).toString().padStart(2, '0');
+  const minutes = Math.floor((totalSeconds.value % 3600) / 60).toString().padStart(2, '0');
+  const seconds = (totalSeconds.value % 60).toString().padStart(2, '0');
+  totalTime.value = `${hours}:${minutes}:${seconds}`;
+
+  const bHours = Math.floor(blockSeconds.value / 3600).toString().padStart(2, '0');
+  const bMinutes = Math.floor((blockSeconds.value % 3600) / 60).toString().padStart(2, '0');
+  const bSeconds = (blockSeconds.value % 60).toString().padStart(2, '0');
+
+  blockTime.value = `${bHours}:${bMinutes}:${bSeconds}`;
+}
+
+const startTimer = () => {
+  if(localStorage.getItem('totalSeconds')){
+    totalSeconds.value = localStorage.getItem('totalSeconds')
+  }
+  timerInterval.value = setInterval(updateTimer, 1000);
+}
+
+const stopTimer = () => {
+  blockSeconds.value = 0
+  localStorage.setItem('totalSeconds', totalSeconds.value)
+  clearInterval(timerInterval);
+}
 // // Локальная загрузка JSON
 // gameQuestions.value = gameDataJSON.data.data.questions
 // gameQuestions.value.sort((a, b) => a.seq_no - b.seq_no)
@@ -146,7 +190,6 @@ const componentId = (componentName) => {
 const sendingAnswer = async (data) => {
   await sendStatistics(gameQuestions.value[step.value].id, route.params.id, data);
 }
-
 const closeSession = async () => {
   const rightAnswers = gameQuestions.value.reduce((sum, x) => sum + (x.body.isRight? 1 : 0), 0)
   const wrongAnswers = gameQuestions.value.length - rightAnswers - 2 // - 1 вычитаем последнюю страницу с кнопкой завершить и начальную
@@ -181,19 +224,23 @@ const closeSession = async () => {
   )
 }
 
-const answeredQuestions = {};
 //Выполнение actions
 const doAction = async (action) => {
-
-  if (action.trackRepeatAnswer && answeredQuestions[action.internalId]) {
+  console.log(action)
+  actualView.value.numberTry = 1
+console.log(actualView.value)
+  if (action.trackRepeatAnswer && actualView.value.isComplete) { // Добавить isCompleted actualView
     // Если trackRepeatAnswer: true и вопрос уже отвечен, то отправляем данные и завершаем выполнение функции
     console.log("Отправили внутри trackRepeatAnswer")
     console.log(action)
+    stopTimer()
     await sendingAnswer({
-      "time": calculateTime(),
+      "totalTime": totalTime.value,
       "stepNumber": userStep.value,
-      "internalId": action.internalId
-    });
+      "internalId": action.internalId,
+      "blockTime": blockTime.value
+    })
+    startTimer()
     // return;
   }
 
@@ -225,6 +272,13 @@ const doAction = async (action) => {
 
       return
     }
+    if (action.checkQuestion) {
+      let stepChecked = true
+      stepChecked = await checkQuestion()
+      if (!stepChecked) {
+        return
+      }
+    }
 
     if (isPlatform.value && !actualView.value.isComplete) {
       const blockAnswers = actualView.value.content.find(x => x.componentName === "ContentAnswers")
@@ -243,14 +297,19 @@ const doAction = async (action) => {
 
         const answerTextList = blockAnswers.componentData.answersList.filter(x => x.isChecked).map(x => x.answerText)
         
-
+        stopTimer()
         await sendingAnswer(
           {
             "questionText": blockAnswers.componentData.questionText,
             "answers": answerTextList,
-            "isRight": isRightCheck
+            "isRight": isRightCheck,
+            "numberTry": numberTry.value,
+            "blockTime": blockTime.value,
+            "totalTime": totalTime.value
           }
         )
+        startTimer()
+        numberTry.value = null
         // blockAnswers.componentData.isComplete = true
         actualView.value.isRight = isRightCheck
         actualView.value.isComplete = true
@@ -274,29 +333,25 @@ const doAction = async (action) => {
         }
 
         const answerTextList = blockAnswers.componentData.answersList.filter(x => x.isChecked).map(x => x.answerText)
-        
 
+        stopTimer()
         await sendingAnswer(
           {
             "questionText": blockAnswers.componentData.questionText,
             "answers": answerTextList,
             "isRight": isRightCheck,
-            "stepNumber": userStep.value,
+            "numberTry": numberTry.value,
+            "blockTime": blockTime.value,
+            "totalTime": totalTime.value
           }
         )
+        startTimer()
         // blockAnswers.componentData.isComplete = true
+        numberTry.value = null
         actualView.value.isRight = isRightCheck
         actualView.value.isComplete = true
 
       }      
-    }
-
-    if (action.checkQuestion) {
-      let stepChecked = true
-      stepChecked = await checkQuestion()
-      if (!stepChecked) {
-        return
-      }
     }
 
     step.value += 1
@@ -321,19 +376,6 @@ const doAction = async (action) => {
   if (action.name === 'moveToStep') {
     // console.log("userStep.value: " + userStep.value)
     // console.log("time: " + calculateTime())
-    if(!action.isSection){
-      if (!answeredQuestions[action.internalId]) {
-        // Проверяем, не был ли вопрос уже отвечен, прежде чем отправить данные
-        // console.log("Отправили внутри moveToStep")
-        // console.log("userStep.value: " + userStep.value)
-        await sendingAnswer({
-          "time": calculateTime(),
-          "stepNumber": userStep.value,
-          "internalId": action.internalId
-        });
-        answeredQuestions[action.internalId] = true // Помечаем вопрос как отвеченный
-      }
-    }
     if (action.checkQuestion) {
       let stepChecked = true
       stepChecked = await checkQuestion()
@@ -341,6 +383,26 @@ const doAction = async (action) => {
         return
       }
     }
+    if(!action.isSection){
+      if (!actualView.value.isComplete) {
+        // Проверяем, не был ли вопрос уже отвечен, прежде чем отправить данные
+        // console.log("Отправили внутри moveToStep")
+        // console.log("userStep.value: " + userStep.value)
+        stopTimer()
+        await sendingAnswer({
+          "totalTime": totalTime.value,
+          "stepNumber": userStep.value,
+          "internalId": action.internalId,
+          "numberTry": numberTry.value,
+          "blockTime": blockTime.value
+          }
+        )
+        startTimer()
+        numberTry.value = null
+        actualView.value.isComplete = true // Помечаем вопрос как отвеченный
+      }
+    }
+
 
     const questionIndex = gameQuestions.value.findIndex((x) => x.internal_id === Number(action.internalId))
     if (questionIndex === -1) {
@@ -388,6 +450,7 @@ const checkQuestion = async () => {
     //Проверяем ответы
     if (actualView.value.content[i].componentName === 'ContentAnswers' && !actualView.value.content[i].componentData.isComplete) {
       actualView.value.content[i].componentData.numberTry = actualView.value.content[i].componentData.numberTry? actualView.value.content[i].componentData.numberTry + 1 :1
+      numberTry.value = actualView.value.content[i].componentData.numberTry
       // let contentIsCheked = await checkAnswers(actualView.value.content[i].componentData)
       let contentIsCheked = await checkAnswersNew(actualView.value.content[i].componentData)
       
@@ -708,6 +771,7 @@ const sleep = (ms) => {
 const calculateTime = () => {
   const currentDate = new Date()
   const passedTime = currentDate - startDate.value
+  console.log("startDate.value: " + startDate.value)
 
   const secondsDifference = Math.floor(passedTime / 1000);
 
@@ -716,8 +780,31 @@ const calculateTime = () => {
   const seconds = (secondsDifference % 60).toString().padStart(2, '0');
 
   const formattedPassedTime = `${hours}:${minutes}:${seconds}`;
+
   return formattedPassedTime
 }
+
+const formatDate = (inputDate) => {
+  const dateObject = new Date(inputDate);
+
+  const day = dateObject.getDate().toString().padStart(2, '0');
+  const month = (dateObject.getMonth() + 1).toString().padStart(2, '0'); // Месяцы в JavaScript начинаются с 0
+  const year = dateObject.getFullYear();
+  const hours = dateObject.getHours().toString().padStart(2, '0');
+  const minutes = dateObject.getMinutes().toString().padStart(2, '0');
+  const seconds = dateObject.getSeconds().toString().padStart(2, '0');
+
+  return `${day}.${month}.${year} ${hours}:${minutes}:${seconds}`;
+}
+
+
+// const startDateTest = formatDate(new Date())
+
+// console.log(startDateTest)
+onMounted(() => {
+  startTimer()
+})
+
 </script>
 
 <style>
