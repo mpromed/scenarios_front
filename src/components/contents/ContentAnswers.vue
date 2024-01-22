@@ -79,6 +79,7 @@ const props = defineProps(['componentData'])
 const legendSummaryText = computed(() => `<p>${props.componentData.legendText} <span style="color: ${props.componentData.legendTextColor};">${props.componentData.legendColoredText}</span>`)
 
 const switchAnswer = (index) => {
+  console.log(props.componentData)
   if (props.componentData.isComplete) {
     return
   }
