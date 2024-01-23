@@ -210,6 +210,7 @@ const closeSession = async () => {
     }
   )
 
+  //Удалить предупреждение, когда будет сделано закрытие фрейма
   openModalWarning(
     {
       "text": "Тест завершен. Закройте тест или перейдите к другому.",
@@ -258,26 +259,6 @@ const doAction = async (action) => {
   if (action.name === 'next') {
     // console.log("!isPlatform.value: " + !isPlatform.value)
     if (step.value === gameQuestions.value.length - 1) {
-
-      //(костыль
-      // if (testData.value.data.data.body.isRandomQuestions) {
-      //   for (let i = 0; i < actualView.value.content.length; i++) {
-      //     if (actualView.value.content[i].componentName === "ContentAnswers") {
-      //       actualView.value.content[i].componentData.isComplete = true
-      //     }
-      //   }
-      //   await sendingAnswer({"isRight": true})
-      //   // console.log(testData.value.data.data.id);
-      //   await api.sendUserSummary(
-      //     testData.value.data.data.id,
-      //     {
-      //       "right_answers": 3,
-      //       "wrong_answers": 0
-      //     }
-      //   )
-      // }
-      //костыль)
-
       return
     }
     if (action.checkQuestion) {
@@ -461,7 +442,9 @@ const doAction = async (action) => {
   
   if (action.name === 'closeSession') {
     if (isPlatform.value) {
-      closeSession()
+      await closeSession()
+      //Закрыть фрейм (если на одном домене)
+      window.parent.postMessage("closeFrame");
     }    
   }
 
@@ -477,6 +460,7 @@ const doAction = async (action) => {
 const chooseAction = (action) => {
   answerAction.value = action
   // console.log("chooseActon")
+  
 }
 
 //Проверка Questions
