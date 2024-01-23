@@ -157,6 +157,7 @@ const updateTimer = () => {
   const bSeconds = (blockSeconds.value % 60).toString().padStart(2, '0');
 
   blockTime.value = `${bHours}:${bMinutes}:${bSeconds}`;
+  console.log("Timer: " + blockSeconds.value)
 }
 
 const startTimer = () => {
@@ -164,12 +165,14 @@ const startTimer = () => {
     totalSeconds.value = localStorage.getItem('totalSeconds')
   }
   timerInterval.value = setInterval(updateTimer, 1000);
+  console.log("startTimer " + blockTime.value)
 }
 
 const stopTimer = () => {
   blockSeconds.value = 0
   localStorage.setItem('totalSeconds', totalSeconds.value)
-  clearInterval(timerInterval);
+  console.log("stopTimer " + blockTime.value)
+  clearInterval(timerInterval.value);
 }
 // // Локальная загрузка JSON
 // gameQuestions.value = gameDataJSON.data.data.questions
@@ -400,13 +403,7 @@ const doAction = async (action) => {
   if (action.name === 'moveToStep') {
     // console.log("userStep.value: " + userStep.value)
     // console.log("time: " + calculateTime())
-    stopTimer()
-    await sendingAnswer({
-          "blockTime": blockTime.value,
-          "hiddenBlock": true
-          }
-        )
-      startTimer()
+  
     if (action.checkQuestion) {
       let stepChecked = true
       stepChecked = await checkQuestion()
@@ -440,6 +437,13 @@ const doAction = async (action) => {
       console.log("Не найден internalId для перехода");
       return
     }
+    stopTimer()
+    await sendingAnswer({
+          "blockTime": blockTime.value,
+          "hiddenBlock": true
+          }
+        )
+      startTimer()
     step.value = questionIndex
     actualView.value = gameQuestions.value[step.value].body
   }
