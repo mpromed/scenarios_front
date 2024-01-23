@@ -53,7 +53,16 @@ const getPublicTests = async () => {
   try {
     const publicTests = await api.getPublicTests()
     testsList.value = publicTests.data.data
-    console.log(testsList.value)
+    testsList.value.sort((a, b) => {
+      if (a.name > b.name) {
+        return 1;
+      }
+      if (a.name < b.name) {
+        return -1;
+      }
+      // a должно быть равным b
+      return 0;
+    })
   } catch (error) {
     //TODO Сделать 404 страницу для обработки ошибок
     console.log(error)
