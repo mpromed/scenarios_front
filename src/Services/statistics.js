@@ -7,7 +7,6 @@ export const sendStatistics = async (questionId, testId, data) => {
       "test_id": Number(testId),
       "body": data
     });
-    console.log("sended step: " + data.stepNumber)
   } catch (error) {
     console.error("Ошибка при отправке статистики:", error);
   }

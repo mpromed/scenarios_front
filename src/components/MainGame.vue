@@ -164,7 +164,6 @@ const updateTimer = () => {
   const bSeconds = (blockSeconds.value % 60).toString().padStart(2, '0');
 
   blockTime.value = `${bHours}:${bMinutes}:${bSeconds}`;
-  console.log("Timer: " + blockSeconds.value)
 }
 
 const startTimer = () => {
@@ -172,13 +171,11 @@ const startTimer = () => {
     totalSeconds.value = localStorage.getItem('totalSeconds')
   }
   timerInterval.value = setInterval(updateTimer, 1000);
-  console.log("startTimer " + blockTime.value)
 }
 
 const stopTimer = () => {
   blockSeconds.value = 0
   localStorage.setItem('totalSeconds', totalSeconds.value)
-  console.log("stopTimer " + blockTime.value)
   clearInterval(timerInterval.value);
 }
 // // Локальная загрузка JSON
@@ -309,7 +306,6 @@ const doAction = async (action) => {
         const answerTextList = blockAnswers.componentData.answersList.filter(x => x.isChecked).map(x => x.answerText)
         
         stopTimer()
-        console.log("send 1")
         await sendingAnswer(
           {
             "questionText": blockAnswers.componentData.questionText,
@@ -350,7 +346,6 @@ const doAction = async (action) => {
         const answerTextList = blockAnswers.componentData.answersList.filter(x => x.isChecked).map(x => x.answerText)
 
         stopTimer()
-        console.log("send 2")
         await sendingAnswer(
           {
             "questionText": blockAnswers.componentData.questionText,
@@ -486,8 +481,6 @@ const chooseAction = (action) => {
 
 //Проверка Questions
 const checkQuestion = async () => {
-  console.log("checking")
-  console.log(actualView.value)
   for (let i = 0; i < actualView.value.content.length; i++) {
     
     //Проверяем ответы

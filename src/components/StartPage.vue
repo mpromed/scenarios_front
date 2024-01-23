@@ -53,7 +53,6 @@ const getPublicTests = async () => {
   try {
     const publicTests = await api.getPublicTests()
     testsList.value = publicTests.data.data
-    console.log(testsList.value)
   } catch (error) {
     //TODO Сделать 404 страницу для обработки ошибок
     console.log(error)
