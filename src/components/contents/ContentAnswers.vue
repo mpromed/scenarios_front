@@ -61,7 +61,9 @@
 import ButtonAnswer from '@/components/contents/ButtonAnswer.vue'
 import CheckboxAnswer from '@/components/contents/CheckboxAnswer.vue'
 import CheckboxImageAnswer from '@/components/contents/CheckboxImageAnswer.vue'
+import { defineEmits } from 'vue'
 
+const emit = defineEmits(['action, chooseAction'])
 import { computed } from 'vue'
 
 const props = defineProps(['componentData'])
@@ -77,6 +79,7 @@ const props = defineProps(['componentData'])
 const legendSummaryText = computed(() => `<p>${props.componentData.legendText} <span style="color: ${props.componentData.legendTextColor};">${props.componentData.legendColoredText}</span>`)
 
 const switchAnswer = (index) => {
+  console.log(props.componentData)
   if (props.componentData.isComplete) {
     return
   }
@@ -91,7 +94,12 @@ const switchAnswer = (index) => {
       props.componentData.answersList[i].isChecked = false
     }
     props.componentData.answersList[index].isChecked = true
+    emit('chooseAction', props.componentData.answersList[index].action)
   }
+}
+
+const buttonClick = (action) => {
+  emit('action', action)
 }
 </script>
 
