@@ -211,26 +211,26 @@ const closeSession = async () => {
   )
 
   //Удалить предупреждение, когда будет сделано закрытие фрейма
-  openModalWarning(
-    {
-      "text": "Тест завершен. Закройте тест или перейдите к другому.",
-      "color": "#A3D65C",
-      "image": {
-          "label": "",
-          "imageURL": ""
-      },
-      "buttons": [
-          {
-              "action": {
-                  "name": "closeModalWarning"
-              },
-              "buttonName": "Закрыть"
-          }
-      ],
-      "showTime": 0
-    },
-    true
-  )
+  // openModalWarning(
+  //   {
+  //     "text": "Тест завершен. Закройте тест или перейдите к другому.",
+  //     "color": "#A3D65C",
+  //     "image": {
+  //         "label": "",
+  //         "imageURL": ""
+  //     },
+  //     "buttons": [
+  //         {
+  //             "action": {
+  //                 "name": "closeModalWarning"
+  //             },
+  //             "buttonName": "Закрыть"
+  //         }
+  //     ],
+  //     "showTime": 0
+  //   },
+  //   true
+  // )
 }
 
 //Выполнение actions
