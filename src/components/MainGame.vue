@@ -835,6 +835,13 @@ onMounted(() => {
   startTimer()
 })
 
+const updateVh = () => {
+  let vh = window.innerHeight * 0.01;
+  document.documentElement.style.setProperty('--vh', `${vh}px`);
+};
+
+updateVh();
+
 </script>
 
 <style>
@@ -892,6 +899,10 @@ onMounted(() => {
 }
 
 @media screen and (max-width: 480px){
+.game-wrapper{
+  height: 100vh;
+  height: calc(var(--vh, 1vh) * 100);
+}
   .game-container{
   width: 100%;
   min-height: 100%;
