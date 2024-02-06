@@ -33,7 +33,7 @@ export default {
     return api().get(`public-tests`)
   },
 
-  createAnswer(data) {
+  sendAnswer(data) {
     return api().post(`answers`, data)
   },
 

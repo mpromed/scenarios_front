@@ -2,7 +2,7 @@ import api from '@/api';
 
 export const sendStatistics = async (questionId, testId, data) => {
   try {
-    await api.createAnswer({
+    await api.sendUserAnswer({
       "question_id": questionId,
       "test_id": Number(testId),
       "body": data

@@ -2,7 +2,7 @@
   <div class="content-image-wrapper">
     <div class="content-image">
       <div v-for="imageData in componentData.imagesList" class="content-image-item">
-        <div>
+        <div @click="openModalImage(imageData.imageURL)">
           <!-- <img :src="getImage(imageData.imageURL)" alt="image" class="content-image-image"> -->
           <img :src="imageData.imageURL" class="content-image-image">
         </div>
@@ -11,18 +11,38 @@
         </div>
       </div>
     </div>
-  </div>  
+  </div>
+
+  <ModalImage
+    v-if="showModalImage"
+    :imageURL="ckickedImageURL"
+    @closeModal="closeModalImage"
+  />
 
 </template>
 
 <script setup>
 import { ref } from 'vue'
+import ModalImage from '@/components/contents/ModalImage.vue'
+
 const imagesWidthPercent = ref()
 const imageItemWidthPercent = ref()
+const imagesWidthPercentSmall = ref()
+const imageItemWidthPercentSmall = ref()
+const imagesWidthPercentMobile = ref()
+
+const showModalImage = ref(false)
+const ckickedImageURL = ref('')
 
 const props = defineProps(['componentData'])
 imagesWidthPercent.value = props.componentData.imagesWidthPercent + "%"
 imageItemWidthPercent.value = 100/props.componentData.imagesList.length + "%"
+
+imagesWidthPercentSmall.value = props.componentData.imagesWidthPercentSmall + "%"
+imageItemWidthPercentSmall.value = 100/props.componentData.imagesList.length + "%"
+
+imagesWidthPercentMobile.value = props.componentData.imagesWidthPercentMobile + "%"
+
 
 const getImage = (imageURL) => {
   // return new URL(`/src/assets/images/${imageURL}`, import.meta.url).href
@@ -30,6 +50,15 @@ const getImage = (imageURL) => {
   // return new URL(`${imageURL}`, import.meta.url).href 
 
   return new URL(`/src/assets/images/${imageURL}`, import.meta.url).href
+}
+
+const openModalImage = (image) => {
+  ckickedImageURL.value = image
+  showModalImage.value = true
+}
+
+const closeModalImage = () => {
+  showModalImage.value = false
 }
 
 </script>
@@ -45,7 +74,6 @@ const getImage = (imageURL) => {
   display: flex;
   justify-content: space-around;
   width: v-bind('imagesWidthPercent');
-  /* width: 100%; */
 }
 .content-image-item{  
   width: v-bind('imageItemWidthPercent');
@@ -61,5 +89,25 @@ const getImage = (imageURL) => {
   font-weight: 400;
   font-size: 18px;
   line-height: 22px;    
+}
+
+@media screen and (max-width: 1000px){
+  .content-image{
+    width: v-bind('imagesWidthPercentSmall');
+  }
+  .content-image-item{  
+    width: v-bind('imageItemWidthPercentSmall');
+    padding: 5px;
+  }
+}
+
+@media screen and (max-width: 480px){
+  .content-image{
+    width: v-bind('imagesWidthPercentMobile');
+    flex-wrap: wrap;
+  }
+  .content-image-item{  
+    width: v-bind('imagesWidthPercentMobile');
+  }
 }
 </style>

@@ -54,10 +54,10 @@ const getPublicTests = async () => {
     const publicTests = await api.getPublicTests()
     testsList.value = publicTests.data.data
     testsList.value.sort((a, b) => {
-      if (a.name > b.name) {
+      if (a.name.toLowerCase() > b.name.toLowerCase()) {
         return 1;
       }
-      if (a.name < b.name) {
+      if (a.name.toLowerCase() < b.name.toLowerCase()) {
         return -1;
       }
       // a должно быть равным b
