@@ -30,7 +30,7 @@
 import { ref, defineAsyncComponent, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import api from '@/api'
-import { sendStatistics } from '@/Services/statistics';
+import { sendStatistics, sendUserStatistics } from '@/Services/statistics';
 import {setToken, setSession} from '@/api'
 import gameDataJSON from '@/data/data.json'
 import ModalWarning from '@/components/ModalWarning.vue'
@@ -196,7 +196,11 @@ const componentId = (componentName) => {
 
 const sendingAnswer = async (data) => {
   // console.log(data)
-  await sendStatistics(gameQuestions.value[step.value].id, route.params.id, data);
+  if(isPlatform.value){
+    await sendUserStatistics(gameQuestions.value[step.value].id, route.params.id, data);
+  } else {
+    await sendStatistics(gameQuestions.value[step.value].id, route.params.id, data);
+  }
 }
 const closeSession = async () => {
   const rightAnswers = gameQuestions.value.reduce((sum, x) => sum + (x.body.isRight? 1 : 0), 0)
