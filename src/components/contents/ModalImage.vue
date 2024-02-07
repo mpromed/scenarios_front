@@ -51,19 +51,14 @@
 
   @media screen and (max-width: 480px){
     .modal-image-wrapper {
-      /* width: auto; */
-      /* min-width: 100vw; */
-      overflow-x: auto;
+      position: absolute;
+      width: auto;
     }
     .modal-image-container {
       max-width: none;
-      width: auto;
-      /* height: 95%; */
-      /* overflow-x: auto; */
     }
     .modal-image {
       max-width: none;
-      width: auto;
     }
     
   }
