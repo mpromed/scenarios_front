@@ -60,6 +60,5 @@
     .modal-image {
       max-width: none;
     }
-    
   }
 </style>
