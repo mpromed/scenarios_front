@@ -4,11 +4,15 @@
   >
     <div class="modal-image-container">
       <img :src="imageURL" class="modal-image">
+      <el-button type="info" class="close-btn" :icon="Close" circle />
+          
+
     </div>
   </div>
 </template>
 
 <script setup>
+import { Close } from '@element-plus/icons-vue'
   const props = defineProps(['imageURL'])
   const emits = defineEmits(['closeModal'])
 
@@ -19,6 +23,9 @@
 </script>
 
 <style>
+/* * {
+ outline: solid 1px red;
+} */
   .modal-image-wrapper {
     position: fixed;
     left: 0;
@@ -48,17 +55,30 @@
     -moz-box-sizing: border-box;
     -webkit-box-sizing: border-box;
   }
+  .close-btn{
+    margin-top: 10px;
+    margin-left: -45px;
+    align-self: start;
+    /* z-index: 2; */
+    /* width: 20px;
+    height: 20px; */
+  }
 
   @media screen and (max-width: 480px){
     .modal-image-wrapper {
       position: absolute;
       width: auto;
+      overflow-y: hidden;
     }
     .modal-image-container {
       max-width: none;
     }
     .modal-image {
       max-width: none;
+    }
+    img{
+      display: block;
+      margin: 0;
     }
   }
 </style>

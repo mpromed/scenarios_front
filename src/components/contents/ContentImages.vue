@@ -24,11 +24,9 @@
 <script setup>
 import { ref, watch} from 'vue'
 import ModalImage from '@/components/contents/ModalImage.vue'
-import { useScroll  } from '@vueuse/core'
+import {useGlobalStore} from '@/stores/globalStore.js'
 
-const el = ref(HTMLElement | null)
-const { x, y, isScrolling, arrivedState, directions } = useScroll(el)
-
+const globalStore = useGlobalStore()
 const imagesWidthPercent = ref()
 const imageItemWidthPercent = ref()
 const imagesWidthPercentSmall = ref()
@@ -55,31 +53,23 @@ const getImage = (imageURL) => {
 
   return new URL(`/src/assets/images/${imageURL}`, import.meta.url).href
 }
-const disableScroll = () => {
-
-  
-};
 
 const openModalImage = (image) => {
   ckickedImageURL.value = image
   showModalImage.value = true
-  window.addEventListener('touchmove', disableScroll);
-  window.addEventListener('touchmove', () => {
-        console.log('Scrolling...', arrivedState)
-      })
+  globalStore.scrollDisabled = true
+  // window.addEventListener('touchmove', globalStore.scrollToTop);
 }
 
 const closeModalImage = () => {
   showModalImage.value = false
-  window.removeEventListener('touchmove', disableScroll);
+  globalStore.scrollDisabled = false
+  // window.removeEventListener('touchmove', globalStore.scrollToTop);
 }
 
 </script>
 
 <style>
-* {
- outline: solid 1px red;
-}
 .content-image-wrapper{
   display: flex;
   justify-content: center;
