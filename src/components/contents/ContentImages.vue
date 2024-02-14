@@ -55,9 +55,11 @@ const getImage = (imageURL) => {
 }
 
 const openModalImage = (image) => {
-  ckickedImageURL.value = image
-  showModalImage.value = true
-  globalStore.scrollDisabled = true
+  if(document.documentElement.clientWidth >= 480 && props.componentData.clickEnlarge){
+    ckickedImageURL.value = image
+    showModalImage.value = true
+    globalStore.scrollDisabled = true
+  }
   // window.addEventListener('touchmove', globalStore.scrollToTop);
 }
 
