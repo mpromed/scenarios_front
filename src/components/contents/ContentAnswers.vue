@@ -183,8 +183,8 @@ const buttonClick = (action) => {
   font-family: 'Montserrat';
   font-style: normal;
   font-weight: 400;
-  font-size: 24px;
-  line-height: 29px;
+  font-size: 22px;
+  line-height: 26px;
   text-align: center;
   color: #5735AC;
 }
