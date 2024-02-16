@@ -27,10 +27,10 @@
 </template>
 
 <script setup>
-import { ref, defineAsyncComponent, computed, onMounted } from 'vue'
+import { ref, defineAsyncComponent, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import api from '@/api'
-import { sendStatistics } from '@/Services/statistics';
+import { sendStatistics, sendUserStatistics } from '@/Services/statistics';
 import {setToken, setSession} from '@/api'
 import gameDataJSON from '@/data/data.json'
 import ModalWarning from '@/components/ModalWarning.vue'
@@ -199,7 +199,11 @@ const componentId = (componentName) => {
 
 const sendingAnswer = async (data) => {
   // console.log(data)
-  await sendStatistics(gameQuestions.value[step.value].id, route.params.id, data);
+  if(isPlatform.value){
+    await sendUserStatistics(gameQuestions.value[step.value].id, route.params.id, data);
+  } else {
+    await sendStatistics(gameQuestions.value[step.value].id, route.params.id, data);
+  }
 }
 const closeSession = async () => {
   const rightAnswers = gameQuestions.value.reduce((sum, x) => sum + (x.body.isRight? 1 : 0), 0)
@@ -238,9 +242,7 @@ const closeSession = async () => {
 
 //Выполнение actions
 const doAction = async (action) => {
-  // console.log(action)
   actualView.value.numberTry = 1
-// console.log(actualView.value)
   if (action.trackRepeatAnswer && actualView.value.isComplete) { // Добавить isCompleted actualView
     // Если trackRepeatAnswer: true и вопрос уже отвечен, то отправляем данные и завершаем выполнение функции
 
@@ -260,10 +262,10 @@ const doAction = async (action) => {
   }
   // console.log(action)
   if (action.name === 'next') {
-    // console.log("!isPlatform.value: " + !isPlatform.value)
     if (step.value === gameQuestions.value.length - 1) {
       return
     }
+
     if (action.checkQuestion) {
       let stepChecked = true
       stepChecked = await checkQuestion()
@@ -271,11 +273,10 @@ const doAction = async (action) => {
         return
       }
     }
-
     if (isPlatform.value && !actualView.value.isComplete) {
+
       const blockAnswers = actualView.value.content.find(x => x.componentName === "ContentAnswers")
       if (blockAnswers) {
-
         let isRightCheck = true
         for (let i = 0; i < blockAnswers.componentData.answersList.length; i++) {
           if (blockAnswers.componentData.answersList[i].isChecked === undefined) {
@@ -353,10 +354,8 @@ const doAction = async (action) => {
       }      
     }
 
-    // console.log(gameQuestions.value[step.value].body)
     step.value += 1
     actualView.value = gameQuestions.value[step.value].body
-    stepHistory.value.push(gameQuestions.value[step.value].internal_id)
 
     stopTimer()
     await sendingAnswer({
@@ -915,7 +914,11 @@ onMounted(() => {
 }
 
 @media screen and (max-width: 480px){
-  .game-container{
+.game-wrapper{
+  height: 100dvh;
+}
+
+.game-container{
   width: 100%;
   min-height: 100%;
   max-height: 100%;
