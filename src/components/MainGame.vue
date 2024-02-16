@@ -240,7 +240,6 @@ const closeSession = async () => {
 //Выполнение actions
 const doAction = async (action) => {
   actualView.value.numberTry = 1
-console.log(action)
   if (action.trackRepeatAnswer && actualView.value.isComplete) { // Добавить isCompleted actualView
     // Если trackRepeatAnswer: true и вопрос уже отвечен, то отправляем данные и завершаем выполнение функции
 
@@ -260,7 +259,6 @@ console.log(action)
   }
   // console.log(action)
   if (action.name === 'next') {
-    console.log("!isPlatform.value: " + !isPlatform.value)
     if (step.value === gameQuestions.value.length - 1) {
       return
     }
@@ -272,11 +270,9 @@ console.log(action)
         return
       }
     }
-    console.log("!actualView.value.isComplete: " + !actualView.value.isComplete)
     if (isPlatform.value && !actualView.value.isComplete) {
 
       const blockAnswers = actualView.value.content.find(x => x.componentName === "ContentAnswers")
-      console.log('blockAnswers: ' + blockAnswers)
       if (blockAnswers) {
         let isRightCheck = true
         for (let i = 0; i < blockAnswers.componentData.answersList.length; i++) {
@@ -353,10 +349,9 @@ console.log(action)
       }      
     }
 
-    console.log(gameQuestions.value[step.value].body)
     step.value += 1
     actualView.value = gameQuestions.value[step.value].body
-    console.log(gameQuestions.value[step.value].body)
+
     stopTimer()
     await sendingAnswer({
           "blockTime": blockTime.value,
