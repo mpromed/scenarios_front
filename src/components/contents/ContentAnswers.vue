@@ -1,59 +1,72 @@
 <template>
-  <div class="content-answers">
-    <div v-if="props.componentData.hints">
-      <div v-html="props.componentData.hintText" class="answers-hint-text"></div>
-    </div>
-
-    <ul v-if="props.componentData.answersButtonType === 'checkboxes'" class="answers-checkboxes-list">
-      <CheckboxAnswer
-        v-for="(answer, index) in props.componentData.answersList"
-        :key="index"
-        :answerText="answer.answerText"
-        :isChecked="answer.isChecked ? true : false"
-        :isDisable = "props.componentData.isComplete? true : false"
-        :isRight="answer.isRight ? true : false"
-        :isRightAlt="answer.isRightAlt ? true : false"
-        :checkboxColor = "componentData.legendTextColor"
-        @click="switchAnswer(index)"
-        class="answers-checkboxes-list-iiem"
-      />
-    </ul>
-
-    <ul v-if="props.componentData.answersButtonType === 'imageCheckboxes'" class="answers-image-checkboxes-list">
-      <CheckboxImageAnswer
-        v-for="(answer, index) in props.componentData.answersList"
-        :key="index"
-        :answerText="answer.answerText"
-        :isChecked="answer.isChecked ? true : false"
-        :isDisable = "props.componentData.isComplete? true : false"
-        :isRight="answer.isRight ? true : false"
-        :isRightAlt="answer.isRightAlt ? true : false"
-        :checkboxColor = "componentData.legendTextColor"
-        :imageURL = "answer.image.imageURL"
-        @click="switchAnswer(index)"
-        class="answers-checkboxeslist-image-iiem"
-      />
-    </ul>
-
-    <div v-if="props.componentData.answersButtonType === 'buttons'" class="answers-buttons-list">
-      <ButtonAnswer
-        v-for="(answer, index) in props.componentData.answersList"
-        :answerText="answer.answerText"
-        :isChecked="answer.isChecked ? true : false"
-        @click="switchAnswer(index)"
-        class="answers-buttons-list-iiem"
-      />
-    </div>
-
-    <div 
-      v-if="componentData.showLegend"
-      v-html="legendSummaryText"
-      class="answers-legend" 
-    >
-
-    </div>
-
+<div :class="{'multi-wrapper': componentData.imagesData != undefined}">
+  <div class="left-side" v-if="componentData.imagesData != undefined">
+    <ContentImages
+    :componentData=componentData.imagesData
+    />
   </div>
+  <div :class="{'right-side': componentData.imagesData != undefined}">
+    <ContentText v-if="componentData.textData != undefined"
+      :componentData=componentData.textData
+      :testStyle="props.testStyle"
+    />
+    <div class="content-answers">
+      <div v-if="props.componentData.hints">
+        <div v-html="props.componentData.hintText" class="answers-hint-text"></div>
+      </div>
+
+      <ul v-if="props.componentData.answersButtonType === 'checkboxes'" class="answers-checkboxes-list">
+        <CheckboxAnswer
+          v-for="(answer, index) in props.componentData.answersList"
+          :key="index"
+          :answerText="answer.answerText"
+          :isChecked="answer.isChecked ? true : false"
+          :isDisable = "props.componentData.isComplete? true : false"
+          :isRight="answer.isRight ? true : false"
+          :isRightAlt="answer.isRightAlt ? true : false"
+          :checkboxColor = "componentData.legendTextColor"
+          @click="switchAnswer(index)"
+          class="answers-checkboxes-list-iiem"
+        />
+      </ul>
+
+      <ul v-if="props.componentData.answersButtonType === 'imageCheckboxes'" class="answers-image-checkboxes-list">
+        <CheckboxImageAnswer
+          v-for="(answer, index) in props.componentData.answersList"
+          :key="index"
+          :answerText="answer.answerText"
+          :isChecked="answer.isChecked ? true : false"
+          :isDisable = "props.componentData.isComplete? true : false"
+          :isRight="answer.isRight ? true : false"
+          :isRightAlt="answer.isRightAlt ? true : false"
+          :checkboxColor = "componentData.legendTextColor"
+          :imageURL = "answer.image.imageURL"
+          @click="switchAnswer(index)"
+          class="answers-checkboxeslist-image-iiem"
+        />
+      </ul>
+
+      <div v-if="props.componentData.answersButtonType === 'buttons'" class="answers-buttons-list">
+        <ButtonAnswer
+          v-for="(answer, index) in props.componentData.answersList"
+          :answerText="answer.answerText"
+          :isChecked="answer.isChecked ? true : false"
+          @click="switchAnswer(index)"
+          class="answers-buttons-list-iiem"
+        />
+      </div>
+
+      <div 
+        v-if="componentData.showLegend"
+        v-html="legendSummaryText"
+        class="answers-legend" 
+      >
+
+      </div>
+
+    </div>
+  </div>
+</div>
 </template>
 
 <script setup>
@@ -61,12 +74,14 @@
 import ButtonAnswer from '@/components/contents/ButtonAnswer.vue'
 import CheckboxAnswer from '@/components/contents/CheckboxAnswer.vue'
 import CheckboxImageAnswer from '@/components/contents/CheckboxImageAnswer.vue'
+import ContentImages from '@/components/contents/ContentImages.vue'
+import ContentText from '@/components/contents/ContentText.vue'
 import { defineEmits } from 'vue'
 
-const emit = defineEmits(['action, chooseAction'])
+const emit = defineEmits(['action', 'chooseAction'])
 import { computed } from 'vue'
 
-const props = defineProps(['componentData'])
+const props = defineProps(['componentData', 'testStyle'])
 
 // const columnNumbers = ref("")
 // if (props.componentData.answersButtonType === 'checkboxes') {
@@ -93,7 +108,12 @@ const switchAnswer = (index) => {
       props.componentData.answersList[i].isChecked = false
     }
     props.componentData.answersList[index].isChecked = true
-    emit('chooseAction', props.componentData.answersList[index].action)
+    if(props.componentData.answersList[index].action.clickAction){
+      emit('action', props.componentData.answersList[index].action)
+    } else {
+      emit('chooseAction', props.componentData.answersList[index].action)
+    }
+
   }
 }
 
@@ -204,7 +224,25 @@ const buttonClick = (action) => {
   line-height: 24px;
   color: #121717;
 }
-
+.multi-wrapper{
+  display: flex;
+  width: 100%;
+}
+.right-side{
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  box-sizing: border-box;
+  width: 60%;
+}
+.left-side{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+  box-sizing: border-box;
+  width: 40%;
+}
 @media screen and (max-width: 1000px){
   .answers-image-checkboxes-list{
   flex-wrap: wrap;

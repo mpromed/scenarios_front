@@ -22,9 +22,11 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, watch} from 'vue'
 import ModalImage from '@/components/contents/ModalImage.vue'
+import {useGlobalStore} from '@/stores/globalStore.js'
 
+const globalStore = useGlobalStore()
 const imagesWidthPercent = ref()
 const imageItemWidthPercent = ref()
 const imagesWidthPercentSmall = ref()
@@ -53,12 +55,18 @@ const getImage = (imageURL) => {
 }
 
 const openModalImage = (image) => {
-  ckickedImageURL.value = image
-  showModalImage.value = true
+  if(document.documentElement.clientWidth >= 480 && props.componentData.clickEnlarge){
+    ckickedImageURL.value = image
+    showModalImage.value = true
+    globalStore.scrollDisabled = true
+  }
+  // window.addEventListener('touchmove', globalStore.scrollToTop);
 }
 
 const closeModalImage = () => {
   showModalImage.value = false
+  globalStore.scrollDisabled = false
+  // window.removeEventListener('touchmove', globalStore.scrollToTop);
 }
 
 </script>
