@@ -143,4 +143,32 @@ const openGame = (testId) => {
   font-size: 16px;
   line-height: 20px;
 }
+@media screen and (max-width: 480px){
+
+.scenario-image{
+  height: 14vh;
+  min-width: 14vh;
+}
+
+.grid-container{
+  margin-top: 2vh;
+  width: 94vw;
+  grid-template-columns: 1fr;
+}
+.title{
+  margin-top: 1.7vh;
+  font-size: 20px;
+  line-height: 24px;
+}
+.subtitle{
+  margin-top: 1.4vh;
+  font-size: 16px;
+  line-height: 20px;
+}
+.text{
+  margin-top: 1.3vh;
+  font-size: 14px;
+  line-height: 18px;
+}
+}
 </style>

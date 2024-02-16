@@ -7,7 +7,7 @@
     :buttons="modalWarningData.buttons"
     @action="doAction($event)"
   />
-  <div v-if="actualView" class="game-wrapper">
+  <div v-if="actualView" class="game-wrapper" ref="gameWrapper">
     <div class="game-container">
       <!-- <div class="scroll-container"> -->
       <div v-if="actualView.content" class="game-content">
@@ -27,14 +27,16 @@
 </template>
 
 <script setup>
-import { ref, defineAsyncComponent, computed, onMounted } from 'vue'
+import { ref, defineAsyncComponent, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import api from '@/api'
-import { sendStatistics } from '@/Services/statistics';
+import { sendStatistics, sendUserStatistics } from '@/Services/statistics';
 import {setToken, setSession} from '@/api'
 import gameDataJSON from '@/data/data.json'
 import ModalWarning from '@/components/ModalWarning.vue'
+import {useGlobalStore} from '@/stores/globalStore.js'
 
+const globalStore = useGlobalStore()
 const route = useRoute()
 const gameQuestions = ref()
 
@@ -78,6 +80,26 @@ const urlBackgroundImage = computed(() => `url(${testStyle.value.backgroundImage
 const randomNumber = (min, max) => {
   return Math.random() * (max - min) + min;
 }
+
+const gameWrapper = ref()
+
+// watch(
+//   () => globalStore.scrollDisabled,
+//   () => {
+//     const internalId = setInterval(() => {
+//       if(globalStore.scrollDisabled) {
+//         console.log("scroll")
+//         window.scrollTo({top: 0}) 
+//         gameWrapper.value.scrollTo({
+//           top: 0,
+//           behavior: "instant",
+//         });
+//       } else {
+//         clearInterval(internalId)
+//       }
+//     }, 100)
+//   }
+// )
 
 //Загрузка с бэка
 const getTestData = async () => {
@@ -199,7 +221,11 @@ const componentId = (componentName) => {
 
 const sendingAnswer = async (data) => {
   // console.log(data)
-  await sendStatistics(gameQuestions.value[step.value].id, route.params.id, data);
+  if(isPlatform.value){
+    await sendUserStatistics(gameQuestions.value[step.value].id, route.params.id, data);
+  } else {
+    await sendStatistics(gameQuestions.value[step.value].id, route.params.id, data);
+  }
 }
 const closeSession = async () => {
   const rightAnswers = gameQuestions.value.reduce((sum, x) => sum + (x.body.isRight? 1 : 0), 0)
