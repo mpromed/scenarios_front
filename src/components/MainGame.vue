@@ -70,6 +70,7 @@ const testStyle = ref({
 })
 
 const answerAction = ref()
+const stepHistory  = ref([])
 
 const urlBackgroundImage = computed(() => `url(${testStyle.value.backgroundImage})`)
 
@@ -133,6 +134,8 @@ const getTestData = async () => {
     }
 
     document.title = testData.value.data.data.name
+
+    stepHistory.value.push(gameQuestions.value[step.value].internal_id)
 
   } catch (error) {
     console.log(error)
@@ -304,6 +307,7 @@ const doAction = async (action) => {
         actualView.value.isComplete = true
         step.value += 1
         actualView.value = gameQuestions.value[step.value].body
+        stepHistory.value.push(gameQuestions.value[step.value].internal_id)
         return
       }      
     }
@@ -344,6 +348,7 @@ const doAction = async (action) => {
         actualView.value.isComplete = true
         step.value += 1
         actualView.value = gameQuestions.value[step.value].body
+        stepHistory.value.push(gameQuestions.value[step.value].internal_id)
         return
       }      
     }
@@ -351,7 +356,8 @@ const doAction = async (action) => {
     // console.log(gameQuestions.value[step.value].body)
     step.value += 1
     actualView.value = gameQuestions.value[step.value].body
-    // console.log(gameQuestions.value[step.value].body)
+    stepHistory.value.push(gameQuestions.value[step.value].internal_id)
+
     stopTimer()
     await sendingAnswer({
           "blockTime": blockTime.value,
@@ -369,18 +375,34 @@ const doAction = async (action) => {
           }
         )
       startTimer()
-    if (step.value === 0) {
+    // if (step.value === 0) {
+    //   return
+    // }
+
+    if (stepHistory.value.length <= 1) {
       return
     }
+
     if (action.checkQuestion) {
       let stepChecked = true
       stepChecked = await checkQuestion()
       if (!stepChecked) {
         return
       }
-    }    
-    step.value -= 1
+    }
+    //Переход на шаг назад по списку
+    // step.value -= 1
+    // actualView.value = gameQuestions.value[step.value].body
+
+    //Переход назад по истории
+    const questionIndex = gameQuestions.value.findIndex((x) => x.internal_id === stepHistory.value[stepHistory.value.length - 2])
+    if (questionIndex === -1) {
+      console.log("Не найден internalId для перехода");
+      return
+    }
+    step.value = questionIndex
     actualView.value = gameQuestions.value[step.value].body
+    stepHistory.value.pop()
   }
 
   if (action.name === 'moveToStep') {
@@ -429,6 +451,7 @@ const doAction = async (action) => {
       startTimer()
     step.value = questionIndex
     actualView.value = gameQuestions.value[step.value].body
+    stepHistory.value.push(gameQuestions.value[step.value].internal_id)
   }
 
   if (action.name === 'startAgain') {
