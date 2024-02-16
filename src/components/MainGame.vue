@@ -240,7 +240,7 @@ const closeSession = async () => {
 //Выполнение actions
 const doAction = async (action) => {
   actualView.value.numberTry = 1
-// console.log(actualView.value)
+console.log(action)
   if (action.trackRepeatAnswer && actualView.value.isComplete) { // Добавить isCompleted actualView
     // Если trackRepeatAnswer: true и вопрос уже отвечен, то отправляем данные и завершаем выполнение функции
 

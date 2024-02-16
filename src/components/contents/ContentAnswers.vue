@@ -8,6 +8,7 @@
   <div :class="{'right-side': componentData.imagesData != undefined}">
     <ContentText v-if="componentData.textData != undefined"
       :componentData=componentData.textData
+      :testStyle="props.testStyle"
     />
     <div class="content-answers">
       <div v-if="props.componentData.hints">
@@ -80,7 +81,7 @@ import { defineEmits } from 'vue'
 const emit = defineEmits(['action', 'chooseAction'])
 import { computed } from 'vue'
 
-const props = defineProps(['componentData'])
+const props = defineProps(['componentData', 'testStyle'])
 
 // const columnNumbers = ref("")
 // if (props.componentData.answersButtonType === 'checkboxes') {
