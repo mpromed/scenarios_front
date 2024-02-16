@@ -7,7 +7,7 @@
     :buttons="modalWarningData.buttons"
     @action="doAction($event)"
   />
-  <div v-if="actualView" class="game-wrapper" ref="gameWrapper">
+  <div v-if="actualView" class="game-wrapper">
     <div class="game-container">
       <!-- <div class="scroll-container"> -->
       <div v-if="actualView.content" class="game-content">
@@ -34,9 +34,7 @@ import { sendStatistics, sendUserStatistics } from '@/Services/statistics';
 import {setToken, setSession} from '@/api'
 import gameDataJSON from '@/data/data.json'
 import ModalWarning from '@/components/ModalWarning.vue'
-import {useGlobalStore} from '@/stores/globalStore.js'
 
-const globalStore = useGlobalStore()
 const route = useRoute()
 const gameQuestions = ref()
 
@@ -79,26 +77,6 @@ const urlBackgroundImage = computed(() => `url(${testStyle.value.backgroundImage
 const randomNumber = (min, max) => {
   return Math.random() * (max - min) + min;
 }
-
-const gameWrapper = ref()
-
-// watch(
-//   () => globalStore.scrollDisabled,
-//   () => {
-//     const internalId = setInterval(() => {
-//       if(globalStore.scrollDisabled) {
-//         console.log("scroll")
-//         window.scrollTo({top: 0}) 
-//         gameWrapper.value.scrollTo({
-//           top: 0,
-//           behavior: "instant",
-//         });
-//       } else {
-//         clearInterval(internalId)
-//       }
-//     }, 100)
-//   }
-// )
 
 //Загрузка с бэка
 const getTestData = async () => {
@@ -261,7 +239,6 @@ const closeSession = async () => {
 
 //Выполнение actions
 const doAction = async (action) => {
-  // console.log(action)
   actualView.value.numberTry = 1
 // console.log(actualView.value)
   if (action.trackRepeatAnswer && actualView.value.isComplete) { // Добавить isCompleted actualView
@@ -283,10 +260,11 @@ const doAction = async (action) => {
   }
   // console.log(action)
   if (action.name === 'next') {
-    // console.log("!isPlatform.value: " + !isPlatform.value)
+    console.log("!isPlatform.value: " + !isPlatform.value)
     if (step.value === gameQuestions.value.length - 1) {
       return
     }
+
     if (action.checkQuestion) {
       let stepChecked = true
       stepChecked = await checkQuestion()
@@ -294,11 +272,12 @@ const doAction = async (action) => {
         return
       }
     }
-
+    console.log("!actualView.value.isComplete: " + !actualView.value.isComplete)
     if (isPlatform.value && !actualView.value.isComplete) {
-      const blockAnswers = actualView.value.content.find(x => x.componentName === "ContentAnswers")
-      if (blockAnswers) {
 
+      const blockAnswers = actualView.value.content.find(x => x.componentName === "ContentAnswers")
+      console.log('blockAnswers: ' + blockAnswers)
+      if (blockAnswers) {
         let isRightCheck = true
         for (let i = 0; i < blockAnswers.componentData.answersList.length; i++) {
           if (blockAnswers.componentData.answersList[i].isChecked === undefined) {
@@ -374,10 +353,10 @@ const doAction = async (action) => {
       }      
     }
 
-    // console.log(gameQuestions.value[step.value].body)
+    console.log(gameQuestions.value[step.value].body)
     step.value += 1
     actualView.value = gameQuestions.value[step.value].body
-    // console.log(gameQuestions.value[step.value].body)
+    console.log(gameQuestions.value[step.value].body)
     stopTimer()
     await sendingAnswer({
           "blockTime": blockTime.value,
@@ -918,7 +897,11 @@ onMounted(() => {
 }
 
 @media screen and (max-width: 480px){
-  .game-container{
+.game-wrapper{
+  height: 100dvh;
+}
+
+.game-container{
   width: 100%;
   min-height: 100%;
   max-height: 100%;
