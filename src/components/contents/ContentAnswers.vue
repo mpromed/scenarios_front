@@ -224,7 +224,25 @@ const buttonClick = (action) => {
   line-height: 24px;
   color: #121717;
 }
-
+.multi-wrapper{
+  display: flex;
+  width: 100%;
+}
+.right-side{
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  box-sizing: border-box;
+  width: 60%;
+}
+.left-side{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+  box-sizing: border-box;
+  width: 40%;
+}
 @media screen and (max-width: 1000px){
   .answers-image-checkboxes-list{
   flex-wrap: wrap;
