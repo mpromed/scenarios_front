@@ -76,12 +76,21 @@ import CheckboxAnswer from '@/components/contents/CheckboxAnswer.vue'
 import CheckboxImageAnswer from '@/components/contents/CheckboxImageAnswer.vue'
 import ContentImages from '@/components/contents/ContentImages.vue'
 import ContentText from '@/components/contents/ContentText.vue'
-import { defineEmits } from 'vue'
+import { defineEmits, ref } from 'vue'
 
 const emit = defineEmits(['action', 'chooseAction'])
 import { computed } from 'vue'
 
 const props = defineProps(['componentData', 'testStyle'])
+const gridTemplateColumns = ref('')
+
+if (props.componentData.columns) {
+  gridTemplateColumns.value = `repeat(${props.componentData.columns}, minmax(0, 1fr))`
+}
+else {
+  gridTemplateColumns.value = `repeat(2, minmax(0, 1fr))`
+}
+
 
 // const columnNumbers = ref("")
 // if (props.componentData.answersButtonType === 'checkboxes') {
@@ -146,7 +155,7 @@ const buttonClick = (action) => {
   padding-top: 20px;
   padding-bottom: 30px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: v-bind('gridTemplateColumns');
   row-gap: 20px;
   column-gap: 40px;
   /* width: 800px; */
