@@ -1,11 +1,11 @@
 <template>
-<div :class="{'multi-wrapper': componentData.imagesData != undefined}">
-  <div class="left-side" v-if="componentData.imagesData != undefined">
+<div :class="{'multi-wrapper': componentData.isAnswersWithImage}">
+  <div class="left-side" v-if="componentData.isAnswersWithImage">
     <ContentImages
     :componentData=componentData.imagesData
     />
   </div>
-  <div :class="{'right-side': componentData.imagesData != undefined}">
+  <div :class="{'right-side': componentData.isAnswersWithImage}">
     <ContentText v-if="componentData.textData != undefined"
       :componentData=componentData.textData
       :testStyle="props.testStyle"

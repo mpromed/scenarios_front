@@ -1,7 +1,7 @@
 <template>
   <div class="content-image-wrapper">
     <div class="content-image">
-      <div v-for="imageData in componentData.imagesList" class="content-image-item">
+      <div v-for="imageData in componentData.imagesList" class="content-image-item" >
         <div @click="openModalImage(imageData.imageURL)">
           <!-- <img :src="getImage(imageData.imageURL)" alt="image" class="content-image-image"> -->
           <img :src="imageData.imageURL" class="content-image-image">
@@ -22,7 +22,7 @@
 </template>
 
 <script setup>
-import { ref, watch} from 'vue'
+import { ref, watch, computed} from 'vue'
 import ModalImage from '@/components/contents/ModalImage.vue'
 import {useGlobalStore} from '@/stores/globalStore.js'
 
@@ -75,7 +75,8 @@ const closeModalImage = () => {
 .content-image-wrapper{
   display: flex;
   justify-content: center;
-  
+  width: 100%;
+  height: auto;
   /* border: 1px dotted grey */
 }
 .content-image{
