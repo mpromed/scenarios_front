@@ -207,7 +207,8 @@ const sendingAnswer = async (data) => {
 }
 const closeSession = async () => {
   const rightAnswers = gameQuestions.value.reduce((sum, x) => sum + (x.body.isRight? 1 : 0), 0)
-  const wrongAnswers = gameQuestions.value.length - rightAnswers - 2 // - 1 вычитаем последнюю страницу с кнопкой завершить и начальную
+  const wrongAnswers = gameQuestions.value.reduce((sum, x) => sum + (x.body.isRight === false? 1 : 0), 0)
+  // const wrongAnswers = gameQuestions.value.length - rightAnswers - 2 // - 1 вычитаем последнюю страницу с кнопкой завершить и начальную
 
   const response = await api.sendUserSummary(
     testData.value.data.data.id, 
