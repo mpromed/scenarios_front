@@ -34,11 +34,9 @@ import { sendStatistics, sendUserStatistics } from '@/Services/statistics';
 import {setToken, setSession} from '@/api'
 import gameDataJSON from '@/data/data.json'
 import ModalWarning from '@/components/ModalWarning.vue'
-import { useGlobalStore } from '@/stores/globalstore.js'
 
 const route = useRoute()
 const gameQuestions = ref()
-const globalStore = useGlobalStore()
 
 const startDate = ref()
 
@@ -96,7 +94,6 @@ const getTestData = async () => {
       testData.value = await api.getTest(route.params.id)
       setSession(testData.value.data.data.session_id)
     }
-    // console.log(testData.value)
     //Сортировка
     gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
 
@@ -142,16 +139,11 @@ const getTestData = async () => {
   } catch (error) {
     console.log(error)
   }  finally {
-    // if(!localStorage.getItem('startDate')){
       startDate.value = new Date()
-      // console.log(formatDate(startDate.value))
       sendingAnswer({
         "startDate": formatDate(startDate.value),
       })
       localStorage.setItem('startDate', startDate.value)
-    // } else {
-    //   startDate.value = localStorage.getItem('startDate')
-    // }
   }
 }
 getTestData()
@@ -191,7 +183,6 @@ const stopTimer = () => {
 
 // const testStyle = gameDataJSON.data.data.body.testStyle
 
-// console.log(testStyle);
 
 const componentId = (componentName) => {
   return defineAsyncComponent(() => import(`@/components/contents/${componentName}.vue`))
@@ -200,7 +191,6 @@ const componentId = (componentName) => {
 //Отправка ответов на сервер
 
 const sendingAnswer = async (data) => {
-  // console.log(data)
   if(isPlatform.value){
     await sendUserStatistics(gameQuestions.value[step.value].id, route.params.id, data);
   } else {
@@ -408,9 +398,7 @@ const doAction = async (action) => {
   }
 
   if (action.name === 'moveToStep') {
-    // console.log("userStep.value: " + userStep.value)
-    // console.log("time: " + calculateTime())
-  
+
     if (action.checkQuestion) {
       let stepChecked = true
       stepChecked = await checkQuestion()
@@ -418,26 +406,6 @@ const doAction = async (action) => {
         return
       }
     }
-    // if(!action.isSection){
-    //   if (!actualView.value.isComplete) {
-    //     // Проверяем, не был ли вопрос уже отвечен, прежде чем отправить данные
-    //     // console.log("Отправили внутри moveToStep")
-    //     // console.log("userStep.value: " + userStep.value)
-    //     stopTimer()
-    //     await sendingAnswer({
-    //       "totalTime": totalTime.value,
-    //       "stepNumber": userStep.value,
-    //       "internalId": action.internalId,
-    //       "numberTry": numberTry.value,
-    //       "blockTime": blockTime.value
-    //       }
-    //     )
-    //     startTimer()
-    //     numberTry.value = null
-    //     actualView.value.isComplete = true // Помечаем вопрос как отвеченный
-    //   }
-    // }
-
 
     const questionIndex = gameQuestions.value.findIndex((x) => x.internal_id === Number(action.internalId))
     if (questionIndex === -1) {
@@ -484,8 +452,6 @@ const doAction = async (action) => {
 
 const chooseAction = (action) => {
   answerAction.value = action
-  // console.log("chooseActon")
-  
 }
 
 //Проверка Questions
@@ -496,7 +462,6 @@ const checkQuestion = async () => {
     if (actualView.value.content[i].componentName === 'ContentAnswers' && !actualView.value.content[i].componentData.isComplete) {
       actualView.value.content[i].componentData.numberTry = actualView.value.content[i].componentData.numberTry? actualView.value.content[i].componentData.numberTry + 1 :1
       numberTry.value = actualView.value.content[i].componentData.numberTry
-      // let contentIsCheked = await checkAnswers(actualView.value.content[i].componentData)
       let contentIsCheked = await checkAnswersNew(actualView.value.content[i].componentData)
       
       if (!contentIsCheked) {
@@ -510,7 +475,6 @@ const checkQuestion = async () => {
             "numberTry": numberTry.value,
           }
         )
-        // console.log("CHECK CHECK")
         return contentIsCheked
       }
       else {
@@ -826,7 +790,6 @@ const sleep = (ms) => {
 const calculateTime = () => {
   const currentDate = new Date()
   const passedTime = currentDate - startDate.value
-  // console.log("startDate.value: " + startDate.value)
 
   const secondsDifference = Math.floor(passedTime / 1000);
 
@@ -852,10 +815,6 @@ const formatDate = (inputDate) => {
   return `${day}.${month}.${year} ${hours}:${minutes}:${seconds}`;
 }
 
-
-// const startDateTest = formatDate(new Date())
-
-// console.log(startDateTest)
 onMounted(() => {
   startTimer()
 })

@@ -76,14 +76,12 @@ import CheckboxAnswer from '@/components/contents/CheckboxAnswer.vue'
 import CheckboxImageAnswer from '@/components/contents/CheckboxImageAnswer.vue'
 import ContentImages from '@/components/contents/ContentImages.vue'
 import ContentText from '@/components/contents/ContentText.vue'
-import { useGlobalStore } from '@/stores/globalstore.js'
 import { defineEmits, ref } from 'vue'
 
 const emit = defineEmits(['action', 'chooseAction'])
 import { computed } from 'vue'
 
 const props = defineProps(['componentData', 'testStyle'])
-const globalStore = useGlobalStore()
 const gridTemplateColumns = ref('')
 
 if (props.componentData.columns) {
@@ -92,15 +90,6 @@ if (props.componentData.columns) {
 else {
   gridTemplateColumns.value = `repeat(2, minmax(0, 1fr))`
 }
-
-
-// const columnNumbers = ref("")
-// if (props.componentData.answersButtonType === 'checkboxes') {
-//   columnNumbers = "repeat(1, minmax(0, 1fr))"
-// }
-// else {
-//   columnNumbers = "repeat(2, minmax(0, 1fr))"
-// }
 
 const legendSummaryText = computed(() => `<p>${props.componentData.legendText} <span style="color: ${props.componentData.legendTextColor};">${props.componentData.legendColoredText}</span>`)
 const switchAnswer = (index) => {
