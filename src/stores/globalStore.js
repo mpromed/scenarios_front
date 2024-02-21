@@ -2,7 +2,7 @@ import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 
 export const useGlobalStore = defineStore('globalStore', () => {
-  const scrollDisabled = ref(false)
+  const questionText = ref({text: ''})
 
-  return { scrollDisabled }
+  return { questionText }
 })

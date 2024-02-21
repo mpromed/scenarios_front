@@ -34,9 +34,11 @@ import { sendStatistics, sendUserStatistics } from '@/Services/statistics';
 import {setToken, setSession} from '@/api'
 import gameDataJSON from '@/data/data.json'
 import ModalWarning from '@/components/ModalWarning.vue'
+import { useGlobalStore } from '@/stores/globalstore.js'
 
 const route = useRoute()
 const gameQuestions = ref()
+const globalStore = useGlobalStore()
 
 const startDate = ref()
 

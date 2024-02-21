@@ -47,13 +47,15 @@ const props = defineProps({
   scale: 105%;
 } */
 .answer-button-text {
-  padding-left: 35px;
+  padding-top: 26px;
+  padding-bottom: 26px;
+  padding-left: 36px;
   padding-right: 35px;
 }
 
 @media screen and (max-width: 480px){
   .answer-button-text {
-    padding-left: 5px;
+    padding-left: 5vw;
     padding-right: 5px;
     word-wrap: break-word;
   }

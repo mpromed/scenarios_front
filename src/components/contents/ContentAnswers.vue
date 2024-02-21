@@ -76,12 +76,14 @@ import CheckboxAnswer from '@/components/contents/CheckboxAnswer.vue'
 import CheckboxImageAnswer from '@/components/contents/CheckboxImageAnswer.vue'
 import ContentImages from '@/components/contents/ContentImages.vue'
 import ContentText from '@/components/contents/ContentText.vue'
+import { useGlobalStore } from '@/stores/globalstore.js'
 import { defineEmits, ref } from 'vue'
 
 const emit = defineEmits(['action', 'chooseAction'])
 import { computed } from 'vue'
 
 const props = defineProps(['componentData', 'testStyle'])
+const globalStore = useGlobalStore()
 const gridTemplateColumns = ref('')
 
 if (props.componentData.columns) {
@@ -101,7 +103,6 @@ else {
 // }
 
 const legendSummaryText = computed(() => `<p>${props.componentData.legendText} <span style="color: ${props.componentData.legendTextColor};">${props.componentData.legendColoredText}</span>`)
-
 const switchAnswer = (index) => {
   if (props.componentData.isComplete) {
     return
@@ -161,6 +162,10 @@ const buttonClick = (action) => {
   /* width: 800px; */
   justify-items: stretch;
   width: 90%;
+}
+.right-side .content-text{
+  margin-left: 5%;
+  width: 95%;
 }
 .answers-buttons-list-iiem{
   min-height: 78px;
@@ -249,8 +254,12 @@ const buttonClick = (action) => {
   justify-content: center;
   align-items: center;
   padding: 10px;
+  padding-left: 0px;
   box-sizing: border-box;
   width: 40%;
+}
+.question-text{
+  margin-top: 2vh;
 }
 @media screen and (max-width: 1000px){
   .answers-image-checkboxes-list{
@@ -277,6 +286,31 @@ const buttonClick = (action) => {
   .answers-image-checkboxes-list{
     flex-direction: column;
     align-items: center;
+  }
+  .content-text{
+    margin-left: 0;
+  }
+
+  /* */
+  .multi-wrapper{
+    flex-direction: column;
+  }
+  .left-side, .right-side {
+    width: 100%;
+  }
+
+  .answers-checkboxes-list, .answers-buttons-list {
+    grid-template-columns: 1fr;
+    width: 100%;
+    justify-items: center;
+  }
+
+  .answers-checkboxes-list-iiem, .answers-checkboxeslist-image-iiem, .answers-buttons-list-iiem {
+    width: 100%;
+    /* padding-left: 2vw; */
+  }
+  img {
+    width: 92vw !important;
   }
 }
 </style>
