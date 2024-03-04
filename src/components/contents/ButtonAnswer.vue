@@ -36,9 +36,9 @@ const props = defineProps({
   user-select: none; */
 }
 .answer-button-selected {
-  background: #5735ac;
+  background: #5735ac !important;
   border: 1px solid #5735ac;
-  color: #fff9f2;
+  color: #fff9f2 !important;
 }
 .answer-button-not-selected {
   cursor: pointer;
@@ -51,6 +51,11 @@ const props = defineProps({
   padding-bottom: 26px;
   padding-left: 36px;
   padding-right: 35px;
+}
+
+.answer-button:hover{
+    background-color: #004B98;
+    color: #FFFFFF;
 }
 
 @media screen and (max-width: 480px){
