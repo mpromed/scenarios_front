@@ -233,8 +233,13 @@ const closeSession = async () => {
   // )
 }
 
+const scrollToTop = () => {
+  window.scrollTo(0, 0);
+}
+
 //Выполнение actions
 const doAction = async (action) => {
+  scrollToTop()
   actualView.value.numberTry = 1
   if (action.trackRepeatAnswer && actualView.value.isComplete) { // Добавить isCompleted actualView
     // Если trackRepeatAnswer: true и вопрос уже отвечен, то отправляем данные и завершаем выполнение функции
