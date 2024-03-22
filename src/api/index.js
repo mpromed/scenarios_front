@@ -46,6 +46,10 @@ export default {
     return api().get(`user/test/${id}`)    
   },
 
+  getUserCourseTest(course_id, test_id) {
+    return api().get(`user/course/${course_id}/test/${test_id}`)    
+  },
+
   sendUserAnswer(data) {
     return api().post(`user/answers`, data)
   },

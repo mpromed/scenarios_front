@@ -107,7 +107,7 @@ const switchAnswer = (index) => {
       props.componentData.answersList[i].isChecked = false
     }
     props.componentData.answersList[index].isChecked = true
-    if(props.componentData.answersList[index].action.clickAction){
+    if(props.componentData.answersList[index].action && props.componentData.answersList[index].action.clickAction){
       emit('action', props.componentData.answersList[index].action)
     } else {
       emit('chooseAction', props.componentData.answersList[index].action)

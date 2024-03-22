@@ -1,10 +1,11 @@
 import api from '@/api';
 
-export const sendUserStatistics = async (questionId, testId, data) => {
+export const sendUserStatistics = async (questionId, testId, courseId, data) => {
   try {
     await api.sendUserAnswer({
       "question_id": questionId,
       "test_id": Number(testId),
+      "course_id": Number(courseId) || null,
       "body": data
     });
   } catch (error) {

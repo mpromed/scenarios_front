@@ -82,12 +82,11 @@ const randomNumber = (min, max) => {
 //Загрузка с бэка
 const getTestData = async () => {
   try {
-    
     if (route.query.is_platform === "true") {
       isPlatform.value = true
       const response = await api.getTmpToken(route.query.token_uuid)
       setToken(response.data.data.token.auth_token)
-      testData.value = await api.getUserTest(route.params.id)
+      testData.value = await api.getUserCourseTest(route.query.course_id, route.params.id)
       setSession(testData.value.data.data.session_id)
     }
     else {
@@ -192,7 +191,7 @@ const componentId = (componentName) => {
 
 const sendingAnswer = async (data) => {
   if(isPlatform.value){
-    await sendUserStatistics(gameQuestions.value[step.value].id, route.params.id, data);
+    await sendUserStatistics(gameQuestions.value[step.value].id, route.params.id, route.query.course_id, data);
   } else {
     await sendStatistics(gameQuestions.value[step.value].id, route.params.id, data);
   }
