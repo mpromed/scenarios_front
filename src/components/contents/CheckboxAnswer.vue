@@ -36,6 +36,9 @@ const props = defineProps({
 </script>
 
 <style scoped>
+img {
+  width: auto !important;
+}
 li {
   list-style-type: none;
 }
