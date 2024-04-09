@@ -86,7 +86,7 @@ const getTestData = async () => {
       isPlatform.value = true
       const response = await api.getTmpToken(route.query.token_uuid)
       setToken(response.data.data.token.auth_token)
-      testData.value = await api.getUserCourseTest(route.query.course_id, route.params.id)
+      testData.value = await api.getUserCourseTest(route.query.group_id, route.query.course_id, route.params.id)
       setSession(testData.value.data.data.session_id)
     }
     else {
