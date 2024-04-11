@@ -48,7 +48,11 @@ const totalTime = ref()
 
 const testData = ref()
 const isPlatform = ref(false)
-const numberTry = ref(null)
+const numberTry = ref(1)
+const rightAnswers = ref(0)
+const wrongAnswers = ref(0)
+const isHint = ref(false)
+const answerBeforeHint = ref()
 
 
 const step = ref(0)
@@ -77,6 +81,16 @@ const urlBackgroundImage = computed(() => `url(${testStyle.value.backgroundImage
 //Случайное число из диапазона min ( включено ) и max ( не включено )
 const randomNumber = (min, max) => {
   return Math.random() * (max - min) + min;
+}
+
+const countAnswers = (isRight) => {
+  if(isRight){
+    if(numberTry.value == 1){
+      rightAnswers.value += 1
+    } else {
+      wrongAnswers.value += 1
+    }
+  }
 }
 
 //Загрузка с бэка
@@ -197,15 +211,17 @@ const sendingAnswer = async (data) => {
   }
 }
 const closeSession = async () => {
-  const rightAnswers = gameQuestions.value.reduce((sum, x) => sum + (x.body.isRight? 1 : 0), 0)
-  const wrongAnswers = gameQuestions.value.reduce((sum, x) => sum + (x.body.isRight === false? 1 : 0), 0)
+
+
+  // const rightAnswers = gameQuestions.value.reduce((sum, x) => sum + (x.body.isRight && x.body.numberTry == 1 ? 1 : 0), 0);
+  // const wrongAnswers = gameQuestions.value.reduce((sum, x) => sum + (!x.body.isRight && x.body.numberTry == 1 ? 1 : 0), 0);
   // const wrongAnswers = gameQuestions.value.length - rightAnswers - 2 // - 1 вычитаем последнюю страницу с кнопкой завершить и начальную
 
   const response = await api.sendUserSummary(
     testData.value.data.data.id, 
     {
-      "right_answers": rightAnswers,
-      "wrong_answers": wrongAnswers
+      "right_answers": rightAnswers.value,
+      "wrong_answers": wrongAnswers.value
     }
   )
 
@@ -239,7 +255,7 @@ const scrollToTop = () => {
 //Выполнение actions
 const doAction = async (action) => {
   scrollToTop()
-  actualView.value.numberTry = 1
+  // actualView.value.numberTry = 1
   if (action.trackRepeatAnswer && actualView.value.isComplete) { // Добавить isCompleted actualView
     // Если trackRepeatAnswer: true и вопрос уже отвечен, то отправляем данные и завершаем выполнение функции
 
@@ -271,7 +287,7 @@ const doAction = async (action) => {
       }
     }
     if (isPlatform.value && !actualView.value.isComplete) {
-
+  
       const blockAnswers = actualView.value.content.find(x => x.componentName === "ContentAnswers")
       if (blockAnswers) {
         let isRightCheck = true
@@ -293,13 +309,25 @@ const doAction = async (action) => {
             "questionText": blockAnswers.componentData.questionText,
             "answers": answerTextList,
             "isRight": isRightCheck,
+            "isHint": isHint.value,
             "numberTry": numberTry.value,
             "blockTime": blockTime.value,
             "totalTime": totalTime.value
           }
         )
+        isHint.value = false
+        if (action.closeSessionPick) {
+          await closeSession()
+        }
         startTimer()
-        numberTry.value = null
+
+        countAnswers(isRightCheck)
+
+        if(isRightCheck){
+          numberTry.value = 1
+        } else {
+          numberTry.value += 1
+        }
         // blockAnswers.componentData.isComplete = true
         actualView.value.isRight = isRightCheck
         actualView.value.isComplete = true
@@ -334,14 +362,21 @@ const doAction = async (action) => {
             "questionText": blockAnswers.componentData.questionText,
             "answers": answerTextList,
             "isRight": isRightCheck,
+            "isHint": isHint.value,
             "numberTry": numberTry.value,
             "blockTime": blockTime.value,
             "totalTime": totalTime.value
           }
         )
+        isHint.value = false
         startTimer()
+        countAnswers(isRightCheck)
         // blockAnswers.componentData.isComplete = true
-        numberTry.value = null
+        if(isRightCheck){
+          numberTry.value = 1
+        } else {
+          numberTry.value += 1
+        }
         actualView.value.isRight = isRightCheck
         actualView.value.isComplete = true
         step.value += 1
@@ -479,6 +514,8 @@ const checkQuestion = async () => {
             "numberTry": numberTry.value,
           }
         )
+
+        numberTry.value += 1
         return contentIsCheked
       }
       else {
@@ -704,10 +741,23 @@ const checkAnswers = async (answersData) => {
 //Проверить на подсказки
 const checkAnswerHints = async (answersData) => {
   if (answersData.hints && (answersData.numberTry >= answersData.totalHints)) {
+
+    let answerList = answersData.answersList.filter(x => x.isChecked).map(x => x.answerText)
+        await sendingAnswer(
+          {
+            "questionText": answersData.questionText,
+            "answers": answerList,
+            "isRight": false,
+            "numberTry": numberTry.value,
+          }
+        )
+
+    isHint.value = true
     let modalAction = await openModalWarning(answersData.hintWarning)
     if (modalAction) {
       doAction(modalAction)
     }
+
     answersData.answersList = answersData.answersList.map(x => ({...x, isChecked: x.isRight}))
     answersData.isComplete = true
   }
