@@ -7,6 +7,11 @@
     :buttons="modalWarningData.buttons"
     @action="doAction($event)"
   />
+  <ModalHint
+    v-if="modalHintVisible"
+    :modalHintData="modalHintData"
+    @closeModalHint="closeModalHint"
+  />
   <div v-if="actualView" class="game-wrapper">
     <div class="game-container">
       <!-- <div class="scroll-container"> -->
@@ -34,6 +39,7 @@ import { sendStatistics, sendUserStatistics } from '@/Services/statistics';
 import {setToken, setSession} from '@/api'
 import gameDataJSON from '@/data/data.json'
 import ModalWarning from '@/components/ModalWarning.vue'
+import ModalHint from '@/components/ModalHint.vue'
 
 const route = useRoute()
 const gameQuestions = ref()
@@ -52,6 +58,8 @@ const numberTry = ref(1)
 const rightAnswers = ref(0)
 const wrongAnswers = ref(0)
 const isHint = ref(false)
+const modalHintVisible = ref(false)
+const modalHintData = ref({})
 const answerBeforeHint = ref()
 
 
@@ -501,7 +509,16 @@ const checkQuestion = async () => {
     if (actualView.value.content[i].componentName === 'ContentAnswers' && !actualView.value.content[i].componentData.isComplete) {
       actualView.value.content[i].componentData.numberTry = actualView.value.content[i].componentData.numberTry? actualView.value.content[i].componentData.numberTry + 1 :1
       numberTry.value = actualView.value.content[i].componentData.numberTry
-      let contentIsCheked = await checkAnswersNew(actualView.value.content[i].componentData)
+
+      console.log(actualView.value.content[i].componentData);
+
+      let contentIsCheked = false
+      if (actualView.value.content[i].componentData.answerCollections && actualView.value.content[i].componentData.answerCollections.length > 0) {
+        contentIsCheked = await checkCollections(actualView.value.content[i].componentData)
+      }
+      else {
+        contentIsCheked = await checkAnswersNew(actualView.value.content[i].componentData)
+      }      
       
       if (!contentIsCheked) {
         await checkAnswerHints(actualView.value.content[i].componentData)
@@ -558,6 +575,59 @@ const checkQuestion = async () => {
     }
   }
   return true
+}
+
+const checkCollections = async (answersData) => {
+  const matchList = []
+  let hasWrongAnswers = false
+
+  for (let i = 0; i < answersData.answerCollections.length; i++) {
+    let isMatch = true
+    for (let j = 0; j < answersData.answersList.length; j++) {
+      if (answersData.answersList[j].isChecked && !answersData.answerCollections[i].selectedIdList.find(x=>x===answersData.answersList[j].id)) {
+        isMatch = false
+        break
+      }
+      if (!answersData.answersList[j].isChecked && answersData.answerCollections[i].selectedIdList.find(x=>x===answersData.answersList[j].id)) {
+        isMatch = false
+        break
+      }
+    }
+    
+    matchList.push({
+      "id": answersData.answerCollections[i].id,
+      "isMatch": isMatch
+    })
+
+    
+    for (let j = 0; j < answersData.answersList.length; j++) {
+      if (answersData.answersList[j].isChecked && !answersData.answerCollections[i].selectedIdList.find(x=>x===answersData.answersList[j].id)) {
+        hasWrongAnswers = true
+        break
+      }
+    }
+  }
+
+  console.log(answersData.answerCollections);
+
+  let matchCount = matchList.reduce((sum, x) => sum + x.isMatch? 1 :0, 0)
+  if (matchCount === 1 && !hasWrongAnswers) {
+    const trueIndex = matchList.findIndex(x => x.isMatch===true)
+    const trueId = matchList[trueIndex].id
+
+    const matchCollectionIndex = answersData.answerCollections.findIndex(x=> x.id === trueId)
+    
+    let action = ""
+    if (answersData.answerCollections[matchCollectionIndex].useCollectionWarning) {
+      action = await openModalWarning(answersData.answerCollections[matchCollectionIndex].collectionWarning)
+      doAction(action)
+    }
+    return answersData.answerCollections[matchCollectionIndex].isRight
+  }
+  else {
+    return false
+  }
+
 }
 
 const checkAnswersNew = async (answersData) => {
@@ -754,6 +824,37 @@ const checkAnswerHints = async (answersData) => {
 
     isHint.value = true
     let modalAction = await openModalWarning(answersData.hintWarning)
+    
+    if (answersData.useModalHint) {
+      // modalHintData.value.answerCollection = answersData.
+      console.log(answersData);
+
+      const answerCollectionsShort = []
+      for (let i = 0; i < answersData.answerCollections.length; i++) {
+        const selectedAnswers = answersData.answersList.filter((x)=> answersData.answerCollections[i].selectedIdList.find(y => y === x.id))
+        // const answerNames = answersData.answersList.map(x => {
+        //   if (answersData.answerCollections[i].selectedIdList.find(x.id)) {
+        //     return x.name
+        //   }
+        //   else {
+        //     return null
+        //   }
+        // })
+        // answerNames = answerNames.filter(x=>x.name!==null)
+
+        answerCollectionsShort.push(
+          {
+            "collectionName": answersData.answerCollections[i].name,
+            "selectedAnswers": selectedAnswers            
+          }
+        )        
+      }
+
+      modalHintData.value.answerCollections = answerCollectionsShort
+      modalHintData.value.modalHintDescription = answersData.modalHintDescription
+      modalHintVisible.value = true
+    }
+    
     if (modalAction) {
       doAction(modalAction)
     }
@@ -867,6 +968,10 @@ const formatDate = (inputDate) => {
   const seconds = dateObject.getSeconds().toString().padStart(2, '0');
 
   return `${day}.${month}.${year} ${hours}:${minutes}:${seconds}`;
+}
+
+const closeModalHint = () => {
+  modalHintVisible.value = false
 }
 
 onMounted(() => {
