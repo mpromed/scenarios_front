@@ -83,14 +83,22 @@ const randomNumber = (min, max) => {
   return Math.random() * (max - min) + min;
 }
 
-const countAnswers = (isRight) => {
-  if(isRight){
-    if(numberTry.value == 1){
+const countAnswers = (isRight, isHint) => {
+  // if(isRight){
+  //   if(numberTry.value == 1){
+  //     rightAnswers.value += 1
+  //   } else {
+  //     wrongAnswers.value += 1
+  //   }
+  // }
+  if(isHint == false){
+    if(isRight){
       rightAnswers.value += 1
     } else {
       wrongAnswers.value += 1
     }
   }
+
 }
 
 //Загрузка с бэка
@@ -315,13 +323,12 @@ const doAction = async (action) => {
             "totalTime": totalTime.value
           }
         )
+        countAnswers(isRightCheck, isHint.value)
         isHint.value = false
         if (action.closeSessionPick) {
           await closeSession()
         }
         startTimer()
-
-        countAnswers(isRightCheck)
 
         if(isRightCheck){
           numberTry.value = 1
@@ -368,9 +375,9 @@ const doAction = async (action) => {
             "totalTime": totalTime.value
           }
         )
+        countAnswers(isRightCheck, isHint.value)
         isHint.value = false
         startTimer()
-        countAnswers(isRightCheck)
         // blockAnswers.componentData.isComplete = true
         if(isRightCheck){
           numberTry.value = 1
@@ -514,7 +521,7 @@ const checkQuestion = async () => {
             "numberTry": numberTry.value,
           }
         )
-
+        countAnswers(false, isHint.value) // НОВЫЙ
         numberTry.value += 1
         return contentIsCheked
       }
@@ -751,7 +758,6 @@ const checkAnswerHints = async (answersData) => {
             "numberTry": numberTry.value,
           }
         )
-
     isHint.value = true
     let modalAction = await openModalWarning(answersData.hintWarning)
     if (modalAction) {
