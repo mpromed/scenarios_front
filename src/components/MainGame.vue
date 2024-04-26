@@ -510,15 +510,13 @@ const checkQuestion = async () => {
       actualView.value.content[i].componentData.numberTry = actualView.value.content[i].componentData.numberTry? actualView.value.content[i].componentData.numberTry + 1 :1
       numberTry.value = actualView.value.content[i].componentData.numberTry
 
-      console.log(actualView.value.content[i].componentData);
-
       let contentIsCheked = false
       if (actualView.value.content[i].componentData.answerCollections && actualView.value.content[i].componentData.answerCollections.length > 0) {
         contentIsCheked = await checkCollections(actualView.value.content[i].componentData)
       }
       else {
         contentIsCheked = await checkAnswersNew(actualView.value.content[i].componentData)
-      }      
+      }
       
       if (!contentIsCheked) {
         await checkAnswerHints(actualView.value.content[i].componentData)
@@ -531,9 +529,8 @@ const checkQuestion = async () => {
             "numberTry": numberTry.value,
           }
         )
-
         numberTry.value += 1
-        return contentIsCheked
+        return contentIsCheked        
       }
       else {
         actualView.value.content[i].componentData.isComplete = true
@@ -598,29 +595,45 @@ const checkCollections = async (answersData) => {
       "id": answersData.answerCollections[i].id,
       "isMatch": isMatch
     })
-
     
     for (let j = 0; j < answersData.answersList.length; j++) {
       if (answersData.answersList[j].isChecked && !answersData.answerCollections[i].selectedIdList.find(x=>x===answersData.answersList[j].id)) {
         hasWrongAnswers = true
+        console.log(hasWrongAnswers);
         break
       }
     }
   }
 
-  console.log(answersData.answerCollections);
-
   let matchCount = matchList.reduce((sum, x) => sum + x.isMatch? 1 :0, 0)
-  if (matchCount === 1 && !hasWrongAnswers) {
+  let action = ""
+  if (hasWrongAnswers) {
+    action = await openModalWarning(answersData.allInorrectPartlyIncorrect)
+    doAction(action)
+  }
+  
+  // if (matchCount === 1 && !hasWrongAnswers) {    
+  if (matchCount === 1 && hasWrongAnswers) {
     const trueIndex = matchList.findIndex(x => x.isMatch===true)
     const trueId = matchList[trueIndex].id
 
     const matchCollectionIndex = answersData.answerCollections.findIndex(x=> x.id === trueId)
     
+    // console.log(answersData.answerCollections[matchCollectionIndex]);
     let action = ""
     if (answersData.answerCollections[matchCollectionIndex].useCollectionWarning) {
       action = await openModalWarning(answersData.answerCollections[matchCollectionIndex].collectionWarning)
       doAction(action)
+    }
+    else {
+      if (answersData.answerCollections[matchCollectionIndex].isRight) {
+        action = await openModalWarning(answersData.allCorrect)
+        doAction(action)
+      }
+      else {
+        action = await openModalWarning(answersData.allInorrectPartlyIncorrect)
+        doAction(action)
+      }      
     }
     return answersData.answerCollections[matchCollectionIndex].isRight
   }
@@ -825,42 +838,37 @@ const checkAnswerHints = async (answersData) => {
     isHint.value = true
     let modalAction = await openModalWarning(answersData.hintWarning)
     
+    //--
     if (answersData.useModalHint) {
       // modalHintData.value.answerCollection = answersData.
-      console.log(answersData);
 
       const answerCollectionsShort = []
       for (let i = 0; i < answersData.answerCollections.length; i++) {
-        const selectedAnswers = answersData.answersList.filter((x)=> answersData.answerCollections[i].selectedIdList.find(y => y === x.id))
-        // const answerNames = answersData.answersList.map(x => {
-        //   if (answersData.answerCollections[i].selectedIdList.find(x.id)) {
-        //     return x.name
-        //   }
-        //   else {
-        //     return null
-        //   }
-        // })
-        // answerNames = answerNames.filter(x=>x.name!==null)
-
-        answerCollectionsShort.push(
-          {
-            "collectionName": answersData.answerCollections[i].name,
-            "selectedAnswers": selectedAnswers            
-          }
-        )        
+        if (answersData.answerCollections[i].isRight) {
+          const selectedAnswers = answersData.answersList.filter((x)=> answersData.answerCollections[i].selectedIdList.find(y => y === x.id))
+          answerCollectionsShort.push(
+            {
+              "collectionName": answersData.answerCollections[i].name,
+              "selectedAnswers": selectedAnswers            
+            }
+          )
+        }        
       }
 
       modalHintData.value.answerCollections = answerCollectionsShort
       modalHintData.value.modalHintDescription = answersData.modalHintDescription
       modalHintVisible.value = true
     }
-    
+    //---
+
     if (modalAction) {
       doAction(modalAction)
     }
 
-    answersData.answersList = answersData.answersList.map(x => ({...x, isChecked: x.isRight}))
-    answersData.isComplete = true
+    if (!answersData.useModalHint) {
+      answersData.answersList = answersData.answersList.map(x => ({...x, isChecked: x.isRight}))
+      answersData.isComplete = true
+    }
   }
   // return false
 }

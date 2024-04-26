@@ -11,11 +11,14 @@
             {{ collection.collectionName }}
           </div>
           
-          <div
-            v-for="answer in collection.selectedAnswers"
-            :key="answerId"
-          >
-            {{ answer.answerText }}
+          <div class="modal-hint-item-wrapper">
+            <div
+              v-for="answer in collection.selectedAnswers"
+              :key="answerId"
+              class="modal-hint-item"
+            >
+              {{ answer.answerText }}
+            </div>
           </div>
         </div>
 
@@ -24,12 +27,15 @@
       </div>
       <div v-html="props.modalHintData.modalHintDescription" class="modal-hint-description"></div>
 
-      <button
-        @click="closeModalHint"
-        class="modal-hint-button"
-      >
-        Принимаю
-      </button>
+      <div class="modal-hint-button-wrapper">
+        <button
+          @click="closeModalHint"
+          class="modal-hint-button"
+        >
+          Понятно
+        </button>
+      </div>
+      
     </div>
 
     
@@ -59,36 +65,117 @@ const closeModalHint = () => {
 .modal-hint{
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: start;
   align-items: center;
   width: 1000px;
   height: 580px;
   background-color: #FFF5E4;
-
-  border: 2px solid #FF8A00
+  border: 2px solid #FF8A00;
+  height: 62%;
+  padding-top: 55px;
+  padding-bottom: 55px;
+  padding-left: 100px;
+  padding-right: 100px;
+  box-sizing: border-box;
+  overflow-y: auto;
 }
 .modal-hint-collections-list{
+  width: 100%;
   display: flex;
   flex-direction: column;
 }
-.modal-hint-header{
+.modal-hint-header{  
   font-family: Inter;
   font-size: 32px;
   font-weight: 600;
   line-height: 38.73px;
   text-align: center;
 }
+.modal-hint-item-wrapper{
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-bottom: 35px;
+  margin-top: 18px;
+}
+.modal-hint-item{
+  font-family: Inter;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 29.05px;
+  text-align: left;  
+}
 .modal-hint-description{
-
+  width: 100%;
+  margin-top: 45px;
+  text-align: left;
+  font-family: Inter;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 24.2px;
+  text-align: left;
+  color: #274470;
+}
+.modal-hint-button-wrapper{
+  margin-top: 70px;
+  flex-grow: 1;
 }
 .modal-hint-button{
   width: 314px;
   height: 49px;
-  top: 897px;
   border-radius: 2px 0px 0px 0px;
   opacity: 0px;
   background: #224A81;
   color: #FFFFFF;
   cursor: pointer;
+
+  font-family: Inter;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 24.2px;
+  
 }
+
+@media screen and (max-width: 1000px){
+  
+}
+
+@media screen and (max-width: 480px){
+  .modal-hint{
+    width: 90%;
+    /* height: 95%; */
+    height: auto;
+    padding-left: 25px;
+    padding-right: 25px;
+  }
+  .modal-hint-header{  
+  font-size: 16px;
+  line-height: 19.36px;
+}
+.modal-hint-item-wrapper{
+  margin-bottom: 18px;
+}
+.modal-hint-item{
+  font-family: Inter;
+  font-size: 12px;
+  line-height: 14.52px;
+}
+.modal-hint-description{
+  margin-top: 18px;
+  font-size: 12px;
+  line-height: 14.52px;
+}
+.modal-hint-button-wrapper{
+  margin-top: 30px;
+}
+.modal-hint-button{
+  width: 260px;
+  height: 49px;
+  
+  font-size: 14px;
+  line-height: 16.94px;
+
+}
+}
+
 </style>
