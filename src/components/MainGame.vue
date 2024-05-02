@@ -272,6 +272,12 @@ const scrollToTop = () => {
   window.scrollTo(0, 0);
 }
 
+const checkClose = async (action) => {
+  if (action.closeSessionPick) {
+    await closeSession()
+  }
+}
+
 //Выполнение actions
 const doAction = async (action) => {
   scrollToTop()
@@ -306,7 +312,7 @@ const doAction = async (action) => {
         return
       }
     }
-    if (isPlatform.value && !actualView.value.isComplete) {
+    if (isPlatform.value && !actualView.value.isComplete || !isPlatform.value) {
   
       const blockAnswers = actualView.value.content.find(x => x.componentName === "ContentAnswers")
       if (blockAnswers) {
@@ -337,9 +343,10 @@ const doAction = async (action) => {
         )
         countAnswers(isRightCheck, isHint.value)
         isHint.value = false
-        if (action.closeSessionPick) {
-          await closeSession()
-        }
+        checkClose(action)
+        // if (action.closeSessionPick) {
+        //   await closeSession()
+        // }
         startTimer()
 
         if(isRightCheck){
@@ -348,54 +355,6 @@ const doAction = async (action) => {
           numberTry.value += 1
         }
         // blockAnswers.componentData.isComplete = true
-        actualView.value.isRight = isRightCheck
-        actualView.value.isComplete = true
-        step.value += 1
-        actualView.value = gameQuestions.value[step.value].body
-        stepHistory.value.push(gameQuestions.value[step.value].internal_id)
-        return
-      }      
-    }
-
-    if(!isPlatform.value){
-      const blockAnswers = actualView.value.content.find(x => x.componentName === "ContentAnswers")
-      // console.log(actualView.value.content)
-      if (blockAnswers) {
-
-        let isRightCheck = true
-        for (let i = 0; i < blockAnswers.componentData.answersList.length; i++) {
-          if (blockAnswers.componentData.answersList[i].isChecked === undefined) {
-            blockAnswers.componentData.answersList[i].isChecked = false
-          }
-          if (blockAnswers.componentData.answersList[i].isRight != blockAnswers.componentData.answersList[i].isChecked) {
-            isRightCheck = false
-            break
-          }          
-        }
-
-        const answerTextList = blockAnswers.componentData.answersList.filter(x => x.isChecked).map(x => x.answerText)
-
-        stopTimer()
-        await sendingAnswer(
-          {
-            "questionText": blockAnswers.componentData.questionText,
-            "answers": answerTextList,
-            "isRight": isRightCheck,
-            "isHint": isHint.value,
-            "numberTry": numberTry.value,
-            "blockTime": blockTime.value,
-            "totalTime": totalTime.value
-          }
-        )
-        countAnswers(isRightCheck, isHint.value)
-        isHint.value = false
-        startTimer()
-        // blockAnswers.componentData.isComplete = true
-        if(isRightCheck){
-          numberTry.value = 1
-        } else {
-          numberTry.value += 1
-        }
         actualView.value.isRight = isRightCheck
         actualView.value.isComplete = true
         step.value += 1
@@ -476,7 +435,8 @@ const doAction = async (action) => {
           "hiddenBlock": true
           }
         )
-      startTimer()
+    checkClose(action)
+    startTimer()
     step.value = questionIndex
     actualView.value = gameQuestions.value[step.value].body
     stepHistory.value.push(gameQuestions.value[step.value].internal_id)
