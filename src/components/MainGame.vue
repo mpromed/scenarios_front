@@ -383,6 +383,7 @@ const doAction = async (action) => {
           "hiddenBlock": true
           }
         )
+      checkClose(action)
       startTimer()
     // if (step.value === 0) {
     //   return
@@ -444,11 +445,13 @@ const doAction = async (action) => {
 
   if (action.name === 'startAgain') {
     step.value = 0
+    checkClose(action)
     getTestData()
   }
 
   if (action.name === 'closeModalWarning') {
     closeModalWarning()
+    checkClose(action)
   }
   
   if (action.name === 'closeSession') {
