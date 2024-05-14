@@ -142,7 +142,7 @@ const buttonClick = (action) => {
   width: 80%;
 }
 .answers-buttons-list{
-  padding-top: 20px;
+  /* padding-top: 20px; */
   padding-bottom: 30px;
   display: grid;
   grid-template-columns: v-bind('gridTemplateColumns');
@@ -199,8 +199,9 @@ const buttonClick = (action) => {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  flex-grow: 1;
+  /* flex-grow: 1; */
   width: 100%;
+  height: auto;
 }
 .answers-hint-text{
   font-family: 'Montserrat';
@@ -237,6 +238,7 @@ const buttonClick = (action) => {
   padding: 10px;
   box-sizing: border-box;
   width: 60%;
+  justify-content: center;
 }
 .left-side{
   display: flex;

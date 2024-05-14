@@ -1,8 +1,9 @@
 <template>
   <div class="content-sections">
     <!-- <div class="section-buttons"> -->
-      <div v-for="section,index in props.componentData.sectionsList" class="section-button" @click="buttonClick(section.action, index)">
+      <div v-for="section,index in props.componentData.sectionsList" class="section-button" :class="{'section-button-complete': section.isComplete && props.componentData.markCompletedSections !== false}" @click="buttonClick(section.action, index)">
         <div class="section-image-container">
+          <img :src="checkMark" alt="section" class="check-mark" v-if="section.isComplete && props.componentData.markCompletedSections !== false">
           <img :src="section.image.imageURL" alt="section" class="section-button-image">
         </div>
         <div class="section-text-container">
@@ -17,6 +18,7 @@
 
 <script setup>
   import { defineEmits } from 'vue'
+  import checkMark from '@/assets/images/check-green.svg'
   const props = defineProps(['componentData'])
   const emit = defineEmits(['action'])
 
@@ -47,6 +49,7 @@
   margin-bottom: 30px;
 } */
 .section-button{
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -55,9 +58,19 @@
   cursor: pointer;
   background: #F4F5F7;
 }
+.section-button-complete{
+  background: #E0FFd2;
+}
 .section-button-image{
   max-width: 100%;
   max-height: 100%;
+}
+.check-mark{
+  position: absolute;
+  /* margin-right: -150px;
+  margin-top: -130px; */
+  top: 10px;
+  right: 10px;
 }
 .section-image-container{
   height: 70%;
