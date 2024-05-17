@@ -574,7 +574,7 @@ const checkCollections = async (answersData) => {
     for (let j = 0; j < answersData.answersList.length; j++) {
       if (answersData.answersList[j].isChecked && !answersData.answerCollections[i].selectedIdList.find(x=>x===answersData.answersList[j].id)) {
         hasWrongAnswers = true
-        console.log(hasWrongAnswers);
+        // console.log(hasWrongAnswers);
         break
       }
     }

@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory, createWebHashHistory  } from 'vue-router'
-import StartPage from '@/components/StartPage.vue'
 import MainGame from '@/components/MainGame.vue'
 
 const router = createRouter({
@@ -7,11 +6,6 @@ const router = createRouter({
   // history: createWebHashHistory(import.meta.env.BASE_URL),
   history: createWebHashHistory(import.meta.env.BASE_URL),
   routes: [
-    {
-      path: '/',
-      name: 'StartPage',
-      component: StartPage
-    },
     {
       path: '/game/:id',
       name: 'game',
