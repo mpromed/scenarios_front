@@ -65,8 +65,12 @@ const buttonClick = (action) => {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  width: 400px;
-  height: 200px;
+  min-width: 400px;
+  max-width: 600px;
+  min-height: 200px;
+  max-height: 300px;
+  padding: 20px;
+  overflow-y: auto;
   background-color: v-bind('color');
 }
 .modal-warning-buttons {

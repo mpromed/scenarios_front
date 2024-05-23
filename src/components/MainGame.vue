@@ -552,7 +552,7 @@ const checkQuestion = async () => {
 const checkCollections = async (answersData) => {
   const matchList = []
   let hasWrongAnswers = false
-
+  
   for (let i = 0; i < answersData.answerCollections.length; i++) {
     let isMatch = true
     for (let j = 0; j < answersData.answersList.length; j++) {
@@ -567,53 +567,51 @@ const checkCollections = async (answersData) => {
     }
     
     matchList.push({
+      "index": i,
       "id": answersData.answerCollections[i].id,
       "isMatch": isMatch
     })
-    
-    for (let j = 0; j < answersData.answersList.length; j++) {
-      if (answersData.answersList[j].isChecked && !answersData.answerCollections[i].selectedIdList.find(x=>x===answersData.answersList[j].id)) {
-        hasWrongAnswers = true
-        // console.log(hasWrongAnswers);
-        break
-      }
-    }
+  }
+
+  let hasWrongCollection = true
+  if (matchList.find(x => x.isMatch === true)) {
+    hasWrongCollection = false
   }
 
   let matchCount = matchList.reduce((sum, x) => sum + x.isMatch? 1 :0, 0)
   let action = ""
-  if (hasWrongAnswers) {
+
+  if (matchCount === 0 || matchCount > 1) {
     action = await openModalWarning(answersData.allInorrectPartlyIncorrect)
     doAction(action)
+    return false
   }
-  
-  // if (matchCount === 1 && !hasWrongAnswers) {    
-  if (matchCount === 1 && hasWrongAnswers) {
-    const trueIndex = matchList.findIndex(x => x.isMatch===true)
-    const trueId = matchList[trueIndex].id
 
-    const matchCollectionIndex = answersData.answerCollections.findIndex(x=> x.id === trueId)
-    
-    // console.log(answersData.answerCollections[matchCollectionIndex]);
-    let action = ""
-    if (answersData.answerCollections[matchCollectionIndex].useCollectionWarning) {
-      action = await openModalWarning(answersData.answerCollections[matchCollectionIndex].collectionWarning)
-      doAction(action)
-    }
-    else {
-      if (answersData.answerCollections[matchCollectionIndex].isRight) {
+  for (let i = 0; i < matchList.length; i++) {
+    console.log(answersData.answerCollections[matchList[i].index].isRight);
+    if (matchList[i].isMatch && answersData.answerCollections[matchList[i].index].isRight) {
+      if (answersData.answerCollections[matchList[i].index].useCollectionWarning) {
+        action = await openModalWarning(answersData.answerCollections[matchList[i].index].collectionWarning)
+        doAction(action)
+        return true
+      }
+      else {
         action = await openModalWarning(answersData.allCorrect)
+        doAction(action)
+        return true
+      }
+    }
+    else if (matchList[i].isMatch && !answersData.answerCollections[matchList[i].index].isRight){
+      if (answersData.answerCollections[matchList[i].index].useCollectionWarning) {
+        action = await openModalWarning(answersData.answerCollections[matchList[i].index].collectionWarning)
         doAction(action)
       }
       else {
         action = await openModalWarning(answersData.allInorrectPartlyIncorrect)
         doAction(action)
-      }      
+        }
+      return false
     }
-    return answersData.answerCollections[matchCollectionIndex].isRight
-  }
-  else {
-    return false
   }
 
 }
@@ -907,13 +905,19 @@ const showModalWarning = ref(false)
 const openModalWarning = async (warningData, dontClose) => {
   modalWarningData.value = warningData
   showModalWarning.value = true
-  // if (warningData.showTime) {
-  if (!dontClose) {
-    await sleep(1000)
-    return { name: 'closeModalWarning' }
+  console.log(warningData);
+  if (warningData.showTime) {
+    if (!dontClose) {
+      await sleep(warningData.showTime)
+      return { name: 'closeModalWarning' }
+    }
   }
-  
-  // }
+  else {
+    if (!dontClose) {
+      await sleep(1000)
+      return { name: 'closeModalWarning' }
+    }
+  }
 }
 const closeModalWarning = () => {
   modalWarningData.value = { text: '', color: '', image: '', buttons: [] }
