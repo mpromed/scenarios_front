@@ -63,6 +63,8 @@ const modalHintVisible = ref(false)
 const modalHintData = ref({})
 const answerBeforeHint = ref()
 
+const contentFeedback = ref()
+
 
 const step = ref(0)
 const userStep = ref(0)
@@ -121,6 +123,7 @@ const getTestData = async () => {
       }
       testData.value = await api.getUserCourseTest(route.query.group_id, route.query.course_id, route.params.id)
       setSession(testData.value.data.data.session_id)
+      console.log(testData.value)
     
     }
     else {
@@ -225,6 +228,10 @@ const componentId = (componentName) => {
 
 const sendingAnswer = async (data) => {
   if(isPlatform.value){
+    console.log("Sending data:")
+    console.log(data)
+    console.log("gameQuestion:")
+    console.log(gameQuestions.value[step.value])
     await sendUserStatistics(gameQuestions.value[step.value].id, route.params.id, route.query.course_id, data);
   } else {
     await sendStatistics(gameQuestions.value[step.value].id, route.params.id, data);
@@ -244,6 +251,10 @@ const closeSession = async () => {
       "wrong_answers": wrongAnswers.value
     }
   )
+  console.log("summary")
+  console.log(response)
+  console.log("Right: " + rightAnswers.value)
+  console.log("Wrong: " + wrongAnswers.value)
 
   //Удалить предупреждение, когда будет сделано закрытие фрейма
   // openModalWarning(
@@ -280,6 +291,8 @@ const checkClose = async (action) => {
 
 //Выполнение actions
 const doAction = async (action) => {
+  console.log(action)
+  console.log(gameQuestions.value)
   scrollToTop()
   // actualView.value.numberTry = 1
   if (action.trackRepeatAnswer && actualView.value.isComplete) { // Добавить isCompleted actualView
@@ -341,6 +354,7 @@ const doAction = async (action) => {
             "totalTime": totalTime.value
           }
         )
+        console.log(blockAnswers)
         countAnswers(isRightCheck, isHint.value)
         isHint.value = false
         checkClose(action)
@@ -363,16 +377,26 @@ const doAction = async (action) => {
         return
       }      
     }
-
-    step.value += 1
-    actualView.value = gameQuestions.value[step.value].body
-
+    
     stopTimer()
-    await sendingAnswer({
+    if(actualView.value.content.find(item => item.componentName === "ContentFeedback")){
+      contentFeedback.value = actualView.value.content.find(item => item.componentName === "ContentFeedback").componentData
+      await sendingAnswer({
+          "blockTime": blockTime.value,
+          "hiddenBlock": true,
+          "feedbackRating": contentFeedback.value.rating,
+          "feedbackText": contentFeedback.value.feedbackText
+          }
+        )
+    } else {
+      await sendingAnswer({
           "blockTime": blockTime.value,
           "hiddenBlock": true
           }
         )
+    }
+    step.value += 1
+    actualView.value = gameQuestions.value[step.value].body
       startTimer()
   }
 
@@ -431,6 +455,7 @@ const doAction = async (action) => {
       return
     }
     stopTimer()
+
     await sendingAnswer({
           "blockTime": blockTime.value,
           "hiddenBlock": true
