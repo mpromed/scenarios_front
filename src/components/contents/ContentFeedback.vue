@@ -27,11 +27,11 @@ import { ref } from 'vue'
 
 const props = defineProps(['componentData', 'testStyle'])
 
-const rating = ref(0) // Эта переменная будет хранить оценку
-const hoverIndex = ref(0) // Эта переменная будет хранить индекс звезды при наведении
+const rating = ref(0) 
+const hoverIndex = ref(0)
 const isHover = ref(false)
 props.componentData.feedbackText = ""
-// Функция для установки оценки
+
 const setRating = (newRating) => {
     isHover.value = false
     if(newRating == rating.value){
@@ -40,10 +40,8 @@ const setRating = (newRating) => {
         rating.value = newRating
     }
     props.componentData.rating = rating.value
-console.log(rating.value)
 }
 
-console.log(props.componentData)
 </script>
 
 <style>

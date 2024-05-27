@@ -123,7 +123,7 @@ const getTestData = async () => {
       }
       testData.value = await api.getUserCourseTest(route.query.group_id, route.query.course_id, route.params.id)
       setSession(testData.value.data.data.session_id)
-      console.log(testData.value)
+      
     
     }
     else {
@@ -228,21 +228,12 @@ const componentId = (componentName) => {
 
 const sendingAnswer = async (data) => {
   if(isPlatform.value){
-    console.log("Sending data:")
-    console.log(data)
-    console.log("gameQuestion:")
-    console.log(gameQuestions.value[step.value])
     await sendUserStatistics(gameQuestions.value[step.value].id, route.params.id, route.query.course_id, data);
   } else {
     await sendStatistics(gameQuestions.value[step.value].id, route.params.id, data);
   }
 }
 const closeSession = async () => {
-
-
-  // const rightAnswers = gameQuestions.value.reduce((sum, x) => sum + (x.body.isRight && x.body.numberTry == 1 ? 1 : 0), 0);
-  // const wrongAnswers = gameQuestions.value.reduce((sum, x) => sum + (!x.body.isRight && x.body.numberTry == 1 ? 1 : 0), 0);
-  // const wrongAnswers = gameQuestions.value.length - rightAnswers - 2 // - 1 вычитаем последнюю страницу с кнопкой завершить и начальную
 
   const response = await api.sendUserSummary(
     testData.value.data.data.id, 
@@ -251,32 +242,7 @@ const closeSession = async () => {
       "wrong_answers": wrongAnswers.value
     }
   )
-  console.log("summary")
-  console.log(response)
-  console.log("Right: " + rightAnswers.value)
-  console.log("Wrong: " + wrongAnswers.value)
 
-  //Удалить предупреждение, когда будет сделано закрытие фрейма
-  // openModalWarning(
-  //   {
-  //     "text": "Тест завершен. Закройте тест или перейдите к другому.",
-  //     "color": "#A3D65C",
-  //     "image": {
-  //         "label": "",
-  //         "imageURL": ""
-  //     },
-  //     "buttons": [
-  //         {
-  //             "action": {
-  //                 "name": "closeModalWarning"
-  //             },
-  //             "buttonName": "Закрыть"
-  //         }
-  //     ],
-  //     "showTime": 0
-  //   },
-  //   true
-  // )
 }
 
 const scrollToTop = () => {
@@ -289,10 +255,20 @@ const checkClose = async (action) => {
   }
 }
 
+const sendFeedback = async () => {
+      contentFeedback.value = actualView.value.content.find(item => item.componentName === "ContentFeedback").componentData
+      await sendingAnswer({
+          "blockTime": blockTime.value,
+          "hiddenBlock": true,
+          "feedbackRating": contentFeedback.value.rating,
+          "feedbackText": contentFeedback.value.feedbackText,
+          "date": getDateInFormat()
+          }
+        )
+}
+
 //Выполнение actions
 const doAction = async (action) => {
-  console.log(action)
-  console.log(gameQuestions.value)
   scrollToTop()
   // actualView.value.numberTry = 1
   if (action.trackRepeatAnswer && actualView.value.isComplete) { // Добавить isCompleted actualView
@@ -354,7 +330,6 @@ const doAction = async (action) => {
             "totalTime": totalTime.value
           }
         )
-        console.log(blockAnswers)
         countAnswers(isRightCheck, isHint.value)
         isHint.value = false
         checkClose(action)
@@ -380,14 +355,7 @@ const doAction = async (action) => {
     
     stopTimer()
     if(actualView.value.content.find(item => item.componentName === "ContentFeedback")){
-      contentFeedback.value = actualView.value.content.find(item => item.componentName === "ContentFeedback").componentData
-      await sendingAnswer({
-          "blockTime": blockTime.value,
-          "hiddenBlock": true,
-          "feedbackRating": contentFeedback.value.rating,
-          "feedbackText": contentFeedback.value.feedbackText
-          }
-        )
+      sendFeedback()
     } else {
       await sendingAnswer({
           "blockTime": blockTime.value,
@@ -456,11 +424,16 @@ const doAction = async (action) => {
     }
     stopTimer()
 
-    await sendingAnswer({
+    if(actualView.value.content.find(item => item.componentName === "ContentFeedback")){
+      sendFeedback()
+    } else {
+      await sendingAnswer({
           "blockTime": blockTime.value,
           "hiddenBlock": true
           }
         )
+    }
+
     checkClose(action)
     startTimer()
     step.value = questionIndex
@@ -481,6 +454,9 @@ const doAction = async (action) => {
   
   if (action.name === 'closeSession') {
     if (isPlatform.value) {
+      if(actualView.value.content.find(item => item.componentName === "ContentFeedback")){
+        sendFeedback()
+      }
       await closeSession()
       //Закрыть фрейм (если на одном домене)
       window.parent.postMessage("closeFrame");
@@ -613,7 +589,7 @@ const checkCollections = async (answersData) => {
   }
 
   for (let i = 0; i < matchList.length; i++) {
-    console.log(answersData.answerCollections[matchList[i].index].isRight);
+    
     if (matchList[i].isMatch && answersData.answerCollections[matchList[i].index].isRight) {
       if (answersData.answerCollections[matchList[i].index].useCollectionWarning) {
         action = await openModalWarning(answersData.answerCollections[matchList[i].index].collectionWarning)
@@ -930,7 +906,7 @@ const showModalWarning = ref(false)
 const openModalWarning = async (warningData, dontClose) => {
   modalWarningData.value = warningData
   showModalWarning.value = true
-  console.log(warningData);
+  
   if (warningData.showTime) {
     if (!dontClose) {
       await sleep(warningData.showTime)
@@ -980,6 +956,14 @@ const formatDate = (inputDate) => {
 
   return `${day}.${month}.${year} ${hours}:${minutes}:${seconds}`;
 }
+
+const getDateInFormat = () => {
+  let currentDate = new Date();
+  let day = currentDate.getDate().toString().padStart(2, '0');
+  let month = (currentDate.getMonth() + 1).toString().padStart(2, '0'); // +1 потому что месяцы начинаются с 0
+  let year = currentDate.getFullYear();
+  return `${day}.${month}.${year}`;
+};
 
 const closeModalHint = () => {
   modalHintVisible.value = false
