@@ -15,7 +15,7 @@
     </div>
     <div class="text-section" v-if="props.componentData.showText">
         <div v-html="props.componentData.text" class="stars-text"></div>
-        <textarea type="text" class="feedback-input"></textarea>
+        <textarea v-model="props.componentData.feedbackText" type="text" class="feedback-input"></textarea>
     </div>
 </div>
 </template>
@@ -27,10 +27,11 @@ import { ref } from 'vue'
 
 const props = defineProps(['componentData', 'testStyle'])
 
-const rating = ref(0) // Эта переменная будет хранить оценку
-const hoverIndex = ref(0) // Эта переменная будет хранить индекс звезды при наведении
+const rating = ref(0) 
+const hoverIndex = ref(0)
 const isHover = ref(false)
-// Функция для установки оценки
+props.componentData.feedbackText = ""
+
 const setRating = (newRating) => {
     isHover.value = false
     if(newRating == rating.value){
@@ -38,10 +39,9 @@ const setRating = (newRating) => {
     } else {
         rating.value = newRating
     }
-console.log(rating.value)
+    props.componentData.rating = rating.value
 }
 
-console.log(props.componentData)
 </script>
 
 <style>
