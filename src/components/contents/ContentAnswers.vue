@@ -56,6 +56,16 @@
         />
       </div>
 
+      <div v-if="props.componentData.answersButtonType === 'buttonsOnImage'" class="answers-on-image">
+        <ButtonAnswer
+          v-for="(answer, index) in props.componentData.answersList"
+          :answerText="answer.answerText"
+          :isChecked="answer.isChecked ? true : false"
+          @click="switchAnswer(index)"
+          class="answers-buttons-list-iiem"
+        />
+      </div>
+
       <div 
         v-if="componentData.showLegend"
         v-html="legendSummaryText"
@@ -82,6 +92,7 @@ const emit = defineEmits(['action', 'chooseAction'])
 import { computed } from 'vue'
 
 const props = defineProps(['componentData', 'testStyle'])
+console.log(props.componentData)
 const gridTemplateColumns = ref('')
 
 if (props.componentData.columns) {
