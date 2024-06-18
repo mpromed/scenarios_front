@@ -95,14 +95,7 @@ const randomNumber = (min, max) => {
 }
 
 const countAnswers = (isRight, isHint) => {
-  // if(isRight){
-  //   if(numberTry.value == 1){
-  //     rightAnswers.value += 1
-  //   } else {
-  //     wrongAnswers.value += 1
-  //   }
-  // }
-  if(isHint == false){
+  if(isHint == false && numberTry.value == 1){
     if(isRight){
       rightAnswers.value += 1
     } else {
@@ -269,6 +262,7 @@ const sendFeedback = async () => {
 
 //Выполнение actions
 const doAction = async (action) => {
+  
   scrollToTop()
   // actualView.value.numberTry = 1
   if (action.trackRepeatAnswer && actualView.value.isComplete) { // Добавить isCompleted actualView
@@ -281,6 +275,7 @@ const doAction = async (action) => {
       "internalId": action.internalId,
       "blockTime": blockTime.value
     })
+
     startTimer()
     // return;
   }
@@ -302,7 +297,6 @@ const doAction = async (action) => {
       }
     }
     if (isPlatform.value && !actualView.value.isComplete || !isPlatform.value) {
-  
       const blockAnswers = actualView.value.content.find(x => x.componentName === "ContentAnswers")
       if (blockAnswers) {
         let isRightCheck = true
@@ -319,19 +313,23 @@ const doAction = async (action) => {
         const answerTextList = blockAnswers.componentData.answersList.filter(x => x.isChecked).map(x => x.answerText)
         
         stopTimer()
-        await sendingAnswer(
-          {
-            "questionText": blockAnswers.componentData.questionText,
-            "answers": answerTextList,
-            "isRight": isRightCheck,
-            "isHint": isHint.value,
-            "numberTry": numberTry.value,
-            "blockTime": blockTime.value,
-            "totalTime": totalTime.value
-          }
-        )
-        countAnswers(isRightCheck, isHint.value)
-        isHint.value = false
+        
+        if(testData.value.data.data.body.isRandomQuestions && !action.checkQuestion){
+          await sendingAnswer(
+            {
+              "questionText": blockAnswers.componentData.questionText,
+              "answers": answerTextList,
+              "isRight": isRightCheck,
+              "isHint": isHint.value,
+              "numberTry": numberTry.value,
+              "blockTime": blockTime.value,
+              "totalTime": totalTime.value
+            }
+          )
+          // numberTry.value = 1
+          countAnswers(isRightCheck, isHint.value)
+          isHint.value = false
+        }
         checkClose(action)
         // if (action.closeSessionPick) {
         //   await closeSession()
@@ -349,7 +347,9 @@ const doAction = async (action) => {
         step.value += 1
         actualView.value = gameQuestions.value[step.value].body
         stepHistory.value.push(gameQuestions.value[step.value].internal_id)
+        isHint.value = false // NEW NEW
         return
+        
       }      
     }
     
@@ -365,6 +365,7 @@ const doAction = async (action) => {
     }
     step.value += 1
     actualView.value = gameQuestions.value[step.value].body
+    isHint.value = false // NEW NEW
       startTimer()
   }
 
@@ -392,11 +393,12 @@ const doAction = async (action) => {
         return
       }
     }
-    //Переход на шаг назад по списку
-    // step.value -= 1
-    // actualView.value = gameQuestions.value[step.value].body
-
-    //Переход назад по истории
+    if(actualView.value.content.find(component => component.componentName == 'ContentSections')){
+       //Переход на шаг назад по списку
+      step.value -= 1
+      actualView.value = gameQuestions.value[step.value].body
+    } else{
+      //Переход назад по истории
     const questionIndex = gameQuestions.value.findIndex((x) => x.internal_id === stepHistory.value[stepHistory.value.length - 2])
     if (questionIndex === -1) {
       console.log("Не найден internalId для перехода");
@@ -406,6 +408,8 @@ const doAction = async (action) => {
     actualView.value = gameQuestions.value[step.value].body
     stepHistory.value.pop()
   }
+    }
+
 
   if (action.name === 'moveToStep') {
 
@@ -467,16 +471,20 @@ const doAction = async (action) => {
     doAction(answerAction.value)
   }
 
-  if (action.trackRepeatAnswer) {
-      answeredQuestions[action.internalId] = true // Помечаем вопрос как отвеченный
-  }
+  // if (action.trackRepeatAnswer) {
+  //     answeredQuestions[action.internalId] = true // Помечаем вопрос как отвеченный
+  // }
 }
 
 const chooseAction = (action) => {
   answerAction.value = action
 }
 
-//Проверка Questions
+
+
+
+//Проверка Questions//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 const checkQuestion = async () => {
   for (let i = 0; i < actualView.value.content.length; i++) {
     
@@ -487,31 +495,45 @@ const checkQuestion = async () => {
 
       let contentIsCheked = false
       if (actualView.value.content[i].componentData.answerCollections && actualView.value.content[i].componentData.answerCollections.length > 0) {
-        contentIsCheked = await checkCollections(actualView.value.content[i].componentData)
-      }
-      else {
-        contentIsCheked = await checkAnswersNew(actualView.value.content[i].componentData)
-      }
-      
-      if (!contentIsCheked) {
-        await checkAnswerHints(actualView.value.content[i].componentData)
+        contentIsCheked = await checkCollections(actualView.value.content[i].componentData) // Проверяем правильность
+        await checkAnswerHints(actualView.value.content[i].componentData, contentIsCheked)  // Проверяем на подсказку
         let answerList = actualView.value.content[i].componentData.answersList.filter(x => x.isChecked).map(x => x.answerText)
-        await sendingAnswer(
+
+          await sendingAnswer(
           {
             "questionText": actualView.value.content[i].componentData.questionText,
             "answers": answerList,
-            "isRight": false,
+            "isRight": contentIsCheked,
             "numberTry": numberTry.value,
+            "isHint": isHint.value,
           }
         )
-        countAnswers(false, isHint.value) // НОВЫЙ
-        numberTry.value += 1
-        return contentIsCheked        
+        isHint.value = false
       }
       else {
-        actualView.value.content[i].componentData.isComplete = true
-      }      
+        contentIsCheked = await checkAnswersNew(actualView.value.content[i].componentData)
+        await checkAnswerHints(actualView.value.content[i].componentData, contentIsCheked)  // Проверяем на подсказку
+        let answerList = actualView.value.content[i].componentData.answersList.filter(x => x.isChecked).map(x => x.answerText)
+
+          await sendingAnswer(
+          {
+            "questionText": actualView.value.content[i].componentData.questionText,
+            "answers": answerList,
+            "isRight": contentIsCheked,
+            "numberTry": numberTry.value,
+            "isHint": isHint.value,
+          }
+        )
+      }
+
+      if(contentIsCheked){
+          actualView.value.content[i].componentData.isComplete = true
+        }
+        countAnswers(contentIsCheked, isHint.value)
+        isHint.value = false
+        return contentIsCheked 
     }
+
 
     if (actualView.value.content[i].componentName === 'ContentSections' && !actualView.value.content[i].componentData.isComplete) {
       let contentIsCheked = await checkSections(actualView.value.content[i])
@@ -539,7 +561,7 @@ const checkQuestion = async () => {
       actualView.value.content[i].componentData.numberTry = actualView.value.content[i].componentData.numberTry? actualView.value.content[i].componentData.numberTry + 1 :1
       let contentIsCheked = await checkAnswers(actualView.value.content[i].componentData.answersData)
       if (!contentIsCheked) {
-        await checkAnswerHints(actualView.value.content[i].componentData.answersData)
+        await checkAnswerHints(actualView.value.content[i].componentData.answersData, contentIsCheked)
         return contentIsCheked
       }
       else{
@@ -547,8 +569,13 @@ const checkQuestion = async () => {
       }      
     }
   }
+  numberTry.value += 1
   return true
 }
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
 
 const checkCollections = async (answersData) => {
   const matchList = []
@@ -796,51 +823,58 @@ const checkAnswers = async (answersData) => {
 }
 
 //Проверить на подсказки
-const checkAnswerHints = async (answersData) => {
-  if (answersData.hints && (answersData.numberTry >= answersData.totalHints)) {
-
-    let answerList = answersData.answersList.filter(x => x.isChecked).map(x => x.answerText)
-        await sendingAnswer(
-          {
-            "questionText": answersData.questionText,
-            "answers": answerList,
-            "isRight": false,
-            "numberTry": numberTry.value,
-          }
-        )
+const checkAnswerHints = async (answersData, isRight) => {
+    if (answersData.hints && (answersData.numberTry >= answersData.totalHints)) {
     isHint.value = true
-    let modalAction = await openModalWarning(answersData.hintWarning)
-    
+    let modalAction = {}
+    if(!isRight) {
+      modalAction = await openModalWarning(answersData.hintWarning)
+    }
     //--
-    if (answersData.useModalHint) {
-      // modalHintData.value.answerCollection = answersData.
+    // if (answersData.useModalHint && !isRight) {
+      if (!isRight) {
+        // modalHintData.value.answerCollection = answersData.
+        const answerCollectionsShort = []
 
-      const answerCollectionsShort = []
-      for (let i = 0; i < answersData.answerCollections.length; i++) {
-        if (answersData.answerCollections[i].isRight) {
-          const selectedAnswers = answersData.answersList.filter((x)=> answersData.answerCollections[i].selectedIdList.find(y => y === x.id))
-          answerCollectionsShort.push(
-            {
-              "collectionName": answersData.answerCollections[i].name,
-              "selectedAnswers": selectedAnswers            
-            }
-          )
-        }        
+        if(answersData.answerCollections){
+          for (let i = 0; i < answersData.answerCollections.length; i++) {
+            if (answersData.answerCollections[i].isRight) {
+              const selectedAnswers = answersData.answersList.filter((x)=> answersData.answerCollections[i].selectedIdList.find(y => y === x.id))
+              answerCollectionsShort.push(
+                {
+                  "collectionName": answersData.answerCollections[i].name,
+                  "selectedAnswers": selectedAnswers            
+                }
+              )
+            }        
+          }
+      } else {
+        const selectedAnswers = answersData.answersList.filter((x)=> x.isRight)
+        answerCollectionsShort.push(
+              {
+                "collectionName": 'Верные ответы:',
+                "selectedAnswers": selectedAnswers            
+              }
+            )
       }
+        
 
       modalHintData.value.answerCollections = answerCollectionsShort
       modalHintData.value.modalHintDescription = answersData.modalHintDescription
       modalHintVisible.value = true
     }
-    //---
+      //---
 
     if (modalAction) {
       doAction(modalAction)
     }
 
-    if (!answersData.useModalHint) {
-      answersData.answersList = answersData.answersList.map(x => ({...x, isChecked: x.isRight}))
-      answersData.isComplete = true
+    // if (!answersData.useModalHint) {
+    //   answersData.answersList = answersData.answersList.map(x => ({...x, isChecked: x.isRight}))
+    //   answersData.isComplete = true
+    // }
+    if(answersData.totalHints == answersData.numberTry){
+      isHint.value = false
     }
   }
   // return false
@@ -908,6 +942,9 @@ const openModalWarning = async (warningData, dontClose) => {
   showModalWarning.value = true
   
   if (warningData.showTime) {
+    if(warningData.showTime < 30){
+      warningData.showTime = warningData.showTime*1000
+    }
     if (!dontClose) {
       await sleep(warningData.showTime)
       return { name: 'closeModalWarning' }
