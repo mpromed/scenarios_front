@@ -71,6 +71,8 @@
   margin-top: -130px; */
   top: 10px;
   right: 10px;
+  max-height: 7vw;
+  max-width: 7vw;
 }
 .section-image-container{
   height: 70%;
