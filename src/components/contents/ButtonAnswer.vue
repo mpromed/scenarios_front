@@ -1,20 +1,27 @@
 <template>
-  <li
-    class="answer-button"
-    :class="{
-      'answer-button-selected': isChecked,
-      'answer-button-not-selected': !isChecked
-    }"
-  >
-    <div v-html="answerText" class="answer-button-text"></div>
-  </li>
+  <div>
+    <li
+      v-if="!isButtonOnImage"
+      class="answer-button"
+      :class="{
+        'answer-button-selected': isChecked,
+        'answer-button-not-selected': !isChecked
+      }"
+    >
+      <div v-html="answerText" class="answer-button-text"></div>
+    </li>
+
+    <div v-if="isButtonOnImage"></div>
+  </div>
 </template>
 
 <script setup>
 const props = defineProps({
   isChecked: { type: Boolean, default: false },
   isDisable: { type: Boolean, default: false },
-  answerText: { type: String, default: '' }
+  isButtonOnImage: { type: Boolean, default: false },
+  answerText: { type: String, default: '' },
+  
 })
 </script>
 
@@ -37,7 +44,6 @@ const props = defineProps({
 }
 .answer-button-selected {
   background: #5735ac !important;
-  border: 1px solid #5735ac;
   color: #fff9f2 !important;
 }
 .answer-button-not-selected {
@@ -51,6 +57,12 @@ const props = defineProps({
   padding-bottom: 26px;
   padding-left: 36px;
   padding-right: 35px;
+}
+
+li {
+  list-style: none;
+  height: calc(100%) !important;
+  width: 100%;
 }
 
 .answer-button:hover{

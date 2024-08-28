@@ -1,5 +1,9 @@
 <template>
-<div :class="{'multi-wrapper': componentData.isAnswersWithImage}">
+<div :class="{'multi-wrapper': componentData.isAnswersWithImage,
+              'image-answers-wrapper': componentData.isAnswersOnImage}">
+
+  <ContentAnswersOnImage :componentData=props.componentData @switchAnswer="switchAnswer" v-if="componentData.isAnswersOnImage"/>
+
   <div class="left-side" v-if="componentData.isAnswersWithImage">
     <ContentImages
     :componentData=componentData.imagesData
@@ -75,8 +79,9 @@ import ButtonAnswer from '@/components/contents/ButtonAnswer.vue'
 import CheckboxAnswer from '@/components/contents/CheckboxAnswer.vue'
 import CheckboxImageAnswer from '@/components/contents/CheckboxImageAnswer.vue'
 import ContentImages from '@/components/contents/ContentImages.vue'
+import ContentAnswersOnImage from '@/components/contents/ContentAnswersOnImage.vue'
 import ContentText from '@/components/contents/ContentText.vue'
-import { defineEmits, ref } from 'vue'
+import { defineEmits, onMounted, ref, nextTick } from 'vue'
 
 const emit = defineEmits(['action', 'chooseAction'])
 import { computed } from 'vue'
@@ -93,6 +98,7 @@ else {
 
 const legendSummaryText = computed(() => `<p>${props.componentData.legendText} <span style="color: ${props.componentData.legendTextColor};">${props.componentData.legendColoredText}</span>`)
 const switchAnswer = (index) => {
+
   if (props.componentData.isComplete) {
     return
   }
@@ -116,12 +122,31 @@ const switchAnswer = (index) => {
   }
 }
 
+const shuffleAnswers = () => {
+  if (props.componentData.answersList) {
+    for (let i = props.componentData.answersList.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [props.componentData.answersList[i], props.componentData.answersList[j]] = [props.componentData.answersList[j], props.componentData.answersList[i]];
+    }
+  }
+}
+
+const allUnchecked = computed(() => props.componentData.answersList.every(answer => !answer.isChecked))
+
+onMounted(() => {
+  if (props.componentData.doShuffle && allUnchecked.value) {
+    shuffleAnswers();
+  }
+})
+
+
 const buttonClick = (action) => {
   emit('action', action)
 }
 </script>
 
 <style>
+
 .answers-checkboxes-list{
   padding-top: 20px;
   padding-left: 0;
@@ -251,6 +276,10 @@ const buttonClick = (action) => {
 }
 .question-text{
   margin-top: 2vh;
+}
+.image-answers-wrapper{
+  display: flex;
+  justify-content: center;
 }
 @media screen and (max-width: 1000px){
   .answers-image-checkboxes-list{

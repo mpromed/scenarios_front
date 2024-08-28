@@ -95,11 +95,18 @@ const randomNumber = (min, max) => {
 }
 
 const countAnswers = (isRight, isHint) => {
+  console.log('isHint: ')
+  console.log(isHint)
+  console.log('numberTry.value: ')
+  console.log(numberTry.value)
+  console.log('////////////////////////////////////')
   if(isHint == false && numberTry.value == 1){
     if(isRight){
       rightAnswers.value += 1
+      console.log('rightAnswers.value: ' + rightAnswers.value)
     } else {
       wrongAnswers.value += 1
+      console.log('wrongAnswers.value: ' + wrongAnswers.value)
     }
   }
 
@@ -315,6 +322,11 @@ const doAction = async (action) => {
         stopTimer()
         
         if(testData.value.data.data.body.isRandomQuestions && !action.checkQuestion){
+          // console.log('blockAnswers.componentData: ')
+          // console.log(blockAnswers.componentData)
+          // console.log('gameQuestions.value[step.value]: ')
+          // console.log(gameQuestions.value[step.value])
+          // console.log('////////////////////////////////////')
           await sendingAnswer(
             {
               "questionText": blockAnswers.componentData.questionText,
@@ -508,6 +520,8 @@ const checkQuestion = async () => {
             "isHint": isHint.value,
           }
         )
+        console.log("отправили " + actualView.value.content[i].componentData.questionText )
+        console.log(actualView.value.content[i])
         isHint.value = false
       }
       else {
@@ -524,6 +538,8 @@ const checkQuestion = async () => {
             "isHint": isHint.value,
           }
         )
+        console.log("отправили " + actualView.value.content[i].componentData.questionText )
+        console.log(actualView.value.content[i])
       }
 
       if(contentIsCheked){
@@ -1006,7 +1022,18 @@ const closeModalHint = () => {
   modalHintVisible.value = false
 }
 
+// const shuffleAnswers = () => {
+//   if (componentData.answersList) {
+//     for (let i = componentData.answersList.length - 1; i > 0; i--) {
+//       const j = Math.floor(Math.random() * (i + 1));
+//       [componentData.answersList[i], componentData.answersList[j]] = [componentData.answersList[j], componentData.answersList[i]];
+//     }
+//   }
+// }
+
+
 onMounted(() => {
+  // shuffleAnswers();
   startTimer()
 })
 
@@ -1068,10 +1095,14 @@ onMounted(() => {
 
 @media screen and (max-width: 480px){
 .game-wrapper{
+  overscroll-behavior: contain;
+  touch-action: none;
   height: 100dvh;
 }
 
 .game-container{
+  overscroll-behavior: contain;
+  touch-action: none;
   width: 100%;
   min-height: 100%;
   max-height: 100%;
@@ -1082,7 +1113,9 @@ onMounted(() => {
   overflow-y: auto;
 }
 .game-content{
-  width: 95%;
+  width: 100%;
+  padding-right: 2.5%;
+  padding-left: 2.5%;
   height: auto;
   min-height: 100%;
 }
