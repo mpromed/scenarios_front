@@ -43,9 +43,18 @@
 </template>
 
 <script setup>
-import { defineEmits } from 'vue'
+import { defineEmits, onMounted } from 'vue'
+
 const props = defineProps(['modalHintData'])
 const emits = defineEmits(['closeModalHint'])
+
+onMounted(() => {
+  props.modalHintData.answerCollections.forEach(collection => {
+    collection.selectedAnswers.sort((a, b) => a.id - b.id) // sort selectedAnswers by id
+  })
+})
+
+
 
 const closeModalHint = () => {
   emits('closeModalHint')

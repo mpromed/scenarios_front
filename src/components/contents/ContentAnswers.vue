@@ -82,6 +82,9 @@ import ContentImages from '@/components/contents/ContentImages.vue'
 import ContentAnswersOnImage from '@/components/contents/ContentAnswersOnImage.vue'
 import ContentText from '@/components/contents/ContentText.vue'
 import { defineEmits, onMounted, ref, nextTick } from 'vue'
+import { useGlobalStore } from '@/stores/globalStore'
+
+const globalStore = useGlobalStore()
 
 const emit = defineEmits(['action', 'chooseAction'])
 import { computed } from 'vue'
@@ -134,9 +137,9 @@ const shuffleAnswers = () => {
 const allUnchecked = computed(() => props.componentData.answersList.every(answer => !answer.isChecked))
 
 onMounted(() => {
-  if (props.componentData.doShuffle && allUnchecked.value) {
-    shuffleAnswers();
-  }
+    if (props.componentData.doShuffle && allUnchecked.value) {
+      shuffleAnswers();
+    }
 })
 
 

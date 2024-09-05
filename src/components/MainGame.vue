@@ -40,6 +40,9 @@ import {setToken, setSession} from '@/api'
 import gameDataJSON from '@/data/data.json'
 import ModalWarning from '@/components/ModalWarning.vue'
 import ModalHint from '@/components/ModalHint.vue'
+import {useGlobalStore} from '@/stores/globalStore.js'
+
+const globalStore = useGlobalStore()
 
 const route = useRoute()
 const gameQuestions = ref()
@@ -98,8 +101,10 @@ const randomNumber = (min, max) => {
 const countAnswers = (isRight, isHint) => {
   if(isHint == false && numberTry.value == 1){
     if(isRight){
+      globalStore.rightAnswers += 1
       rightAnswers.value += 1
     } else {
+      globalStore.wrongAnswers += 1
       wrongAnswers.value += 1
     }
   }
@@ -405,7 +410,6 @@ const doAction = async (action) => {
       //Переход назад по истории
     const questionIndex = gameQuestions.value.findIndex((x) => x.internal_id === stepHistory.value[stepHistory.value.length - 2])
     if (questionIndex === -1) {
-      console.log("Не найден internalId для перехода");
       return
     }
     step.value = questionIndex
@@ -427,7 +431,6 @@ const doAction = async (action) => {
 
     const questionIndex = gameQuestions.value.findIndex((x) => x.internal_id === Number(action.internalId))
     if (questionIndex === -1) {
-      console.log("Не найден internalId для перехода");
       return
     }
     stopTimer()
