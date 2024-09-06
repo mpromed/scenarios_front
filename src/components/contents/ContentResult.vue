@@ -1,5 +1,5 @@
 <template>
-<div class="result" :style="{ color: props.componentData.textColor, fontSize: props.componentData.FontSize + 'px', fontFamily: props.componentData.FontFamily }"> {{ result }}%</div>
+<div class="result" :style="{ color: props.componentData.textColor, fontSize: props.componentData.FontSize + 'px', fontFamily: props.componentData.FontFamily, fontWeight: props.componentData.FontBold ? 'bold' : 'normal' }"> {{ result }}%</div>
 </template>
 
 <script setup>

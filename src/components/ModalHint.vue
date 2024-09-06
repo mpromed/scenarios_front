@@ -12,13 +12,11 @@
           </div>
           
           <div class="modal-hint-item-wrapper">
-            <div
-              v-for="answer in collection.selectedAnswers"
-              :key="answerId"
-              class="modal-hint-item"
-            >
-              {{ answer.answerText }}
-            </div>
+            <ul>
+              <li v-for="answer in collection.selectedAnswers" :key="answerId" class="modal-hint-item">
+                {{ answer.answerText }}
+              </li>
+            </ul>
           </div>
         </div>
 
@@ -82,7 +80,7 @@ const closeModalHint = () => {
   border: 2px solid #FF8A00;
   height: 62%;
   padding-top: 55px;
-  padding-bottom: 55px;
+  padding-bottom: 40px;
   padding-left: 100px;
   padding-right: 100px;
   box-sizing: border-box;
@@ -90,6 +88,7 @@ const closeModalHint = () => {
 }
 .modal-hint-collections-list{
   width: 100%;
+  min-height: calc(100% - 164px);
   display: flex;
   flex-direction: column;
 }
