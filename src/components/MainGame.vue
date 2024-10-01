@@ -362,7 +362,9 @@ const doAction = async (action) => {
         isHint.value = false // NEW NEW
         return
         
-      }      
+      } else {
+        stepHistory.value.push(gameQuestions.value[step.value].internal_id)
+      }     
     }
     
     stopTimer()
