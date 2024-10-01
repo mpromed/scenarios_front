@@ -170,6 +170,7 @@ const getTestData = async () => {
     document.title = testData.value.data.data.name
 
     stepHistory.value.push(gameQuestions.value[step.value].internal_id)
+    console.log(stepHistory.value)
 
   } catch (error) {
     console.log(error)
@@ -354,6 +355,7 @@ const doAction = async (action) => {
         step.value += 1
         actualView.value = gameQuestions.value[step.value].body
         stepHistory.value.push(gameQuestions.value[step.value].internal_id)
+        console.log(stepHistory.value)
         isHint.value = false // NEW NEW
         return
         
@@ -392,6 +394,7 @@ const doAction = async (action) => {
     // }
 
     if (stepHistory.value.length <= 1) {
+      console.log(stepHistory.value)
       return
     }
 
@@ -450,6 +453,7 @@ const doAction = async (action) => {
     step.value = questionIndex
     actualView.value = gameQuestions.value[step.value].body
     stepHistory.value.push(gameQuestions.value[step.value].internal_id)
+    console.log(stepHistory.value)
   }
 
   if (action.name === 'startAgain') {

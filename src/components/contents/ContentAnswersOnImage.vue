@@ -1,4 +1,5 @@
 <template>
+  <div class="answesOnImage-wrapper">
     <div class="image-container" ref='imageContainer' v-if="componentData.isAnswersOnImage">
         <!-- img(:src='props.componentData.imagesData.imagesList[0].imageURL', ref='imageElement', @load="updateImageSize" class='content-image') -->
         <img :src='props.componentData.imagesData.imagesList[0].imageURL' class='content-image' ref='imageElement' @load="updateImageSize">
@@ -14,7 +15,9 @@
             :style='getHitboxStyle(marker.style)'
             @click="switchAnswer(index)"
         />
+    </div>
   </div>
+
 </template>
 <script setup>
 import { defineEmits, ref, nextTick, onMounted } from 'vue'
@@ -105,4 +108,11 @@ onMounted(() => {
 .marker:hover {
     transform: translate(-50%, -50%) scale(1.08) !important;
 }
+
+/* @media screen and (max-width: 480px){
+  .answesOnImage-wrapper{
+    display: flex;
+    flex-grow: 5;
+  }
+} */
 </style>
