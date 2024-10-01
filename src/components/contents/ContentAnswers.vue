@@ -289,6 +289,9 @@ const buttonClick = (action) => {
 }
 
 @media screen and (max-width: 480px){
+  .image-answers-wrapper{
+    flex-grow: 20;
+  }
   .answers-hint-text{
     font-size: 18px;
   }
