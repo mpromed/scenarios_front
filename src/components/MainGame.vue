@@ -14,7 +14,6 @@
   />
   <div v-if="actualView" class="game-wrapper">
     <div class="game-container">
-      <!-- <div class="scroll-container"> -->
       <div v-if="actualView.content" class="game-content">
         <template v-for="content in actualView.content" :key="content.id">
           <component
@@ -26,9 +25,9 @@
           />
         </template>
       </div>
-      <!-- </div> -->
     </div>
   </div>
+  <!-- <div>{{ user }}</div> -->
 </template>
 
 <script setup>
@@ -65,6 +64,8 @@ const answerBeforeHint = ref()
 
 const contentFeedback = ref()
 
+const user = ref({})
+
 
 const step = ref(0)
 const userStep = ref(0)
@@ -95,18 +96,11 @@ const randomNumber = (min, max) => {
 }
 
 const countAnswers = (isRight, isHint) => {
-  console.log('isHint: ')
-  console.log(isHint)
-  console.log('numberTry.value: ')
-  console.log(numberTry.value)
-  console.log('////////////////////////////////////')
   if(isHint == false && numberTry.value == 1){
     if(isRight){
       rightAnswers.value += 1
-      console.log('rightAnswers.value: ' + rightAnswers.value)
     } else {
       wrongAnswers.value += 1
-      console.log('wrongAnswers.value: ' + wrongAnswers.value)
     }
   }
 
@@ -290,7 +284,7 @@ const doAction = async (action) => {
   if(action.clickAction === undefined || action.clickAction === true){
     userStep.value += 1
   }
-  // console.log(action)
+
   if (action.name === 'next') {
     if (step.value === gameQuestions.value.length - 1) {
       return
@@ -322,11 +316,7 @@ const doAction = async (action) => {
         stopTimer()
         
         if(testData.value.data.data.body.isRandomQuestions && !action.checkQuestion){
-          // console.log('blockAnswers.componentData: ')
-          // console.log(blockAnswers.componentData)
-          // console.log('gameQuestions.value[step.value]: ')
-          // console.log(gameQuestions.value[step.value])
-          // console.log('////////////////////////////////////')
+
           await sendingAnswer(
             {
               "questionText": blockAnswers.componentData.questionText,
@@ -522,8 +512,6 @@ const checkQuestion = async () => {
             "isHint": isHint.value,
           }
         )
-        console.log("отправили " + actualView.value.content[i].componentData.questionText )
-        console.log(actualView.value.content[i])
         isHint.value = false
       }
       else {
@@ -540,8 +528,6 @@ const checkQuestion = async () => {
             "isHint": isHint.value,
           }
         )
-        console.log("отправили " + actualView.value.content[i].componentData.questionText )
-        console.log(actualView.value.content[i])
       }
 
       if(contentIsCheked){
@@ -1033,10 +1019,47 @@ const closeModalHint = () => {
 //   }
 // }
 
+const initTelegram = () => {
+  let tg = window.Telegram;
+  if (tg != undefined) {
+    tg.WebApp.expand();
+    if (tg.WebApp != undefined && tg.WebApp.initData != undefined) {
+      // showStories();
+      let unsafe = tg.WebApp.initDataUnsafe;
+      if (!unsafe) {
+        // setUserName("notunsafe");
+        return;
+      }
+      user.value = unsafe.user;
+      // if (!user) {
+      //   setUserName("not_user");
+      //   //APP.showScene(SCENES.WORK);
+      //   return;
+      // }
+      // if (!user.first_name && !user.last_name) {
+      //   setUserName(user.username);
+      //   //setUserName("not_name_last");
+      // } else {
+      //   setUserName(`${user.first_name} ${user.last_name}`);
+      // }
+      // if (user.photo_url) {
+      //   document.getElementById("avatar").style.setProperty("--ava-url", `url(${user.photo_url})`);
+      // } else {
+      //   console.log(user);
+      // }
+      tg.WebApp.backgroundColor = "#3d3d3d";
+      tg.WebApp.headerColor = "#212121";
+    }
+  }
+
+}
+
 
 onMounted(() => {
+  console.log(actualView.value)
   // shuffleAnswers();
   startTimer()
+  initTelegram()
 })
 
 </script>
