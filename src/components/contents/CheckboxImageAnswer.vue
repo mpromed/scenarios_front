@@ -67,6 +67,7 @@ li {
   justify-content: center;
   margin-right: 16px;
 }
+
 .answer-checkbox-rectangle {
   width: 25px;
   height: 25px;        
@@ -98,6 +99,9 @@ li {
   color: #121717;
   padding-left: 25px;
   user-select: none;
+}
+.answer-checkbox-image{
+  max-height: 300px;
 }
 
 @media screen and (max-width: 480px){
