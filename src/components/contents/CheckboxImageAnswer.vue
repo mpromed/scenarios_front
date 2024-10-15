@@ -94,8 +94,8 @@ li {
   font-family: 'Montserrat';
   font-style: normal;
   font-weight: 400;
-  font-size: 20px;
-  line-height: 24px;
+  font-size: 17px;
+  line-height: 20px;
   color: #121717;
   padding-left: 25px;
   user-select: none;
@@ -105,10 +105,23 @@ li {
 }
 
 @media screen and (max-width: 480px){
-  /* .answer-checkbox-rectangle {
+
+  .answer-checkbox-image{
+    max-height: 28vh;
+    max-width: 28vh;
+  }
+  .answer-checkbox-rectangle {
     width: 20px;
     height: 20px;
-  } */
+    z-index: 0;
+    display: flex;
+    justify-content: start;
+  }
+  .answer-checkbox-rectangle img {
+    width: 20px;
+    height: 20px;
+    z-index: 1;
+  }
   .answer-checkbox-text{
     font-size: 16px;
     padding-left: 10px;

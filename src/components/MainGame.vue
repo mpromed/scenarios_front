@@ -1038,6 +1038,7 @@ const initTelegram = () => {
         return;
       }
       user.value = unsafe.user;
+      // alert(user.value.username);
       // if (!user) {
       //   setUserName("not_user");
       //   //APP.showScene(SCENES.WORK);
