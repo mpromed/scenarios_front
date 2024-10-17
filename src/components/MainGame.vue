@@ -111,24 +111,10 @@ const countAnswers = (isRight, isHint) => {
 
 }
 
+
 //Загрузка с бэка
 const getTestData = async () => {
-  try {
-    if (route.query.is_platform === "true") {
-      isPlatform.value = true
-      if(!axios.defaults.headers.common['Authorization']){
-        const response = await api.getTmpToken(route.query.token_uuid)
-        setToken(response.data.data.token.auth_token)
-      }
-      testData.value = await api.getUserCourseTest(route.query.group_id, route.query.course_id, route.params.id)
-      setSession(testData.value.data.data.session_id)
-      
-    
-    }
-    else {
-      testData.value = await api.getTest(route.params.id)
-      setSession(testData.value.data.data.session_id)
-    }
+  const startSession = () => {
     //Сортировка
     gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
 
@@ -143,19 +129,6 @@ const getTestData = async () => {
         testData.value.data.data.questions.splice((rangeList[i].startRange - 1), 0, ...tempRangeList)
       }
     }
-
-    //Старая версия - рандомные вопросы кроме первого и последнего
-    // if (testData.value.data.data.body?.isRandomQuestions) {
-    //   const firstQuestion = testData.value.data.data.questions.shift()
-    //   const lastQuestion = testData.value.data.data.questions.pop()
-    //   testData.value.data.data.questions.sort(() => Math.random() - 0.5);
-
-    //   testData.value.data.data.questions.splice(testData.value.data.data.body.randomQuestionsAmout)
-    //   testData.value.data.data.questions.push(lastQuestion)
-    //   testData.value.data.data.questions.splice(0, 0, firstQuestion)
-
-    //   gameQuestions.value = testData.value.data.data.questions
-    // } 
     
     actualView.value = gameQuestions.value[step.value].body
 
@@ -170,19 +143,70 @@ const getTestData = async () => {
     document.title = testData.value.data.data.name
 
     stepHistory.value.push(gameQuestions.value[step.value].internal_id)
-    console.log(stepHistory.value)
 
-  } catch (error) {
-    console.log(error)
-  }  finally {
-      startDate.value = new Date()
+    startDate.value = new Date()
       sendingAnswer({
         "startDate": formatDate(startDate.value),
       })
       localStorage.setItem('startDate', startDate.value)
   }
+
+  try {
+    if (route.query.is_platform === "true" || tokenn) {
+      isPlatform.value = true
+      const tokenn = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3MzAxNTk0NTQuNDA0NTU2LCJpYXQiOjE3MjkwNzk0NTQuNDA0NTU4MiwidXNlcm5hbWUiOiJTbXBubi11c2VyMDEiLCJyb2xlcyI6WyJ1c2VyLXBhcnQiLCJwdWJsaWMtdGVzdHMiXX0.g1dBFDGISJJt6_knczbhcfSRHmojWTGdmcSWH62kuNM'
+      checkToken(tokenn).then(() => {
+            startSession()
+        });
+      // window.onmessage = function(event){
+      //   if(event.data.type && event.data.type === 'token'){
+      //     console.log("Зашел в чекТокен")
+      //     checkToken(event.data.token).then(() => {
+      //       startSession()
+      //   });
+      //   }
+      // };
+
+      async function checkToken(token) {
+        if(!axios.defaults.headers.common['Authorization']){
+
+          await setToken(token)
+          testData.value = await api.getUserCourseTest(route.query.group_id, route.query.course_id, route.params.id)
+          console.log('Получили данные')
+          console.log(testData.value)
+          setSession(testData.value.data.data.session_id)
+        }
+      }
+      
+    } else {
+      testData.value = await api.getTest(route.params.id)
+      setSession(testData.value.data.data.session_id)
+      startSession()
+    }
+    
+
+
+  } catch (error) {
+    console.error(error)
+  }  finally {
+      // startDate.value = new Date()
+      // sendingAnswer({
+      //   "startDate": formatDate(startDate.value),
+      // })
+      // localStorage.setItem('startDate', startDate.value)
+  }
 }
 getTestData()
+
+//Отправка ответов на сервер
+
+async function sendingAnswer (data) {
+    if(isPlatform.value){
+      await sendUserStatistics(gameQuestions.value[step.value].id, route.params.id, route.query.course_id, data);
+    } else {
+      await sendStatistics(gameQuestions.value[step.value].id, route.params.id, data);
+    }
+}
 
 const updateTimer = () => {
   totalSeconds.value++
@@ -224,15 +248,6 @@ const componentId = (componentName) => {
   return defineAsyncComponent(() => import(`@/components/contents/${componentName}.vue`))
 }
 
-//Отправка ответов на сервер
-
-const sendingAnswer = async (data) => {
-  if(isPlatform.value){
-    await sendUserStatistics(gameQuestions.value[step.value].id, route.params.id, route.query.course_id, data);
-  } else {
-    await sendStatistics(gameQuestions.value[step.value].id, route.params.id, data);
-  }
-}
 const closeSession = async () => {
 
   const response = await api.sendUserSummary(
@@ -355,7 +370,7 @@ const doAction = async (action) => {
         step.value += 1
         actualView.value = gameQuestions.value[step.value].body
         stepHistory.value.push(gameQuestions.value[step.value].internal_id)
-        console.log(stepHistory.value)
+  
         isHint.value = false // NEW NEW
         return
         
@@ -394,7 +409,6 @@ const doAction = async (action) => {
     // }
 
     if (stepHistory.value.length <= 1) {
-      console.log(stepHistory.value)
       return
     }
 
@@ -453,7 +467,6 @@ const doAction = async (action) => {
     step.value = questionIndex
     actualView.value = gameQuestions.value[step.value].body
     stepHistory.value.push(gameQuestions.value[step.value].internal_id)
-    console.log(stepHistory.value)
   }
 
   if (action.name === 'startAgain') {
@@ -992,7 +1005,7 @@ const calculateTime = () => {
   return formattedPassedTime
 }
 
-const formatDate = (inputDate) => {
+function formatDate (inputDate) {
   const dateObject = new Date(inputDate);
 
   const day = dateObject.getDate().toString().padStart(2, '0');
@@ -1064,7 +1077,6 @@ const initTelegram = () => {
 
 
 onMounted(() => {
-  console.log(actualView.value)
   // shuffleAnswers();
   startTimer()
   initTelegram()
