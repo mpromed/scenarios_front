@@ -113,8 +113,10 @@ const countAnswers = (isRight, isHint) => {
 
 
 //Загрузка с бэка
-const getTestData = async () => {
-  const startSession = () => {
+const getTestData = async (iSstartAgain) => {
+  const startSession = async () => {
+    try {
+      testData.value = await api.getUserCourseTest(route.query.group_id, route.query.course_id, route.params.id)
     //Сортировка
     gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
 
@@ -144,43 +146,47 @@ const getTestData = async () => {
 
     stepHistory.value.push(gameQuestions.value[step.value].internal_id)
 
+    setSession(testData.value.data.data.session_id)
+
     startDate.value = new Date()
       sendingAnswer({
         "startDate": formatDate(startDate.value),
       })
       localStorage.setItem('startDate', startDate.value)
+    } catch (error) {
+      console.error(error)
+    }
   }
 
   try {
-    if (route.query.is_platform === "true" || tokenn) {
+    if (route.query.is_platform === "true") {
       isPlatform.value = true
-      const tokenn = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3MzAxNTk0NTQuNDA0NTU2LCJpYXQiOjE3MjkwNzk0NTQuNDA0NTU4MiwidXNlcm5hbWUiOiJTbXBubi11c2VyMDEiLCJyb2xlcyI6WyJ1c2VyLXBhcnQiLCJwdWJsaWMtdGVzdHMiXX0.g1dBFDGISJJt6_knczbhcfSRHmojWTGdmcSWH62kuNM'
-      checkToken(tokenn).then(() => {
-            startSession()
-        });
-      // window.onmessage = function(event){
-      //   if(event.data.type && event.data.type === 'token'){
-      //     console.log("Зашел в чекТокен")
-      //     checkToken(event.data.token).then(() => {
+
+      // Для локального тестирования
+      // const tokenn = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3MzAxNTk0NTQuNDA0NTU2LCJpYXQiOjE3MjkwNzk0NTQuNDA0NTU4MiwidXNlcm5hbWUiOiJTbXBubi11c2VyMDEiLCJyb2xlcyI6WyJ1c2VyLXBhcnQiLCJwdWJsaWMtdGVzdHMiXX0.g1dBFDGISJJt6_knczbhcfSRHmojWTGdmcSWH62kuNM'
+      // checkToken(tokenn).then(() => {
       //       startSession()
       //   });
-      //   }
-      // };
+
+      if(iSstartAgain) {
+        startSession()
+      }
+
+      window.onmessage = function(event){
+        if(event.data.type && event.data.type === 'token'){
+          checkToken(event.data.token).then(() => {
+            startSession()
+        });
+        }
+      };
 
       async function checkToken(token) {
         if(!axios.defaults.headers.common['Authorization']){
-
           await setToken(token)
-          testData.value = await api.getUserCourseTest(route.query.group_id, route.query.course_id, route.params.id)
-          console.log('Получили данные')
-          console.log(testData.value)
-          setSession(testData.value.data.data.session_id)
         }
       }
       
     } else {
-      testData.value = await api.getTest(route.params.id)
-      setSession(testData.value.data.data.session_id)
       startSession()
     }
     
@@ -188,13 +194,7 @@ const getTestData = async () => {
 
   } catch (error) {
     console.error(error)
-  }  finally {
-      // startDate.value = new Date()
-      // sendingAnswer({
-      //   "startDate": formatDate(startDate.value),
-      // })
-      // localStorage.setItem('startDate', startDate.value)
-  }
+  } 
 }
 getTestData()
 
@@ -470,9 +470,10 @@ const doAction = async (action) => {
   }
 
   if (action.name === 'startAgain') {
+    let iSstartAgain = true
     step.value = 0
     checkClose(action)
-    getTestData()
+    getTestData(iSstartAgain)
   }
 
   if (action.name === 'closeModalWarning') {
