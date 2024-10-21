@@ -182,7 +182,7 @@ const getTestData = async (iSstartAgain) => {
       startSession()
 
       if(iSstartAgain) {
-        startSession()
+        startSession(isPlatform.value)
       }
 
       // async function checkToken(token) {
