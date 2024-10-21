@@ -359,6 +359,7 @@ const doAction = async (action) => {
         //   countAnswers(isRightCheck, isHint.value)
         //   isHint.value = false
         // }
+
         checkClose(action)
         // if (action.closeSessionPick) {
         //   await closeSession()
