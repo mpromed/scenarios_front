@@ -114,9 +114,13 @@ const countAnswers = (isRight, isHint) => {
 
 //Загрузка с бэка
 const getTestData = async (iSstartAgain) => {
-  const startSession = async () => {
+  const startSession = async (isPlatform) => {
     try {
-      testData.value = await api.getUserCourseTest(route.query.group_id, route.query.course_id, route.params.id)
+      if(isPlatform){
+        testData.value = await api.getUserCourseTest(route.query.group_id, route.query.course_id, route.params.id)
+      } else {
+        testData.value = await api.getTest(route.params.id)
+      }
     //Сортировка
     gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
 
@@ -169,13 +173,13 @@ const getTestData = async (iSstartAgain) => {
       //   });
 
       if(iSstartAgain) {
-        startSession()
+        startSession(isPlatform.value)
       }
 
       window.onmessage = function(event){
         if(event.data.type && event.data.type === 'token'){
           checkToken(event.data.token).then(() => {
-            startSession()
+            startSession(isPlatform.value)
         });
         }
       };
@@ -187,7 +191,7 @@ const getTestData = async (iSstartAgain) => {
       }
       
     } else {
-      startSession()
+      startSession(isPlatform.value)
     }
     
 
@@ -336,23 +340,24 @@ const doAction = async (action) => {
         
         stopTimer()
         
-        if(testData.value.data.data.body.isRandomQuestions && !action.checkQuestion){
+        // if(testData.value.data.data.body.isRandomQuestions && !action.checkQuestion){
 
-          await sendingAnswer(
-            {
-              "questionText": blockAnswers.componentData.questionText,
-              "answers": answerTextList,
-              "isRight": isRightCheck,
-              "isHint": isHint.value,
-              "numberTry": numberTry.value,
-              "blockTime": blockTime.value,
-              "totalTime": totalTime.value
-            }
-          )
-          // numberTry.value = 1
-          countAnswers(isRightCheck, isHint.value)
-          isHint.value = false
-        }
+        //   await sendingAnswer(
+        //     {
+        //       "questionText": blockAnswers.componentData.questionText,
+        //       "answers": answerTextList,
+        //       "isRight": isRightCheck,
+        //       "isHint": isHint.value,
+        //       "numberTry": numberTry.value,
+        //       "blockTime": blockTime.value,
+        //       "totalTime": totalTime.value
+        //     }
+        //   )
+        //   // numberTry.value = 1
+        //   countAnswers(isRightCheck, isHint.value)
+        //   isHint.value = false
+        // }
+
         checkClose(action)
         // if (action.closeSessionPick) {
         //   await closeSession()
