@@ -81,7 +81,7 @@ import CheckboxImageAnswer from '@/components/contents/CheckboxImageAnswer.vue'
 import ContentImages from '@/components/contents/ContentImages.vue'
 import ContentAnswersOnImage from '@/components/contents/ContentAnswersOnImage.vue'
 import ContentText from '@/components/contents/ContentText.vue'
-import { defineEmits, onMounted, ref, nextTick } from 'vue'
+import { defineEmits, onMounted, ref } from 'vue'
 import { useGlobalStore } from '@/stores/globalStore'
 
 const globalStore = useGlobalStore()
