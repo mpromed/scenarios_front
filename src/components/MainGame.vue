@@ -27,7 +27,7 @@
       </div>
     </div>
   </div>
-  <!-- <div>{{ user }}</div> -->
+  <!-- <div>{{ user }} + {{ authData }}</div> -->
 </template>
 
 <script setup>
@@ -68,6 +68,12 @@ const answerBeforeHint = ref()
 const contentFeedback = ref()
 
 const user = ref({})
+// const authData = ref({})
+const authData = ref({ "group": "tg-test",
+                       "login": "averjahn",
+                        "name": "Averjahn ",
+                        "description": "тест телеграм юзеров", 
+                        "email": "" })
 
 
 const step = ref(0)
@@ -114,9 +120,10 @@ const countAnswers = (isRight, isHint) => {
 
 //Загрузка с бэка
 const getTestData = async (iSstartAgain) => {
+
   const startSession = async () => {
     try {
-      testData.value = await api.getUserCourseTest(route.query.group_id, route.query.course_id, route.params.id)
+      testData.value = await api.getUserTest(route.params.id)
     //Сортировка
     gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
 
@@ -159,8 +166,10 @@ const getTestData = async (iSstartAgain) => {
   }
 
   try {
-    if (route.query.is_platform === "true") {
-      isPlatform.value = true
+
+    const auth = await api.authTelegram(authData.value)
+    console.log(auth)
+    const token = auth.data.data.token.auth_token
 
       // Для локального тестирования
       // const tokenn = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3MzAxNTk0NTQuNDA0NTU2LCJpYXQiOjE3MjkwNzk0NTQuNDA0NTU4MiwidXNlcm5hbWUiOiJTbXBubi11c2VyMDEiLCJyb2xlcyI6WyJ1c2VyLXBhcnQiLCJwdWJsaWMtdGVzdHMiXX0.g1dBFDGISJJt6_knczbhcfSRHmojWTGdmcSWH62kuNM'
@@ -168,35 +177,25 @@ const getTestData = async (iSstartAgain) => {
       //       startSession()
       //   });
 
-      if(iSstartAgain) {
-        startSession()
-      }
+      await setToken(token)
 
-      window.onmessage = function(event){
-        if(event.data.type && event.data.type === 'token'){
-          checkToken(event.data.token).then(() => {
-            startSession()
-        });
-        }
-      };
-
-      async function checkToken(token) {
-        if(!axios.defaults.headers.common['Authorization']){
-          await setToken(token)
-        }
-      }
-      
-    } else {
       startSession()
-    }
-    
 
+      // if(iSstartAgain) {
+      //   startSession()
+      // }
+
+      // async function checkToken(token) {
+      //   if(!axios.defaults.headers.common['Authorization']){
+      //     await setToken(token)
+      //   }
+      // }
 
   } catch (error) {
     console.error(error)
   } 
 }
-getTestData()
+// getTestData()
 
 //Отправка ответов на сервер
 
@@ -336,23 +335,23 @@ const doAction = async (action) => {
         
         stopTimer()
         
-        if(testData.value.data.data.body.isRandomQuestions && !action.checkQuestion){
+        // if(testData.value.data.data.body.isRandomQuestions && !action.checkQuestion){
 
-          await sendingAnswer(
-            {
-              "questionText": blockAnswers.componentData.questionText,
-              "answers": answerTextList,
-              "isRight": isRightCheck,
-              "isHint": isHint.value,
-              "numberTry": numberTry.value,
-              "blockTime": blockTime.value,
-              "totalTime": totalTime.value
-            }
-          )
-          // numberTry.value = 1
-          countAnswers(isRightCheck, isHint.value)
-          isHint.value = false
-        }
+        //   await sendingAnswer(
+        //     {
+        //       "questionText": blockAnswers.componentData.questionText,
+        //       "answers": answerTextList,
+        //       "isRight": isRightCheck,
+        //       "isHint": isHint.value,
+        //       "numberTry": numberTry.value,
+        //       "blockTime": blockTime.value,
+        //       "totalTime": totalTime.value
+        //     }
+        //   )
+        //   // numberTry.value = 1
+        //   countAnswers(isRightCheck, isHint.value)
+        //   isHint.value = false
+        // }
         checkClose(action)
         // if (action.closeSessionPick) {
         //   await closeSession()
@@ -1052,6 +1051,15 @@ const initTelegram = () => {
         return;
       }
       user.value = unsafe.user;
+
+      authData.value.group = "tg-test"
+      authData.value.login = unsafe.user.username || ''
+      authData.value.name = (unsafe.user.first_name + " " + unsafe.user.last_name) || ''
+      authData.value.description = 'тест телеграм юзеров'
+      authData.value.email = ''
+
+      getTestData()
+
       // alert(user.value.username);
       // if (!user) {
       //   setUserName("not_user");
@@ -1069,6 +1077,7 @@ const initTelegram = () => {
       // } else {
       //   console.log(user);
       // }
+
       tg.WebApp.backgroundColor = "#3d3d3d";
       tg.WebApp.headerColor = "#212121";
     }

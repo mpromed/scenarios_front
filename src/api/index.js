@@ -37,8 +37,8 @@ export default {
     return api().post(`answers`, data)
   },
 
-  getTmpToken(uuid) {
-    return api2().put(`signin/${uuid}`)
+  authTelegram(data) {
+    return api2().post(`tg-signin`, data)
   },
 
   //Для Авторизованных пользователей
