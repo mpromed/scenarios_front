@@ -12,7 +12,7 @@
     :modalHintData="modalHintData"
     @closeModalHint="closeModalHint"
   />
-  <div v-if="actualView" class="game-wrapper">
+  <div v-if="actualView&&gameQuestions[step].question_type_id!==5" class="game-wrapper">
     <div class="game-container">
       <div v-if="actualView.content" class="game-content">
         <template v-for="content in actualView.content" :key="content.id">
@@ -27,6 +27,14 @@
       </div>
     </div>
   </div>
+
+  <div v-if="actualView&&gameQuestions[step].question_type_id===5&&actualView.chatData" class="chat-wrapper">
+    <chatMain
+    :chatData="actualView.chatData"
+    @action="doAction($event)"
+    />
+  </div>
+  
   <!-- <div>{{ user }}</div> -->
 </template>
 
@@ -41,6 +49,7 @@ import gameDataJSON from '@/data/data.json'
 import ModalWarning from '@/components/ModalWarning.vue'
 import ModalHint from '@/components/ModalHint.vue'
 import {useGlobalStore} from '@/stores/globalStore.js'
+import chatMain from '@/components/chat/chatMain.vue'
 
 const globalStore = useGlobalStore()
 
