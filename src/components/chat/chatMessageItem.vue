@@ -1,0 +1,187 @@
+<template>
+  <div class="message-item"
+  :class="[{'message-item-left':speakerNumber===1}, {'message-item-right':speakerNumber===2}, {'message-item-center':speakerNumber===3}]"
+  >
+
+    <div class="message-container" v-if="speakerNumber===1">
+      <div class="message-image-comtainer">
+        <img src="@/assets/images/chatPatient.svg" alt="" class="message-image">
+      </div>
+      <div class="left-message">
+        {{ messageText }}
+      </div>
+    </div>
+    
+    <div class="message-container" v-if="speakerNumber===2">
+      <div class="right-message">
+        {{ messageText }}
+      </div>
+      <div class="message-image-comtainer">
+        <img src="@/assets/images/chatDoctor.svg" alt="" class="message-image">
+      </div>      
+    </div>
+
+    <div class="message-container" v-if="speakerNumber===3">
+      <div class="center-message">
+        {{ messageText }}
+      </div>      
+    </div>
+
+    <!-- <div
+      v-if="speakerNumber===2"
+      class="right-message">
+        {{ messageText }}
+    </div>
+    <div
+      v-if="speakerNumber===2"
+      class="message-image-comtainer"
+    >
+      <img src="@/assets/images/chatDoctor.svg" alt="" class="message-image">
+    </div> -->
+    
+  </div>
+</template>
+
+<script setup>
+  const props = defineProps(["messageText","speakerNumber"])
+</script>
+
+<style>
+.message-item{
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;  
+}
+.message-item-left{
+  justify-content: start;
+}
+.message-item-right{
+  justify-content: end;
+}
+.message-item-center{
+  justify-content: center;
+}
+
+.message-container{
+  display: flex;
+  align-items: end;
+}
+.message-image-comtainer{
+  width: 40px;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+}
+.message-image{
+  width: 100%;
+}
+
+.left-message{
+  width: 725px;
+  min-height: 52px;
+  border-radius: 9px 9px 9px 0px;
+  border: 1px solid #C40026;
+  background-color: #FFBFCB;
+  position:relative;
+  left: 50px;
+  display: flex;
+  padding-top: 16px;
+  padding-bottom: 16px;
+  padding-left: 20px;
+  padding-right: 20px;
+  box-sizing: border-box;
+  align-items: center;
+
+  font-family: Inter;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 19.36px;
+  text-align: left;  
+}
+.left-message:before {
+	border:25px solid transparent;
+  border-bottom: 0px solid transparent;
+	border-right-color:#C40026;
+	position:absolute;
+	bottom:-1px;
+	left:-50px;
+	content:'';
+}
+.left-message:after {
+	border:25px solid transparent;
+  border-bottom: 0px solid transparent;
+	border-right-color: #FFBFCB;
+	position:absolute;
+	bottom: 0px;
+	left:-49px;
+	content: '';
+}
+.right-message{
+  width: 725px;
+  min-height: 52px;
+  border-radius: 9px 9px 0px 9px;
+  border: 1px solid #00395E;
+  background-color: #C0D9FE;
+  position:relative;
+  left: -50px;
+
+  font-family: Inter;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 19.36px;
+  text-align: left;
+
+  display: flex;
+  padding-top: 16px;
+  padding-bottom: 16px;
+  padding-left: 20px;
+  padding-right: 20px;
+  box-sizing: border-box;
+  align-items: center;  
+}
+.right-message:before {
+	border:25px solid transparent;
+  border-bottom: 0px solid transparent;
+	border-left-color:#00395E;
+	position:absolute;
+	bottom:-1px;
+	right:-50px;
+	content:'';
+}
+.right-message:after {
+	border:25px solid transparent;
+  border-bottom: 0px solid transparent;
+	border-left-color: #C0D9FE;
+	position:absolute;
+	bottom: 0px;
+	right: -49px;
+	content: '';
+}
+.center-message{
+  min-width: 800px;
+  max-width: 1000px;
+  min-height: 52px;
+  border-radius: 9px 9px 9px 9px;
+  border: 1px solid #000000;
+  background-color: #EFEFEF;
+
+  font-family: Inter;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 19.36px;
+  text-align: left;
+
+  display: flex;
+  padding-top: 16px;
+  padding-bottom: 16px;
+  padding-left: 20px;
+  padding-right: 20px;
+  box-sizing: border-box;
+  align-items: center;  
+  
+}
+
+
+
+</style>
