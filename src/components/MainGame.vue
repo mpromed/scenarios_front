@@ -257,7 +257,6 @@ const componentId = (componentName) => {
 }
 
 const closeSession = async () => {
-
   const response = await api.sendUserSummary(
     testData.value.data.data.id, 
     {
