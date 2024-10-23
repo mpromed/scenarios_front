@@ -46,8 +46,8 @@ export default {
     return api().get(`user/test/${id}`)    
   },
 
-  getUserCourseTest(group_id, course_id, test_id) {
-    return api().get(`user/course/${course_id}/test/${test_id}?group_id=${group_id}`)    
+  getUserCourseTest(group_id, division_id, course_id, test_id) {
+    return api().get(`user/course/${course_id}/test/${test_id}?group_id=${group_id}&division_id=${division_id}`)    
   },
 
   sendUserAnswer(data) {

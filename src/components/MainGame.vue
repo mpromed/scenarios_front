@@ -126,7 +126,7 @@ const getTestData = async (iSstartAgain) => {
   const startSession = async (isPlatform) => {
     try {
       if(isPlatform){
-        testData.value = await api.getUserCourseTest(route.query.group_id, route.query.course_id, route.params.id)
+        testData.value = await api.getUserCourseTest(route.query.group_id, route.query.division_id, route.query.course_id, route.params.id)
       } else {
         testData.value = await api.getTest(route.params.id)
       }
@@ -176,22 +176,22 @@ const getTestData = async (iSstartAgain) => {
       isPlatform.value = true
 
       // Для локального тестирования
-      // const tokenn = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3MzAxNTk0NTQuNDA0NTU2LCJpYXQiOjE3MjkwNzk0NTQuNDA0NTU4MiwidXNlcm5hbWUiOiJTbXBubi11c2VyMDEiLCJyb2xlcyI6WyJ1c2VyLXBhcnQiLCJwdWJsaWMtdGVzdHMiXX0.g1dBFDGISJJt6_knczbhcfSRHmojWTGdmcSWH62kuNM'
-      // checkToken(tokenn).then(() => {
-      //       startSession()
-      //   });
+      const tokenn = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3MzA3NTU4OTkuNjE5MjM0LCJpYXQiOjE3Mjk2NzU4OTkuNjE5MjM4OSwidXNlcm5hbWUiOiJTbXBubi11c2VyMDEiLCJyb2xlcyI6WyJ1c2VyLXBhcnQiLCJwdWJsaWMtdGVzdHMiXX0.chTSBT525Li1bjBbe2hV_mCCOmvdZoFZvuWBTJgsQo4'
+      checkToken(tokenn).then(() => {
+            startSession(true)
+        });
 
       if(iSstartAgain) {
         startSession(isPlatform.value)
       }
 
-      window.onmessage = function(event){
-        if(event.data.type && event.data.type === 'token'){
-          checkToken(event.data.token).then(() => {
-            startSession(isPlatform.value)
-        });
-        }
-      };
+      // window.onmessage = function(event){
+      //   if(event.data.type && event.data.type === 'token'){
+      //     checkToken(event.data.token).then(() => {
+      //       startSession(isPlatform.value)
+      //   });
+      //   }
+      // };
 
       async function checkToken(token) {
         if(!axios.defaults.headers.common['Authorization']){
@@ -262,7 +262,6 @@ const componentId = (componentName) => {
 }
 
 const closeSession = async () => {
-
   const response = await api.sendUserSummary(
     testData.value.data.data.id, 
     {
