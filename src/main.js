@@ -9,9 +9,9 @@ import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
 import 'element-plus/theme-chalk/display.css'
 import { VueTelegramPlugin } from 'vue-tg'
-import eruda from 'eruda'
+// import eruda from 'eruda'
 
-eruda.init()
+// eruda.init()
 
 const app = createApp(App)
 
