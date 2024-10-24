@@ -123,7 +123,7 @@ const getTestData = async (iSstartAgain) => {
 
   const startSession = async () => {
     try {
-      testData.value = await api.getUserTest(route.params.id)
+      testData.value = await api.getUserTest(route.params.id, 25)
     //Сортировка
     gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
 
@@ -176,14 +176,14 @@ const getTestData = async (iSstartAgain) => {
       // checkToken(tokenn).then(() => {
       //       startSession()
       //   });
-
+      console.log(token)
       await setToken(token)
 
       startSession()
 
-      // if(iSstartAgain) {
-      //   startSession()
-      // }
+      if(iSstartAgain) {
+        startSession()
+      }
 
       // async function checkToken(token) {
       //   if(!axios.defaults.headers.common['Authorization']){

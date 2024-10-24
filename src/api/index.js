@@ -42,8 +42,8 @@ export default {
   },
 
   //Для Авторизованных пользователей
-  getUserTest(id) {
-    return api().get(`user/test/${id}`)    
+  getUserTest(id, group_id) {
+    return api().get(`user/test/${id}?group_id=${group_id}`)    
   },
 
   getUserCourseTest(group_id, course_id, test_id) {
