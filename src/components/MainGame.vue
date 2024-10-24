@@ -290,12 +290,12 @@ const doAction = async (action) => {
     // Если trackRepeatAnswer: true и вопрос уже отвечен, то отправляем данные и завершаем выполнение функции
 
     stopTimer()
-    await sendingAnswer({
-      "totalTime": totalTime.value,
-      "stepNumber": userStep.value,
-      "internalId": action.internalId,
-      "blockTime": blockTime.value
-    })
+    // await sendingAnswer({
+    //   "totalTime": totalTime.value,
+    //   "stepNumber": userStep.value,
+    //   "internalId": action.internalId,
+    //   "blockTime": blockTime.value
+    // })
 
     startTimer()
     // return;
@@ -382,11 +382,11 @@ const doAction = async (action) => {
     if(actualView.value.content.find(item => item.componentName === "ContentFeedback")){
       sendFeedback()
     } else {
-      await sendingAnswer({
-          "blockTime": blockTime.value,
-          "hiddenBlock": true
-          }
-        )
+      // await sendingAnswer({
+      //     "blockTime": blockTime.value,
+      //     "hiddenBlock": true
+      //     }
+      //   )
     }
     step.value += 1
     actualView.value = gameQuestions.value[step.value].body
@@ -396,11 +396,11 @@ const doAction = async (action) => {
 
   if (action.name === 'previous') {
     stopTimer()
-    await sendingAnswer({
-          "blockTime": blockTime.value,
-          "hiddenBlock": true
-          }
-        )
+    // await sendingAnswer({
+    //       "blockTime": blockTime.value,
+    //       "hiddenBlock": true
+    //       }
+    //     )
       checkClose(action)
       startTimer()
     // if (step.value === 0) {
@@ -454,11 +454,11 @@ const doAction = async (action) => {
     if(actualView.value.content.find(item => item.componentName === "ContentFeedback")){
       sendFeedback()
     } else {
-      await sendingAnswer({
-          "blockTime": blockTime.value,
-          "hiddenBlock": true
-          }
-        )
+      // await sendingAnswer({
+      //     "blockTime": blockTime.value,
+      //     "hiddenBlock": true
+      //     }
+      //   )
     }
 
     checkClose(action)
