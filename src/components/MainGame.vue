@@ -321,12 +321,12 @@ const doAction = async (action) => {
     if (action.checkQuestion) {
       let stepChecked = true
       stepChecked = await checkQuestion()
-      if (!stepChecked) {
+      if (!stepChecked && !action.actionWithWrongAnswer==true) {
         return
       }
     }
     if (isPlatform.value && !actualView.value.isComplete || !isPlatform.value) {
-      const blockAnswers = actualView.value.content.find(x => x.componentName === "ContentAnswers")
+      const blockAnswers = actualView.value.content?.find(x => x.componentName === "ContentAnswers")
       if (blockAnswers) {
         let isRightCheck = true
         for (let i = 0; i < blockAnswers.componentData.answersList.length; i++) {
@@ -387,7 +387,7 @@ const doAction = async (action) => {
     }
     
     stopTimer()
-    if(actualView.value.content.find(item => item.componentName === "ContentFeedback")){
+    if(actualView.value.content?.find(item => item.componentName === "ContentFeedback")){
       sendFeedback()
     } else {
       // await sendingAnswer({
@@ -422,7 +422,7 @@ const doAction = async (action) => {
     if (action.checkQuestion) {
       let stepChecked = true
       stepChecked = await checkQuestion()
-      if (!stepChecked) {
+      if (!stepChecked && !action.actionWithWrongAnswer==true) {
         return
       }
     }
@@ -448,7 +448,7 @@ const doAction = async (action) => {
     if (action.checkQuestion) {
       let stepChecked = true
       stepChecked = await checkQuestion()
-      if (!stepChecked) {
+      if (!stepChecked && !action.actionWithWrongAnswer==true) {
         return
       }
     }
