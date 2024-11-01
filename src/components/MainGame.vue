@@ -642,8 +642,11 @@ const checkCollections = async (answersData) => {
   let action = ""
 
   if (matchCount === 0 || matchCount > 1) {
-    action = await openModalWarning(answersData.allInorrectPartlyIncorrect)
-    doAction(action)
+    if (answersData.warnings) {
+      action = await openModalWarning(answersData.allInorrectPartlyIncorrect)
+      doAction(action)
+    }
+    
     return false
   }
 
@@ -651,25 +654,33 @@ const checkCollections = async (answersData) => {
     
     if (matchList[i].isMatch && answersData.answerCollections[matchList[i].index].isRight) {
       if (answersData.answerCollections[matchList[i].index].useCollectionWarning) {
-        action = await openModalWarning(answersData.answerCollections[matchList[i].index].collectionWarning)
-        doAction(action)
+        if (answersData.warnings) {
+          action = await openModalWarning(answersData.answerCollections[matchList[i].index].collectionWarning)
+          doAction(action)
+        }
         return true
       }
       else {
-        action = await openModalWarning(answersData.allCorrect)
-        doAction(action)
+        if (answersData.warnings) {
+          action = await openModalWarning(answersData.allCorrect)
+          doAction(action)
+        }
         return true
       }
     }
     else if (matchList[i].isMatch && !answersData.answerCollections[matchList[i].index].isRight){
       if (answersData.answerCollections[matchList[i].index].useCollectionWarning) {
-        action = await openModalWarning(answersData.answerCollections[matchList[i].index].collectionWarning)
-        doAction(action)
+        if (answersData.warnings) {
+          action = await openModalWarning(answersData.answerCollections[matchList[i].index].collectionWarning)
+          doAction(action)
+        }
       }
       else {
-        action = await openModalWarning(answersData.allInorrectPartlyIncorrect)
-        doAction(action)
+        if (answersData.warnings) {
+          action = await openModalWarning(answersData.allInorrectPartlyIncorrect)
+          doAction(action)
         }
+      }
       return false
     }
   }
