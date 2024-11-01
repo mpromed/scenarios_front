@@ -721,22 +721,28 @@ const checkAnswersNew = async (answersData) => {
     switch (arrayText) {
       case "partnothingfalse":
       case "nothingpartfalse":
-        action = await openModalWarning(answersData.partlyCorrect)
-        doAction(action)
+        if (answersData.warnings) {
+          action = await openModalWarning(answersData.partlyCorrect)
+          doAction(action)
+        }
         return false
       case "allnothingfalse":
       case "nothingallfalse":
-        action = await openModalWarning(answersData.allCorrect)
-        if (action) {
-          doAction(action)
+        if (answersData.warnings) {
+          action = await openModalWarning(answersData.allCorrect)
+          if (action) {
+            doAction(action)
+          }
         }
         return true
       case "partpartfalse":
       case "partnothingtrue":
       case "nothingparttrue":
       case "partparttrue":
-        action = await openModalWarning(answersData.partlyCorrectpartlyIncorrect)
-        doAction(action)
+        if (answersData.warnings) {
+          action = await openModalWarning(answersData.partlyCorrectpartlyIncorrect)
+          doAction(action)
+        }
         return false
       case "partallfalse":
       case "allpartfalse":
@@ -746,15 +752,17 @@ const checkAnswersNew = async (answersData) => {
       case "partalltrue":
       case "allparttrue":
       case "allalltrue":
-        action = await openModalWarning(answersData.allCorrectPartlyIncorrect)
-        doAction(action)
+        if (answersData.warnings) {
+          action = await openModalWarning(answersData.allCorrectPartlyIncorrect)
+          doAction(action)
+        }
         return false
       case "nothingnothingtrue":
       case "nothingnothingfalse":
-        action = await openModalWarning(
-          answersData.allInorrectPartlyIncorrect
-        )
-        doAction(action)
+        if (answersData.warnings) {
+          action = await openModalWarning(answersData.allInorrectPartlyIncorrect)
+          doAction(action)
+        }
         return false
       default:
         alert( "Что-то не сработало" );
@@ -820,47 +828,59 @@ const checkAnswers = async (answersData) => {
 
     const findCombination = answersData.combinationOfAnswers.find(x => x.name === checkedAnswers)
     if (findCombination) {
-      let action = await openModalWarning(findCombination.combinationWarning)
-      doAction(action)
+      if (answersData.warnings) {
+        let action = await openModalWarning(findCombination.combinationWarning)
+        doAction(action)
+      }
       return findCombination.isCorrect
     }
   }
   //2)Все верные
   if (totalCorrectAnswers === totalCorrectlyAnswered && !totalIncorrectlyAnswered) {
-    let action = await openModalWarning(answersData.allCorrect)
-    if (action) {
-      doAction(action)
+    if (answersData.warnings) {
+      let action = await openModalWarning(answersData.allCorrect)
+      if (action) {
+        doAction(action)
+      }
     }
     return true
   }
   //3)Все неверные/часть неверных !
   if (totalCorrectlyAnswered === 0) {
-    let action = await openModalWarning(
-      answersData.allInorrectPartlyIncorrect
-    )
-    doAction(action)
+    if (answersData.warnings) {
+      let action = await openModalWarning(
+        answersData.allInorrectPartlyIncorrect
+      )
+      doAction(action)
+    }
     return false
   }
   //4)Часть верных
   if (totalCorrectlyAnswered < totalCorrectAnswers && totalIncorrectlyAnswered === 0) {
-    let action = await openModalWarning(answersData.partlyCorrect)
-    doAction(action)
+    if (answersData.warnings) {
+      let action = await openModalWarning(answersData.partlyCorrect)
+      doAction(action)
+    }
     return false
   }
   //5)Часть верных + неверные !
   if (totalCorrectlyAnswered < totalCorrectAnswers && totalIncorrectlyAnswered > 0) {
-    let action = await openModalWarning(
-      answersData.partlyCorrectpartlyIncorrect
-    )
-    doAction(action)
+    if (answersData.warnings) {
+      let action = await openModalWarning(
+        answersData.partlyCorrectpartlyIncorrect
+      )
+      doAction(action)
+    }
     return false
   }
   //6)Все верные + неверные
   if (totalCorrectAnswers === totalCorrectlyAnswered && totalIncorrectlyAnswered > 0) {
-    let action = await openModalWarning(
-      answersData.allCorrectPartlyIncorrect
-    )
-    doAction(action)
+    if (answersData.warnings) {
+      let action = await openModalWarning(
+        answersData.allCorrectPartlyIncorrect
+      )
+      doAction(action)
+    }
     return false
   }  
 }
