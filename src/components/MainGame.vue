@@ -68,12 +68,12 @@ const answerBeforeHint = ref()
 const contentFeedback = ref()
 
 const user = ref({})
-// const authData = ref({})
-const authData = ref({ "group": "tg-test",
-                       "login": "averjahn",
-                        "name": "Averjahn ",
-                        "description": "тест телеграм юзеров", 
-                        "email": "" })
+const authData = ref({})
+// const authData = ref({ "group": "tg-test",
+//                        "login": "averjahn",
+//                         "name": "Averjahn ",
+//                         "description": "тест телеграм юзеров", 
+//                         "email": "" })
 
 
 const step = ref(0)
@@ -168,7 +168,7 @@ const getTestData = async (iSstartAgain) => {
   try {
 
     const auth = await api.authTelegram(authData.value)
-    console.log(auth)
+    console.log(authData.value.group)
     const token = auth.data.data.token.auth_token
 
       // Для локального тестирования

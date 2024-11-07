@@ -16,6 +16,7 @@ const api2 = (url = SIGNIN_URL) => {
 export const setToken = (token) => {
   // let token = ''
   axios.defaults.headers.common['Authorization'] = `Bearer ${token}`
+  console.log("axios.defaults.headers.common['Authorization']: " + axios.defaults.headers.common['Authorization'])
 }
 
 export const setSession = (session) => {
