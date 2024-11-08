@@ -177,7 +177,7 @@ const getTestData = async (iSstartAgain) => {
   try {
 
     const auth = await api.authTelegram(authData.value)
-    console.log(authData.value.group)
+
     const token = auth.data.data.token.auth_token
 
       // Для локального тестирования
@@ -185,7 +185,6 @@ const getTestData = async (iSstartAgain) => {
       // checkToken(tokenn).then(() => {
       //       startSession()
       //   });
-      console.log(token)
       await setToken(token)
 
       startSession()
