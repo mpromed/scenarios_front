@@ -14,6 +14,6 @@ export default defineConfig({
     }
   },
   base: ''
-  // base: '/scenarios_front/'
+  // base: '/front/'
   // base: '/newfrontprod/'
 })
