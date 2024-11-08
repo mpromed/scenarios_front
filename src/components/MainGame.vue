@@ -123,6 +123,7 @@ const countAnswers = (isRight, isHint) => {
 
 //Загрузка с бэка
 const getTestData = async (iSstartAgain) => {
+
   const startSession = async (isPlatform) => {
     try {
       if(isPlatform){
@@ -172,32 +173,32 @@ const getTestData = async (iSstartAgain) => {
   }
 
   try {
+ 
     if (route.query.is_platform === "true") {
       isPlatform.value = true
 
       // Для локального тестирования
-      const tokenn = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3MzA3NTU4OTkuNjE5MjM0LCJpYXQiOjE3Mjk2NzU4OTkuNjE5MjM4OSwidXNlcm5hbWUiOiJTbXBubi11c2VyMDEiLCJyb2xlcyI6WyJ1c2VyLXBhcnQiLCJwdWJsaWMtdGVzdHMiXX0.chTSBT525Li1bjBbe2hV_mCCOmvdZoFZvuWBTJgsQo4'
-      checkToken(tokenn).then(() => {
-            startSession(true)
-        });
+      // const tokenn = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3MzIxNTg2NTIuNDc4MjYyLCJpYXQiOjE3MzEwNzg2NTIuNDc4MjY0LCJ1c2VybmFtZSI6InRlc3RyZXBvcnRlcjAxIiwicm9sZXMiOlsidXNlci1wYXJ0IiwicHVibGljLXRlc3RzIiwicmVwb3J0LXZpZXdlciJdfQ.fJXcpnXqoGwjzISJWBKdydEsqCBGvrk2glbxRHWSiWw'
+      // await setToken(tokenn)
+      // startSession(isPlatform.value)
+
 
       if(iSstartAgain) {
         startSession(isPlatform.value)
       }
 
-      // window.onmessage = function(event){
-      //   if(event.data.type && event.data.type === 'token'){
-      //     checkToken(event.data.token).then(() => {
-      //       startSession(isPlatform.value)
-      //   });
-      //   }
-      // };
+      window.onmessage = async function(event){
 
-      async function checkToken(token) {
-        if(!axios.defaults.headers.common['Authorization']){
-          await setToken(token)
+        if(event.data.type && event.data.type === 'token'){
+          await setToken(event.data.token)
+          startSession(isPlatform.value)
         }
-      }
+
+      };
+
+      // async function checkToken(token) {
+      //   await setToken(token)
+      // }
       
     } else {
       startSession(isPlatform.value)
@@ -1084,47 +1085,11 @@ const closeModalHint = () => {
 //   }
 // }
 
-const initTelegram = () => {
-  let tg = window.Telegram;
-  if (tg != undefined) {
-    tg.WebApp.expand();
-    if (tg.WebApp != undefined && tg.WebApp.initData != undefined) {
-      // showStories();
-      let unsafe = tg.WebApp.initDataUnsafe;
-      if (!unsafe) {
-        // setUserName("notunsafe");
-        return;
-      }
-      user.value = unsafe.user;
-      // alert(user.value.username);
-      // if (!user) {
-      //   setUserName("not_user");
-      //   //APP.showScene(SCENES.WORK);
-      //   return;
-      // }
-      // if (!user.first_name && !user.last_name) {
-      //   setUserName(user.username);
-      //   //setUserName("not_name_last");
-      // } else {
-      //   setUserName(`${user.first_name} ${user.last_name}`);
-      // }
-      // if (user.photo_url) {
-      //   document.getElementById("avatar").style.setProperty("--ava-url", `url(${user.photo_url})`);
-      // } else {
-      //   console.log(user);
-      // }
-      tg.WebApp.backgroundColor = "#3d3d3d";
-      tg.WebApp.headerColor = "#212121";
-    }
-  }
-
-}
 
 
 onMounted(() => {
   // shuffleAnswers();
   startTimer()
-  initTelegram()
 })
 
 </script>

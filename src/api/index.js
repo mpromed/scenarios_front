@@ -37,10 +37,6 @@ export default {
     return api().post(`answers`, data)
   },
 
-  getTmpToken(uuid) {
-    return api2().put(`signin/${uuid}`)
-  },
-
   //Для Авторизованных пользователей
   getUserTest(id) {
     return api().get(`user/test/${id}`)    
