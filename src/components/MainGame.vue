@@ -478,6 +478,8 @@ const doAction = async (action) => {
   if (action.name === 'startAgain') {
     let iSstartAgain = true
     step.value = 0
+    rightAnswers.value = 0 
+    wrongAnswers.value = 0
     checkClose(action)
     getTestData(iSstartAgain)
   }
