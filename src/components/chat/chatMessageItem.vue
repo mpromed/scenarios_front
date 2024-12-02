@@ -5,7 +5,8 @@
 
     <div class="message-container" v-if="speakerNumber===1">
       <div class="message-image-comtainer">
-        <img src="@/assets/images/chatPatient.svg" alt="" class="message-image">
+        <!-- <img src="@/assets/images/chatPatient.svg" alt="" class="message-image"> -->
+        <img :src="chatStyles.chatSecondPersonImage" alt="" class="message-image">
       </div>
       <div class="left-message">
         {{ messageText }}
@@ -17,7 +18,8 @@
         {{ messageText }}
       </div>
       <div class="message-image-comtainer">
-        <img src="@/assets/images/chatDoctor.svg" alt="" class="message-image">
+        <!-- <img src="@/assets/images/chatDoctor.svg" alt="" class="message-image"> -->
+        <img :src="chatStyles.chatFirstPersonImage" alt="" class="message-image">
       </div>      
     </div>
 
@@ -43,7 +45,7 @@
 </template>
 
 <script setup>
-  const props = defineProps(["messageText","speakerNumber"])
+  const props = defineProps(["messageText", "speakerNumber", "chatStyles"])
 </script>
 
 <style>
@@ -81,8 +83,9 @@
   width: 725px;
   min-height: 52px;
   border-radius: 9px 9px 9px 0px;
-  border: 1px solid #C40026;
-  background-color: #FFBFCB;
+  /* border: 1px solid #C40026; */
+  /* background-color: #FFBFCB; */
+  background-color: v-bind("chatStyles.messagesBackgroundPatientColor");
   position:relative;
   left: 50px;
   display: flex;
@@ -98,11 +101,12 @@
   font-weight: 400;
   line-height: 19.36px;
   text-align: left;  
+  color: v-bind("chatStyles.messagesTextPatientColor");
 }
 .left-message:before {
 	border:25px solid transparent;
   border-bottom: 0px solid transparent;
-	border-right-color:#C40026;
+	/* border-right-color:#C40026; */
 	position:absolute;
 	bottom:-1px;
 	left:-50px;
@@ -111,7 +115,8 @@
 .left-message:after {
 	border:25px solid transparent;
   border-bottom: 0px solid transparent;
-	border-right-color: #FFBFCB;
+	/* border-right-color: #FFBFCB; */
+  border-right-color: v-bind("chatStyles.messagesBackgroundPatientColor");  
 	position:absolute;
 	bottom: 0px;
 	left:-49px;
@@ -121,8 +126,9 @@
   width: 725px;
   min-height: 52px;
   border-radius: 9px 9px 0px 9px;
-  border: 1px solid #00395E;
-  background-color: #C0D9FE;
+  /* border: 1px solid #00395E; */
+  /* background-color: #C0D9FE; */
+  background-color: v-bind("chatStyles.messagesBackgroundDoctorColor");
   position:relative;
   left: -50px;
 
@@ -138,12 +144,13 @@
   padding-left: 20px;
   padding-right: 20px;
   box-sizing: border-box;
-  align-items: center;  
+  align-items: center;
+  color: v-bind("chatStyles.messagesTextDoctorColor");
 }
 .right-message:before {
 	border:25px solid transparent;
   border-bottom: 0px solid transparent;
-	border-left-color:#00395E;
+	/* border-left-color:#00395E; */
 	position:absolute;
 	bottom:-1px;
 	right:-50px;
@@ -152,7 +159,8 @@
 .right-message:after {
 	border:25px solid transparent;
   border-bottom: 0px solid transparent;
-	border-left-color: #C0D9FE;
+	/* border-left-color: #C0D9FE; */
+  border-left-color: v-bind("chatStyles.messagesBackgroundDoctorColor");
 	position:absolute;
 	bottom: 0px;
 	right: -49px;

@@ -13,7 +13,7 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url))
     }
   },
-  base: ''
-  // base: '/front/'
+  // base: ''
+  base: '/scenarios_front/'
   // base: '/newfrontprod/'
 })

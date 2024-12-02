@@ -31,6 +31,7 @@
   <div v-if="actualView&&gameQuestions[step].question_type_id===5&&actualView.chatData" class="chat-wrapper">
     <chatMain
     :chatData="actualView.chatData"
+    :testStyle="testStyle"
     @action="doAction($event)"
     />
   </div>
@@ -426,7 +427,7 @@ const doAction = async (action) => {
         return
       }
     }
-    if(actualView.value.content.find(component => component.componentName == 'ContentSections')){
+    if(actualView.value.content?.find(component => component.componentName == 'ContentSections')){
        //Переход на шаг назад по списку
       step.value -= 1
       actualView.value = gameQuestions.value[step.value].body

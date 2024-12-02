@@ -3,7 +3,8 @@
   <div class="chat-selections">
     <div class="selection-header-wrapper"> 
       <div class="selection-header-image-container">
-        <img src="@/assets/images/chatDoctor.svg" alt="" class="selection-header-image">
+        <!-- <img src="@/assets/images/chatDoctor.svg" alt="" class="selection-header-image"> -->
+        <img :src="chatStyles.chatFirstPersonImage" alt="" class="selection-header-image">
       </div>
       <div class="selection-header-text">
         {{ selectionQuestion }}
@@ -36,6 +37,8 @@ const props = defineProps(["selectionList", "selectionQuestion", "chatStyles"])
 const emit = defineEmits(["clickSelect"])
 // const showPopup = ref(false)
 
+const rightPanelBorderRadiusPx = `${props.chatStyles.rightPanelBorderRadius}px`
+
 const clickSelectionItem = (selectionItem) => {
 
   emit("clickSelect", selectionItem)
@@ -61,7 +64,7 @@ const clickSelectionItem = (selectionItem) => {
   height: 770px;
   border: 1px solid #00395E;
   border-color: v-bind("chatStyles.rightPanelBorderColor");
-  border-radius: v-bind("chatStyles.rightPanelBorderRadius");
+  border-radius: v-bind("rightPanelBorderRadiusPx");
   /* background-color: #FFFFFF; */
   background-color: v-bind("chatStyles.rightPanelBackgroundColor");
   

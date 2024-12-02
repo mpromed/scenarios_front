@@ -154,7 +154,8 @@ const buttonClick = (action) => {
   padding-top: 20px;
   padding-left: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* grid-template-columns: repeat(2, minmax(0, 1fr)); */
+  grid-template-columns: v-bind('gridTemplateColumns');
   column-gap: 40px;
   row-gap: 10px;
   justify-items: stretch;
