@@ -14,7 +14,7 @@
 const props = defineProps(["selectionItem", "chatStyles"])
 // const emit = defineEmits(["actionClick"])
 
-
+const rightPanelAnswerRadiusPx = `${props.chatStyles.rightPanelAnswerRadius}px`
 
 </script>
 
@@ -26,7 +26,8 @@ const props = defineProps(["selectionItem", "chatStyles"])
   /* background-color: #DDDDDD; */
   background-color: v-bind("chatStyles.rightPanelAnswerBackgroundColor");
   padding: 20px;
-  border-radius: 8px;
+  /* border-radius: 8px; */
+  border-radius: v-bind("rightPanelAnswerRadiusPx");
   box-sizing: border-box;
   cursor: pointer;
 

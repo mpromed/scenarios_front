@@ -1,10 +1,11 @@
 <template>
-  <div class="message-list">
+  <div class="message-list" ref="elMessageList">
 
     <chatMessageItem
       v-for="message in messageList"
       :messageText = message.text
       :speakerNumber = message.speakerNumber
+      :chatStyles = "chatStyles"
     />
 
     <!-- <div
@@ -21,8 +22,28 @@
 </template>
 
 <script setup>
+import { ref, onMounted, watch } from 'vue'
 import chatMessageItem from '@/components/chat/chatMessageItem.vue'
-  const props = defineProps(["messageList"])
+  const props = defineProps(["messageList", "needScrollMessageList", "chatStyles"])
+  const emit = defineEmits(["offNeedScroll"])
+  const elMessageList = ref(null)
+
+  console.log(props.chatStyles);  
+
+  const scrollDown = () => {    
+    elMessageList.value.scrollTop = elMessageList.value.scrollHeight
+  }
+
+  watch(props.messageList, async (newMessageList, oldMessageList) => {
+    await sleep(10)
+    scrollDown()
+  })
+
+  const sleep = (ms) => {
+    return new Promise((resolve) => setTimeout(resolve, ms))
+  }
+
+
 </script>
 
 <style>

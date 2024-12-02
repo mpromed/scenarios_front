@@ -6,7 +6,10 @@
     >
       <chatMessages
         v-if="messageList.length > 0"
-        :messageList = "messageList"        
+        :messageList = "messageList"
+        :needScrollMessageList = "needScrollMessageList"
+        :chatStyles = "chatData.chatStyles"
+        @offNeedScroll = offNeedScroll($event)
         >
       </chatMessages>
         
@@ -24,17 +27,26 @@
   </div>
 
   <div class="chat-footer">
-    <button class="chat-button chat-button-left">Назад</button>
-    <button class="chat-button"
+    <button
+      class="chat-button chat-button-left"
+      @click="clickPrevious"
+    >
+      Назад
+    </button>
+    <button 
+      class="chat-button"
       :class="[{'disable-button': !props.chatData.isEnd}]"
       @click="clickNext"
-    >Далее</button>
+    >
+      Далее
+    </button>
   </div>
 </div>
 
 <chatActionPopUp
   v-if="showPopUp"
   :popUpText = "popUpText"
+  :chatStyles = "chatData.chatStyles"
   @closePopup = closePopup()
 />
 
@@ -42,15 +54,13 @@
 
 
 <script setup>
-import { ref} from 'vue'
+import { ref, computed} from 'vue'
 import chatSelections from '@/components/chat/chatSelections.vue'
 import chatMessages from '@/components/chat/chatMessages.vue'
 import chatActionPopUp from '@/components/chat/chatActionPopUp.vue'
 
-const props = defineProps(["chatData"])
+const props = defineProps(["chatData", "testStyle"])
 const emit = defineEmits(["action"])
-console.log(1111111);
-console.log(props.chatData);
 const nodeDataList = ref(props.chatData.nodeDataList)
 
 const firstOpening = true
@@ -226,11 +236,44 @@ const nodeNumber = ref(0)
 //   }
 // ])
 const messageList = ref([])
-
+const needScrollMessageList = ref(false)
 const actionStack = ref([])
+const chatStyles = ref({})
+
+//Установка стиля из 
+let urlBackgroundChatImage = ""
+
+console.log(7, props.chatData.chatStyles);
+
+if (props.chatData.chatStyles.backgroundChatImage) {
+  urlBackgroundChatImage = computed(() => `url(${props.chatData.chatStyles.backgroundChatImage})`)
+}
+else {
+  urlBackgroundChatImage = computed(() => `url(${props.testStyle.backgroundImage})`)
+}
+const buttonColorChat = computed(() => `${props.testStyle.buttonColor}`)
+const borderButtonColorChat = computed(() => `${props.testStyle.borderButtonColor}`)
+const buttonTextColorChat = computed(() => `${props.testStyle.buttonTextColor}`)
+
+// if (props.testStyle.chat?.backgroundChatImage) {
+//   urlBackgroundChatImage = computed(() => `url(${props.testStyle.chat.backgroundChatImage})`)
+// }
+// else {
+//   urlBackgroundChatImage = computed(() => `url(${props.testStyle.backgroundImage})`)
+// }
+// const buttonColorChat = computed(() => `${props.testStyle.buttonColor}`)
+// const borderButtonColorChat = computed(() => `${props.testStyle.borderButtonColor}`)
+// const buttonTextColorChat = computed(() => `${props.testStyle.buttonTextColor}`)
+
+
+const sleep = (ms) => {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
 
 const doMessage = async (actionData) => {
   messageList.value.push(actionData)
+  needScrollMessageList.value = true
+  await sleep(500)
 }
 
 const doPopUp = async (actionData) => {
@@ -307,10 +350,23 @@ const clickNext = () => {
     )
   }  
 }
+const clickPrevious = () => {
+  emit("action", {
+    internalId: 0,
+    checkQuestion: false,
+    name: "previous",
+    closeSessionPick:false}
+    )
+}
+
+const offNeedScroll = () => {
+  needScrollMessageList.value = false
+}
+
 
 </script>
 
-<style>
+<style scoped>
 
 /* chat */
 .chat-wrapper{
@@ -327,7 +383,9 @@ const clickNext = () => {
   border: 1px solid black;
   display: flex;
   flex-direction: column;
-  background-image: url("@/assets/images/chatBackground.jpg");
+  
+  background: v-bind("urlBackgroundChatImage");
+  /* background-image: url("@/assets/images/chatBackground.jpg"); */
   padding-top: 60px;
   padding-left: 60px;
   padding-right: 60px;
@@ -360,7 +418,7 @@ const clickNext = () => {
   align-items: center;
 }
 .chat-button{
-  width: 260px;
+  /* width: 260px;
   height: 50px;
   background-color: #00395E;
   color: #FFFFFF;
@@ -371,7 +429,28 @@ const clickNext = () => {
   font-weight: 400;
   line-height: 29.05px;
   text-align: center;
+  cursor: pointer; */
+
+  width: 300px;
+  height: 50px;
+  /* background: #00C0E7; */
+  font-family: Montserrat;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0em;
+  text-align: center;
+  /* color: white; */
+  display: flex;
+  justify-content: center;
+  align-items: center;
   cursor: pointer;
+  
+  border: 1px solid;
+  background: v-bind("buttonColorChat");
+  border-color: v-bind("borderButtonColorChat");
+  color: v-bind("buttonTextColorChat");
+
 }
 .chat-button-left{
   margin-right: 40px;
