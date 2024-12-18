@@ -4,8 +4,8 @@
       <div class="answer-checkbox-container">
         <div
           :class="{
-            'white-checkbox': !isChecked,
-            'purple-checkbox': isChecked||(isDisable&&isRight),
+            'white-checkbox': !isChecked||(isDisable&&isRight),
+            // 'purple-checkbox': isChecked||(isDisable&&isRight),
             'cursor-pointer': !isDisable,
             'alt-checkbox': isDisable&&isRightAlt
           }"
@@ -37,7 +37,10 @@ const props = defineProps({
 
 <style scoped>
 img {
-  width: auto !important;
+  width: 80% !important;
+  margin-left: 2px;
+  margin-bottom: 2px;
+  margin-right: auto;
 }
 li {
   list-style-type: none;
@@ -58,15 +61,16 @@ li {
 .answer-checkbox-rectangle {
   width: 25px;
   height: 25px;        
-  border: 1px solid #121713;
-  border-radius: 3px;
+  border: 1px solid #00ADD9;
+  border-radius: 4px;
   position: relative;
+  background-color: #D9D9D9;
 }
 .cursor-pointer {
   cursor: pointer;
 }
 .white-checkbox {
-  background: #ffffff;
+  background-color: #D9D9D9;
 }
 .purple-checkbox {
   background: #5735AC;
@@ -97,5 +101,9 @@ li {
     font-size: 16px;
     padding-left: 10px;
   }
+  img {
+    margin-top: 5px;
+    margin-left: 3px;
+}
 }
 </style>

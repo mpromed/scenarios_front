@@ -75,8 +75,11 @@ const closeModalImage = () => {
 .content-image-wrapper{
   display: flex;
   justify-content: center;
+  align-items: center;
   width: 100%;
   height: auto;
+  background-color: #00ADD9;
+  height: 60vh;
   /* border: 1px dotted grey */
 }
 .content-image{

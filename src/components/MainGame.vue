@@ -12,7 +12,48 @@
     :modalHintData="modalHintData"
     @closeModalHint="closeModalHint"
   />
-  <div v-if="actualView&&gameQuestions[step].question_type_id!==5" class="game-wrapper">
+
+  <div v-if="actualView && gameQuestions[step].question_type_id !== 5" class="game-wrapper">
+    <div class="game-container"      
+          :class="{
+            'result-container': hasContentResult,
+          }">
+      <div v-if="actualView.content" class="game-content">
+        <!-- Отображение информации о текущем вопросе -->
+
+        <div class="content-images-wrapper" v-if="hasContentImages">
+          <template v-for="content in actualView.content" :key="content.id">
+            <component
+              v-if="isContentImages(content.componentName)"
+              :is="componentId(content.componentName)"
+              :testStyle="testStyle"
+              v-model:componentData="content.componentData"
+              @action="doAction($event)"
+              @chooseAction="chooseAction($event)"
+            />
+          </template>
+        </div>
+        <div class="other-components-wrapper">
+            <!-- <div v-if="hasContentAnswers" class="question-info">
+              Вопрос {{ answerIndex }} из {{ globalStore.contentAnswersCount }}
+            </div> -->
+          <template v-for="content in actualView.content" :key="content.id">
+            <component
+              v-if="!isContentImages(content.componentName)"
+              :is="componentId(content.componentName)"
+              :testStyle="testStyle"
+              v-model:componentData="content.componentData"
+              @action="doAction($event)"
+              @chooseAction="chooseAction($event)"
+            />
+          </template>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- <div v-if="actualView&&gameQuestions[step].question_type_id!==5" class="game-wrapper">
     <div class="game-container">
       <div v-if="actualView.content" class="game-content">
         <template v-for="content in actualView.content" :key="content.id">
@@ -26,7 +67,7 @@
         </template>
       </div>
     </div>
-  </div>
+  </div> -->
 
   <div v-if="actualView&&gameQuestions[step].question_type_id===5&&actualView.chatData" class="chat-wrapper">
     <chatMain
@@ -79,6 +120,24 @@ const contentFeedback = ref()
 
 const user = ref({})
 
+// Функция для проверки, является ли компонент ContentImages
+const isContentImages = (componentName) => {
+  return componentName === 'ContentImages';
+};
+
+// Проверка наличия ContentImages
+const hasContentImages = computed(() => {
+  return actualView.value.content.some(content => isContentImages(content.componentName));
+});
+
+const hasContentAnswers = computed(() => {
+  return actualView.value.content.some(content => content.componentName === 'ContentAnswers');
+});
+
+const hasContentResult = computed(() => {
+  return actualView.value.content.some(content => content.componentName === 'ContentResult');
+});
+
 
 const step = ref(0)
 const userStep = ref(0)
@@ -100,6 +159,7 @@ const testStyle = ref({
 
 const answerAction = ref()
 const stepHistory  = ref([])
+const answerIndex = ref(1)
 
 const urlBackgroundImage = computed(() => `url(${testStyle.value.backgroundImage})`)
 
@@ -109,6 +169,11 @@ const randomNumber = (min, max) => {
 }
 
 const countAnswers = (isRight, isHint) => {
+
+  if(isRight){
+    answerIndex.value++
+  }
+
   if(isHint == false && numberTry.value == 1){
     if(isRight){
       globalStore.rightAnswers += 1
@@ -118,9 +183,7 @@ const countAnswers = (isRight, isHint) => {
       wrongAnswers.value += 1
     }
   }
-
 }
-
 
 //Загрузка с бэка
 const getTestData = async (iSstartAgain) => {
@@ -130,10 +193,14 @@ const getTestData = async (iSstartAgain) => {
       if(isPlatform){
         testData.value = await api.getUserCourseTest(route.query.group_id, route.query.division_id, route.query.course_id, route.params.id)
       } else {
-        testData.value = await api.getTest(route.params.id)
+        testData.value = await api.getTest(379)
+        // testData.value = await api.getTest(route.params.id)
       }
     //Сортировка
     gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
+      console.log(gameQuestions.value)
+      calculateContentAnswers()
+      console.log(globalStore.contentAnswersCount)
 
     if (testData.value.data.data.body?.randomQuestions?.enableRandomQuestions) {
       const rangeList = testData.value.data.data.body.randomQuestions.rangeList
@@ -213,13 +280,22 @@ const getTestData = async (iSstartAgain) => {
 }
 getTestData()
 
+const calculateContentAnswers = () => {
+      globalStore.contentAnswersCount = gameQuestions.value.reduce((count, item) => {
+        const hasContentAnswers = item.body.content.some(
+          (contentItem) => contentItem.componentName === 'ContentAnswers'
+        );
+        return count + (hasContentAnswers ? 1 : 0);
+      }, 0);
+    };
+
 //Отправка ответов на сервер
 
 async function sendingAnswer (data) {
     if(isPlatform.value){
-      await sendUserStatistics(gameQuestions.value[step.value].id, route.params.id, route.query.course_id, data);
+      await sendUserStatistics(gameQuestions.value[step.value].id, 379, route.query.course_id, data);
     } else {
-      await sendStatistics(gameQuestions.value[step.value].id, route.params.id, data);
+      await sendStatistics(gameQuestions.value[step.value].id, 379, data);
     }
 }
 
@@ -1096,9 +1172,62 @@ onMounted(() => {
 </script>
 
 <style>
+
+.game-container {
+  display: flex;
+  justify-content: center;
+  background-color: v-bind("testStyle.windowBackgroundColor");
+  width: 80%;
+  max-height: 90%;
+  min-height: 50%;
+  /* padding-top: 40px;
+  padding-bottom: 40px; */
+  box-sizing: border-box;
+  overflow-y: auto;
+  border: 2px solid #00ADD9;
+  border-radius: 10px;
+  /* border-color: v-bind("testStyle.windowBorderColor"); */
+}
+
+.result-container{
+  width: 48%;
+}
+
+.game-content {
+  display: flex;
+  flex-direction: row; /* Горизонтальное расположение для основного контейнера */
+  width: 100%;
+  height: 95%;
+  overflow-y: auto;
+  justify-content: center;
+}
+
+.content-images-wrapper {
+  width: 50%;
+  flex: 0 0 auto; /* Не растягивать */
+  margin-right: 20px; /* Отступ между изображениями и остальными компонентами */
+}
+
+.other-components-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 60vh;
+  padding-right: 1vw;
+  padding-left: 1vw;
+}
+
+.question-info{
+  margin-top: 5vh;
+  font-family: "Inter", sans-serif;
+  font-size: 24px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+
+
+
 .game-wrapper{
-  /* background: url('@/assets/images/bg_office_small.jpg'); */
-  /* background: url('https://ec888558-9aef-47ea-b714-138f4c46d9f3.selstorage.ru/testfiles/test-111/bg_office_small.jpg'); */
   background: v-bind("urlBackgroundImage");
 
   display: flex;
@@ -1107,16 +1236,10 @@ onMounted(() => {
   width: 100%;
   height: 100vh;
 }
-.game-container{
+
+/* .game-container{
   display: flex;
   justify-content: center;
-  
-  /* background-color: v-bind('testStyle.containerStyle.backgroundColor');
-  width: v-bind('widthPercent');
-  max-height: 90%;
-  min-height: 50%;  
-  padding-top: 40px;
-  padding-bottom: 40px; */
 
   background-color: v-bind("testStyle.windowBackgroundColor");
 
@@ -1131,23 +1254,16 @@ onMounted(() => {
 
   border: 1px solid #FFFFFF;
   border-color: v-bind("testStyle.windowBorderColor");
-}
+} */
 
-.scroll-container{
-  /* width: 100%;
-  overflow-y: auto; */
-}
-
-.game-content{
+/* .game-content{
   display: flex;
   flex-direction: column;
-  /* justify-content: center; */
-  /* align-items: center; */
 
   width: 90%;
   height: 95%;
   overflow-y: auto;
-}
+} */
 
 @media screen and (max-width: 480px){
 .game-wrapper{
@@ -1162,19 +1278,38 @@ onMounted(() => {
   width: 100%;
   min-height: 100%;
   max-height: 100%;
-  padding-top: 10px;
+  /* padding-top: 10px; */
   padding-bottom: 10px;
-
+  border-radius: 0px;
   box-sizing: border-box;
   overflow-y: auto;
 }
 .game-content{
   width: 100%;
-  padding-right: 2.5%;
-  padding-left: 2.5%;
+  /* padding-right: 2.5%;
+  padding-left: 2.5%; */
   height: auto;
   min-height: 100%;
+  flex-direction: column;
 }
+
+  .other-components-wrapper {
+    flex-direction: column; /* Убедимся, что все элементы в столбец */
+    width: 99vw;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+    height: auto;
+    min-height: 40vh;
+  }
+  .content-images-wrapper {
+    height: auto;
+    flex-direction: column; /* Убедимся, что все элементы в столбец */
+    width: 99vw;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+  }
 
 }
 </style>

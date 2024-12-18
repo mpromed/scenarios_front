@@ -52,14 +52,18 @@ const buttonClick = (action) => {
   cursor: pointer;
   
   border: 1px solid;
-  background: v-bind("testStyle.buttonColor");
+  /* background: v-bind("testStyle.buttonColor");
   border-color: v-bind("testStyle.borderButtonColor");
-  color: v-bind("testStyle.buttonTextColor");
+  color: v-bind("testStyle.buttonTextColor"); */
+  background: #00ADD9;
+  color: white;
+  border-radius: 30px;
 }
 .content-buttons-item:hover{
-  background: v-bind("testStyle.buttonColorHover");
+  background: #00aed998;
+  /* background: v-bind("testStyle.buttonColorHover");
   border-color: v-bind("testStyle.borderButtonColorHover");
-  color: v-bind("testStyle.buttonTextColorHover");
+  color: v-bind("testStyle.buttonTextColorHover"); */
 }
 
 @media screen and (max-width: 480px){
@@ -68,6 +72,7 @@ const buttonClick = (action) => {
     height: 100%;
     flex-grow: 1;
     align-items: end;
+    max-height: 100px;
   }
   .content-buttons-item{
     width: 100%;

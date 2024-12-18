@@ -159,7 +159,7 @@ const buttonClick = (action) => {
   column-gap: 40px;
   row-gap: 10px;
   justify-items: stretch;
-  width: 80%;
+  width: 100%;
 }
 .answers-image-checkboxes-list{
   padding-top: 20px;
@@ -230,6 +230,7 @@ const buttonClick = (action) => {
   align-items: center;
   /* flex-grow: 1; */
   width: 100%;
+  max-width: 60vw;
   height: auto;
 }
 .answers-hint-text{
@@ -318,6 +319,9 @@ const buttonClick = (action) => {
     margin-left: 0;
   }
 
+  .content-answers{
+    max-width: 90vw;
+  }
   /* */
   .multi-wrapper{
     flex-direction: column;

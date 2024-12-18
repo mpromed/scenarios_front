@@ -19,11 +19,12 @@ const props = defineProps(['componentData', 'testStyle'])
   line-height: 39px;
   letter-spacing: 0em;
   text-align: center;
-  margin-top: 15px;
+  /* margin-top: 15px; */
+  margin-top: 5vh;
   margin-bottom: 15px;
   flex-grow: 1;
   
-  color: v-bind("testStyle.titleColor");
+  /* color: v-bind("testStyle.titleColor"); */
 }
 
 @media screen and (max-width: 480px){
@@ -31,6 +32,8 @@ const props = defineProps(['componentData', 'testStyle'])
     font-size: 24px;
     margin-top: 10px;
     margin-bottom: 10px;
+    max-height: 100px;
+    max-width: 90vw;
   }
 }
 
