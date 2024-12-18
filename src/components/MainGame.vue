@@ -460,7 +460,7 @@ const doAction = async (action) => {
     }
     stopTimer()
 
-    if(actualView.value.content.find(item => item.componentName === "ContentFeedback")){
+    if(actualView.value.content?.find(item => item.componentName === "ContentFeedback")){
       sendFeedback()
     } else {
       // await sendingAnswer({
@@ -1189,6 +1189,14 @@ onMounted(() => {
   overflow-y: auto;
 }
 
+@media screen and (max-width: 768px){
+  .chat-wrapper{
+    overscroll-behavior: contain;
+    touch-action: none;
+    height: 100dvh;
+  }
+}
+
 @media screen and (max-width: 480px){
 .game-wrapper{
   overscroll-behavior: contain;
@@ -1214,6 +1222,12 @@ onMounted(() => {
   padding-left: 2.5%;
   height: auto;
   min-height: 100%;
+}
+
+.chat-wrapper{
+  overscroll-behavior: contain;
+  touch-action: none;
+  height: 100dvh;
 }
 
 }
