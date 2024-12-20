@@ -1129,6 +1129,7 @@ const initTelegram = () => {
 
 
 onMounted(() => {
+  initTelegram()
   // shuffleAnswers();
   startTimer()
 })

@@ -14,6 +14,6 @@ export default defineConfig({
     }
   },
   // base: ''
-  base: '/scenarios_front/'
+  base: '/scenarios_telegram/'
   // base: '/newfrontprod/'
 })
