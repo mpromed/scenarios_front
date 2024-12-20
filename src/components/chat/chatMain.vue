@@ -34,6 +34,7 @@
 
   <div v-if="props.chatData.isEnd === true || windowWidth > 768" class="chat-footer">
     <button
+      v-if="chatData.showButtonNext"
       class="chat-button chat-button-left"
       @click="clickPrevious"
     >
@@ -292,7 +293,7 @@ const sleep = (ms) => {
 const doMessage = async (actionData) => {
   props.chatData.messageList.push(actionData)
   needScrollMessageList.value = true
-  await sleep(500)
+  await sleep(750)
 }
 
 const doPopUp = async (actionData) => {
