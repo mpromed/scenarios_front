@@ -260,8 +260,20 @@
   }
 
   .center-message{
+    min-width: auto;
+    max-width: auto;
+    font-size: 12px;
+    line-height: 14px;
+
+    padding-top: 10px;
+    padding-bottom: 10px;
+    padding-left: 7px;
+    padding-right: 7px;
+    
     width: 100%;
   }
+
+  
   
   .message-item{
     margin-bottom: 10px;  

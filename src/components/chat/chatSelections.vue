@@ -29,7 +29,7 @@
         @click = "clickSelectionItem(selectionItem)"
       >
       </chatSelectionItem>
-      <div v-if="showButtonRestartChat && isEnd" @click="restartChat">
+      <div v-if="showButtonRestartChat && isEnd" @click="restartChat" class="chat-restart-button">
         <img src="@/assets/images/chatRestart.svg" alt="" class="">
       </div>
     </div>
@@ -162,6 +162,19 @@ const restartChat = () => {
   .selection-header-text{
     font-size: 16px;
     line-height: 19px;
+  }
+
+  .chat-restart-button {
+    display: flex;
+    justify-content: center;
+    width: 100px;
+    height: 100px;
+    margin-bottom: 20px;
+  }
+
+  .chat-restart-button-image {
+    width: 100%;
+    height: 100%;
   }
   
 }
