@@ -350,8 +350,8 @@ const buttonClick = (action) => {
     width: 100%;
     /* padding-left: 2vw; */
   }
-  img {
+  /* img {
     width: 92vw !important;
-  }
+  } */
 }
 </style>

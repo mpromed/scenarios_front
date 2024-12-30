@@ -28,8 +28,6 @@ import chatMessageItem from '@/components/chat/chatMessageItem.vue'
   const emit = defineEmits(["offNeedScroll"])
   const elMessageList = ref(null)
 
-  console.log(props.chatStyles);  
-
   const scrollDown = () => {    
     elMessageList.value.scrollTop = elMessageList.value.scrollHeight
   }
@@ -54,10 +52,17 @@ import chatMessageItem from '@/components/chat/chatMessageItem.vue'
   height: 750px;
   overflow-y: auto;
 }
-/* .left-message{
-justify-content: start;
+
+@media screen and (max-width: 768px){
+  .message-list{
+    min-height: 200px;
+    height: 100%;
+    overflow-y: auto;
+    padding-left: 10px;
+    padding-right: 10px;
+    box-sizing: border-box;
+  }
+
 }
-.right-message{
-justify-content: end;
-} */
+
 </style>

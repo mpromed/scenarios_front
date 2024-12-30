@@ -21,7 +21,7 @@ const rightPanelAnswerRadiusPx = `${props.chatStyles.rightPanelAnswerRadius}px`
 
 <style>
 .chat-selection-button{
-  width: 500px;
+  width: 100%;
   margin-bottom: 16px;
   /* background-color: #DDDDDD; */
   background-color: v-bind("chatStyles.rightPanelAnswerBackgroundColor");
@@ -36,6 +36,26 @@ const rightPanelAnswerRadiusPx = `${props.chatStyles.rightPanelAnswerRadius}px`
   font-weight: 400;
   line-height: 19.36px;
   text-align: left;
-
 }
+
+@media screen and (max-width: 768px){
+  .chat-selection-button{
+    width: 100%;
+  }
+}
+
+@media screen and (max-width: 480px){
+  .chat-selection-button{
+    min-height: 36px;
+    margin-bottom: 10px;
+    padding-left: 10px;
+    padding-right: 10px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+
+    font-size: 12px;
+    line-height: 14px;
+  }
+}
+
 </style>

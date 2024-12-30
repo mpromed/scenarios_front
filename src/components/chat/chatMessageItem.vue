@@ -190,6 +190,104 @@
   
 }
 
+@media screen and (max-width: 768px){
+  .left-message{
+    min-height: 34px;
+    width: 100%;
+
+    font-size: 12px;
+    line-height: 14px;
+
+    padding-top: 10px;
+    padding-bottom: 10px;
+    padding-left: 7px;
+    padding-right: 7px;
+    left: 15px;
+  }
+  .left-message:before {
+    border:20px solid transparent;
+    border-bottom: 0px solid transparent;
+    /* border-right-color:#C40026; */
+    position:absolute;
+    bottom:-1px;
+    left:-35px;
+    content:'';
+  }
+  .left-message:after {
+    border:20px solid transparent;
+    border-bottom: 0px solid transparent;
+    /* border-right-color: #FFBFCB; */
+    border-right-color: v-bind("chatStyles.messagesBackgroundPatientColor");  
+    position:absolute;
+    bottom: 0px;
+    left:-34px;
+    content: '';
+  }
+
+
+  .right-message{
+    min-height: 34px;
+    width: 100%;
+
+    font-size: 12px;
+    line-height: 14px;
+
+    padding-top: 10px;
+    padding-bottom: 10px;
+    padding-left: 7px;
+    padding-right: 7px;
+    left: -15px;
+  }
+
+  .right-message:before {
+    border:20px solid transparent;
+    border-bottom: 0px solid transparent;
+    /* border-left-color:#00395E; */
+    position:absolute;
+    bottom:-1px;
+    right:-35px;
+    content:'';
+  }
+  .right-message:after {
+    border:20px solid transparent;
+    border-bottom: 0px solid transparent;
+    /* border-left-color: #C0D9FE; */
+    border-left-color: v-bind("chatStyles.messagesBackgroundDoctorColor");
+    position:absolute;
+    bottom: 0px;
+    right: -34px;
+    content: '';
+  }
+
+  .center-message{
+    min-width: auto;
+    max-width: auto;
+    font-size: 12px;
+    line-height: 14px;
+
+    padding-top: 10px;
+    padding-bottom: 10px;
+    padding-left: 7px;
+    padding-right: 7px;
+    
+    width: 100%;
+  }
+
+  
+  
+  .message-item{
+    margin-bottom: 10px;  
+  }
+  .message-container{
+    width: calc(100% - 15px);
+  }
+
+  .message-image-comtainer{
+    width: 30px;
+  }
+
+
+}
 
 
 </style>

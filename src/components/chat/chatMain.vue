@@ -6,7 +6,7 @@
     >
       <chatMessages
         v-if="messageList.length > 0"
-        :messageList = "messageList"
+        :messageList = "chatData.messageList"
         :needScrollMessageList = "needScrollMessageList"
         :chatStyles = "chatData.chatStyles"
         @offNeedScroll = offNeedScroll($event)
@@ -20,14 +20,21 @@
           :selectionQuestion = nodeDataList[nodeNumber].selectionQuestion
           :selectionList = "nodeDataList[nodeNumber].selectionList"
           :chatStyles = "chatData.chatStyles"
+          :windowWidth = "windowWidth"
+          :largeMobileChatSpace = "largeMobileChatSpace"
+          :isEnd = "chatData.isEnd"
+          :showButtonRestartChat = "chatData.showButtonRestartChat"
           @clickSelect = clickSelect($event)
+          @toggleMobileChatSpace = toggleMobileChatSpace()
+          @restartChat = restartChat()
         >
         </chatSelections>
     </div>
   </div>
 
-  <div class="chat-footer">
+  <div v-if="props.chatData.isEnd === true || windowWidth > 768" class="chat-footer">
     <button
+      v-if="chatData.showButtonNext"
       class="chat-button chat-button-left"
       @click="clickPrevious"
     >
@@ -38,7 +45,8 @@
       :class="[{'disable-button': !props.chatData.isEnd}]"
       @click="clickNext"
     >
-      Далее
+      <!-- Далее -->
+      {{  newDataButtonNext? newDataButtonNext.name : chatData.buttonNext.name}}
     </button>
   </div>
 </div>
@@ -52,21 +60,27 @@
 
 </template>
 
-
 <script setup>
-import { ref, computed} from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import chatSelections from '@/components/chat/chatSelections.vue'
 import chatMessages from '@/components/chat/chatMessages.vue'
 import chatActionPopUp from '@/components/chat/chatActionPopUp.vue'
 
 const props = defineProps(["chatData", "testStyle"])
 const emit = defineEmits(["action"])
+
 const nodeDataList = ref(props.chatData.nodeDataList)
 
 const firstOpening = true
 const showPopUp = ref(false)
 const popUpText = ref("")
-const nodeNumber = ref(0)
+
+if (props.chatData.nodeNumber===undefined) {
+  console.log("Создаем nodeNumber");  
+  props.chatData.nodeNumber = 0
+}
+const nodeNumber = ref(props.chatData.nodeNumber)
+
 // const nodeDataList = ref([
 //   {
 //     "id": 1,
@@ -235,15 +249,21 @@ const nodeNumber = ref(0)
 //     ] 
 //   }
 // ])
-const messageList = ref([])
+
+if (!props.chatData.messageList) {
+  props.chatData.messageList = []
+}
+const messageList = ref(props.chatData.messageList)
 const needScrollMessageList = ref(false)
 const actionStack = ref([])
 const chatStyles = ref({})
 
+const windowWidth = ref(window.innerWidth)
+const largeMobileChatSpace = ref(false)
+const newDataButtonNext = ref("")
+
 //Установка стиля из 
 let urlBackgroundChatImage = ""
-
-console.log(7, props.chatData.chatStyles);
 
 if (props.chatData.chatStyles.backgroundChatImage) {
   urlBackgroundChatImage = computed(() => `url(${props.chatData.chatStyles.backgroundChatImage})`)
@@ -271,9 +291,9 @@ const sleep = (ms) => {
 }
 
 const doMessage = async (actionData) => {
-  messageList.value.push(actionData)
+  props.chatData.messageList.push(actionData)
   needScrollMessageList.value = true
-  await sleep(500)
+  await sleep(750)
 }
 
 const doPopUp = async (actionData) => {
@@ -319,7 +339,13 @@ const doActions = async () => {
       break
     }
     if (currentAction.actionType==="endDialog") {
-      await endDialog(currentAction.actionItemData)
+      await endDialog(currentAction.actionItemData)      
+      if (currentAction.actionItemData.buttonNext?.useNewAction) {
+        newDataButtonNext.value = currentAction.actionItemData.buttonNext
+      }
+      else {
+        newDataButtonNext.value = ""
+      }
       break
     }
   }
@@ -342,12 +368,22 @@ const clickSelect = async (selectData) => {
 
 const clickNext = () => {
   if (props.chatData.isEnd) {
-    emit("action", {
-      internalId: 0,
-      checkQuestion: false,
-      name: "next",
-      closeSessionPick:false}
-    )
+    
+    if (newDataButtonNext.value) {
+      emit("action", newDataButtonNext.value.action)
+    }
+    else {
+      emit("action", props.chatData.buttonNext.action)
+    }
+
+    // emit("action", {
+    //   internalId: 0,
+    //   checkQuestion: false,
+    //   name: "next",
+    //   closeSessionPick:false}
+    // )
+
+
   }  
 }
 const clickPrevious = () => {
@@ -363,6 +399,26 @@ const offNeedScroll = () => {
   needScrollMessageList.value = false
 }
 
+
+onMounted(() => {
+    window.addEventListener('resize', () => {windowWidth.value = window.innerWidth} )
+})
+onUnmounted(() => {
+    window.removeEventListener('resize', () => {windowWidth.value = window.innerWidth})
+})
+
+const toggleMobileChatSpace = () => {
+  largeMobileChatSpace.value = !largeMobileChatSpace.value
+}
+
+const restartChat = () => {
+  // messageList.value = []
+  nodeNumber.value = 0
+  props.chatData.messageList = []
+
+  props.chatData.isEnd = false
+  nodeStarting()
+}
 
 </script>
 
@@ -461,4 +517,62 @@ const offNeedScroll = () => {
   color: #B2B2B2;
   cursor: auto;
 }
+
+@media screen and (max-width: 768px){  
+
+  .chat-wrapper{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100vw;
+    height: 100%;
+  }
+  .chat-container{
+    width: 100%;
+    height: 100%;
+    border: 1px solid black;
+    display: flex;
+    flex-direction: column;
+
+    padding-top: 0;
+    padding-left: 0;
+    padding-right: 0;
+    box-sizing: border-box;
+  }
+
+  .chat-main{
+    flex-direction: column;
+    height: calc(100% - 90px);
+    flex-grow: 1;
+  }
+  .chat-message-window{
+    min-height: 200px;
+    width: 100%;
+    height: 100%;
+    display: flex;  
+    padding-right: 0;
+    box-sizing: border-box;
+  }
+
+  .chat-question-window{
+    width: 100%;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .chat-question-window-hide{
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+}
+
+@media screen and (max-width: 480px){
+
+
+
+}
+
 </style>

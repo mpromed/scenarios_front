@@ -9,16 +9,31 @@
       <div class="selection-header-text">
         {{ selectionQuestion }}
       </div>
+      <div
+        v-if="windowWidth <= 768"
+      >
+        <div v-if="largeMobileChatSpace" @click="toggleMobileChatSpace">
+          <img src="@/assets/images/chatButtonUp.svg" alt="" class="">
+        </div>
+        <div v-else @click="toggleMobileChatSpace">
+          <img src="@/assets/images/chatButtonDown.svg" alt="" class="">
+        </div>
+      </div>
+    </div>
+    
+    <div v-if="!largeMobileChatSpace" class="chat-selection-buttons-wrapper">
+      <chatSelectionItem
+        v-for="selectionItem in selectionList"
+        :selectionItem = "selectionItem"
+        :chatStyles = "chatStyles"
+        @click = "clickSelectionItem(selectionItem)"
+      >
+      </chatSelectionItem>
+      <div v-if="showButtonRestartChat && isEnd" @click="restartChat" class="chat-restart-button">
+        <img src="@/assets/images/chatRestart.svg" alt="" class="">
+      </div>
     </div>
 
-    <chatSelectionItem
-      v-for="selectionItem in selectionList"
-      :selectionItem = "selectionItem"
-      :chatStyles = "chatStyles"
-      @click = "clickSelectionItem(selectionItem)" 
-    >
-
-    </chatSelectionItem>
   </div>
 
 <!-- <chatActionPopUp
@@ -33,8 +48,8 @@ import { ref} from 'vue'
 import chatSelectionItem from '@/components/chat/chatSelectionItem.vue'
 import chatActionPopUp from '@/components/chat/chatActionPopUp.vue'
 
-const props = defineProps(["selectionList", "selectionQuestion", "chatStyles"])
-const emit = defineEmits(["clickSelect"])
+const props = defineProps(["selectionList", "selectionQuestion", "chatStyles", "windowWidth", "largeMobileChatSpace", "isEnd", "showButtonRestartChat"])
+const emit = defineEmits(["clickSelect", "toggleMobileChatSpace", "restartChat"])
 // const showPopup = ref(false)
 
 const rightPanelBorderRadiusPx = `${props.chatStyles.rightPanelBorderRadius}px`
@@ -47,8 +62,15 @@ const clickSelectionItem = (selectionItem) => {
   //   if (selectionItem.selectActions[i].actionType === "popUp") {
   //     showPopup.value = true
   //   }    
-  // }  
-  
+  // }    
+}
+
+const toggleMobileChatSpace = () => {
+  emit("toggleMobileChatSpace")
+}
+
+const restartChat = () => {
+  emit("restartChat")
 }
 
 // const closePopup = () => {
@@ -67,6 +89,8 @@ const clickSelectionItem = (selectionItem) => {
   border-radius: v-bind("rightPanelBorderRadiusPx");
   /* background-color: #FFFFFF; */
   background-color: v-bind("chatStyles.rightPanelBackgroundColor");
+  padding-left: 30px;
+  padding-right: 30px;
   
   display: flex;
   flex-direction: column;
@@ -94,6 +118,7 @@ const clickSelectionItem = (selectionItem) => {
   align-items: center;
   padding-left: 28px;
   box-sizing: border-box;
+  flex-grow: 1;
 
   font-family: Inter;
   font-size: 24px;
@@ -104,4 +129,53 @@ const clickSelectionItem = (selectionItem) => {
   color: v-bind("chatStyles.rightPanelTitleColor");
 }
 
+.chat-selection-buttons-wrapper{
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;  
+  box-sizing: border-box;
+}
+
+@media screen and (max-width: 768px){
+  .chat-selections{
+    width: 100%;
+    height: 100%;
+    padding-left: 10px;
+    padding-right: 10px;
+    padding-top: 15px;
+  }
+
+  .selection-header-wrapper{
+    width: 100%;
+    display: flex;
+    margin-bottom: 16px;
+  }
+
+  .selection-header-image-container{
+    width: 40px;
+  }
+}
+
+@media screen and (max-width: 480px){
+  .selection-header-text{
+    font-size: 16px;
+    line-height: 19px;
+  }
+
+  .chat-restart-button {
+    display: flex;
+    justify-content: center;
+    width: 100px;
+    height: 100px;
+    margin-bottom: 20px;
+  }
+
+  .chat-restart-button-image {
+    width: 100%;
+    height: 100%;
+  }
+  
+}
 </style>

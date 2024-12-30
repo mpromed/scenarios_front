@@ -543,7 +543,7 @@ const doAction = async (action) => {
     }
     stopTimer()
 
-    if(actualView.value.content.find(item => item.componentName === "ContentFeedback")){
+    if(actualView.value.content?.find(item => item.componentName === "ContentFeedback")){
       sendFeedback()
     } else {
       await sendingAnswer({
@@ -1270,6 +1270,14 @@ onMounted(() => {
   .game-container {
     width: 88%;
     max-height: 92%;
+  }
+}
+
+@media screen and (max-width: 768px){
+  .chat-wrapper{
+    overscroll-behavior: contain;
+    touch-action: none;
+    height: 100dvh;
   }
 }
 
