@@ -1211,6 +1211,7 @@ onMounted(() => {
 .other-components-wrapper {
   display: flex;
   flex-direction: column;
+  width: 50%;
   min-height: 60vh;
   padding-right: 1vw;
   padding-left: 1vw;
@@ -1265,6 +1266,13 @@ onMounted(() => {
   overflow-y: auto;
 } */
 
+@media screen and (max-width: 1300px){
+  .game-container {
+    width: 88%;
+    max-height: 92%;
+  }
+}
+
 @media screen and (max-width: 480px){
 .game-wrapper{
   overscroll-behavior: contain;
@@ -1283,6 +1291,9 @@ onMounted(() => {
   border-radius: 0px;
   box-sizing: border-box;
   overflow-y: auto;
+  
+  padding-bottom: 0;
+  border: 0;
 }
 .game-content{
   width: 100%;

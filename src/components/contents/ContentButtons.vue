@@ -32,7 +32,8 @@ const buttonClick = (action) => {
   column-gap: 20px;
   flex-grow: 1;
   padding: 60px;
-  padding-top: 40px;
+  padding-top: 20px;
+  padding-bottom: 20px;
   box-sizing: border-box;
 }
 .content-buttons-item{

@@ -85,8 +85,8 @@ li {
   font-family: 'Montserrat';
   font-style: normal;
   font-weight: 400;
-  font-size: 20px;
-  line-height: 24px;
+  font-size: 18px;
+  line-height: 22px;
   color: #121717;
   padding-left: 25px;
   user-select: none;

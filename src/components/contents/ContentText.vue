@@ -19,20 +19,27 @@ const props = defineProps(['componentData', 'testStyle'])
   padding-top: 5px;
   padding-bottom: 5px;
   width: 100%;
-  max-width: 60vw;
+  max-width: 68vw;
 
   word-wrap: break-word;
 
   color: v-bind("testStyle.textColor");
 }
 .question-count{
-  padding-top: 3vh;
+  padding-top: 2vh;
+}
+
+.content-text p{
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;  
 }
 
 @media screen and (max-width: 480px){
   .content-text{
     font-size: 14px;
     max-width: 90vw;
+    padding-top: 0;
+    padding-bottom: 0;
   }
   .question-count{
     padding-top: 0;

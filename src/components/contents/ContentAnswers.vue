@@ -10,7 +10,7 @@
     />
   </div>
   <div :class="{'right-side': componentData.isAnswersWithImage}">
-    <ContentText v-if="componentData.textData != undefined"
+    <ContentText v-if="componentData.isAnswersWithImage && componentData.textData != undefined"
       :componentData=componentData.textData
       :testStyle="props.testStyle"
     />
@@ -151,7 +151,7 @@ const buttonClick = (action) => {
 <style>
 
 .answers-checkboxes-list{
-  padding-top: 20px;
+  /* padding-top: 10px; */
   padding-left: 0;
   display: grid;
   /* grid-template-columns: repeat(2, minmax(0, 1fr)); */
@@ -160,6 +160,8 @@ const buttonClick = (action) => {
   row-gap: 10px;
   justify-items: stretch;
   width: 100%;
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
 }
 .answers-image-checkboxes-list{
   padding-top: 20px;
@@ -202,7 +204,7 @@ const buttonClick = (action) => {
   /* justify-self: stretch; */
 }
 .answers-checkboxes-list-iiem{
-  padding-bottom: 25px;
+  padding-bottom: 10px;
   font-family: 'Montserrat';
   font-style: normal;
   font-weight: 600;
@@ -230,8 +232,9 @@ const buttonClick = (action) => {
   align-items: center;
   /* flex-grow: 1; */
   width: 100%;
-  max-width: 60vw;
+  max-width: 68vw;
   height: auto;
+  margin-top: 20px;
 }
 .answers-hint-text{
   font-family: 'Montserrat';
@@ -286,6 +289,13 @@ const buttonClick = (action) => {
   display: flex;
   justify-content: center;
 }
+
+@media screen and (max-width: 1300px){
+  .content-answers{
+    margin-top: 12px;
+  }
+}
+
 @media screen and (max-width: 1000px){
   .answers-image-checkboxes-list{
   flex-wrap: wrap;

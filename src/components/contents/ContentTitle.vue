@@ -30,8 +30,9 @@ const props = defineProps(['componentData', 'testStyle'])
 @media screen and (max-width: 480px){
   .content-title{
     font-size: 24px;
-    margin-top: 10px;
-    margin-bottom: 10px;
+    line-height: 30px;
+    margin-top: 8px;
+    margin-bottom: 8px;
     max-height: 100px;
     max-width: 90vw;
   }

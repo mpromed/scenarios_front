@@ -23,7 +23,7 @@
         
 
       </div>
-      <div v-html="props.modalHintData.modalHintDescription" class="modal-hint-description"></div>
+      <div v-if="modalHintData.modalHintDescription" v-html="props.modalHintData.modalHintDescription" class="modal-hint-description"></div>
 
       <div class="modal-hint-button-wrapper">
         <button
@@ -75,10 +75,11 @@ const closeModalHint = () => {
   justify-content: start;
   align-items: center;
   width: 1000px;
-  height: 580px;
+  /* height: 580px; */
   background-color: #FFF5E4;
   border: 2px solid #FF8A00;
-  height: 62%;
+  /* height: 62%; */
+  max-height: 95%;
   padding-top: 55px;
   padding-bottom: 40px;
   padding-left: 100px;
@@ -91,6 +92,7 @@ const closeModalHint = () => {
   min-height: calc(100% - 164px);
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
 }
 .modal-hint-header{  
   font-family: Inter;
@@ -125,7 +127,7 @@ const closeModalHint = () => {
   color: #274470;
 }
 .modal-hint-button-wrapper{
-  margin-top: 70px;
+  margin-top: 40px;
   flex-grow: 1;
 }
 .modal-hint-button{
@@ -144,8 +146,16 @@ const closeModalHint = () => {
   
 }
 
-@media screen and (max-width: 1000px){
-  
+@media screen and (max-width: 1300px){
+  .modal-hint-header{
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 33px;
+  }
+  .modal-hint-item{
+    font-size: 20px;
+    line-height: 25px;
+  }
 }
 
 @media screen and (max-width: 480px){
