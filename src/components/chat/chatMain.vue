@@ -35,13 +35,13 @@
   <div v-if="props.chatData.isEnd === true || windowWidth > 768" class="chat-footer">
     <button
       v-if="chatData.showButtonNext"
-      class="chat-button chat-button-left"
+      class="chat-button-ozon chat-button-left"
       @click="clickPrevious"
     >
       Назад
     </button>
     <button 
-      class="chat-button"
+      class="chat-button-ozon"
       :class="[{'disable-button': !props.chatData.isEnd}]"
       @click="clickNext"
     >
@@ -474,19 +474,6 @@ const restartChat = () => {
   align-items: center;
 }
 .chat-button{
-  /* width: 260px;
-  height: 50px;
-  background-color: #00395E;
-  color: #FFFFFF;
-  border-radius: 8px;
-
-  font-family: Inter;
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 29.05px;
-  text-align: center;
-  cursor: pointer; */
-
   width: 300px;
   height: 50px;
   /* background: #00C0E7; */
@@ -506,8 +493,31 @@ const restartChat = () => {
   background: v-bind("buttonColorChat");
   border-color: v-bind("borderButtonColorChat");
   color: v-bind("buttonTextColorChat");
-
 }
+.chat-button-ozon{
+  width: 300px;
+  height: 50px;
+  font-family: Montserrat;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0em;
+  text-align: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  
+  border: 1px solid;
+  background: #00ADD9;
+  color: white;
+  border-radius: 30px;
+}
+
+.chat-button-ozon:hover{
+  background: #00aed998;  
+}
+
 .chat-button-left{
   margin-right: 40px;
 }

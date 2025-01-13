@@ -19,7 +19,7 @@ const props = defineProps(['componentData', 'testStyle'])
   padding-top: 5px;
   padding-bottom: 5px;
   width: 100%;
-  max-width: 68vw;
+  /* max-width: 68vw; */
 
   word-wrap: break-word;
 

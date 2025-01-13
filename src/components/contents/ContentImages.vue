@@ -1,5 +1,5 @@
 <template>
-  <div class="content-image-wrapper">
+  <div class="content-image-wrapper" :class="[{'content-image-wrapper-step-1': props.step===1}]">
     <div class="content-image">
       <div v-for="imageData in componentData.imagesList" class="content-image-item" >
         <div @click="openModalImage(imageData.imageURL)">
@@ -36,7 +36,7 @@ const imagesWidthPercentMobile = ref()
 const showModalImage = ref(false)
 const ckickedImageURL = ref('')
 
-const props = defineProps(['componentData'])
+const props = defineProps(['componentData', 'step'])
 imagesWidthPercent.value = props.componentData.imagesWidthPercent + "%"
 imageItemWidthPercent.value = 100/props.componentData.imagesList.length + "%"
 
@@ -82,6 +82,12 @@ const closeModalImage = () => {
   height: 60vh;
   /* border: 1px dotted grey */
 }
+
+.content-image-wrapper-step-1{
+  height: auto;
+  background-color: transparent;  
+}
+
 .content-image{
   display: flex;
   justify-content: space-around;

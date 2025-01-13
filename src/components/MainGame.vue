@@ -13,7 +13,7 @@
     @closeModalHint="closeModalHint"
   />
 
-  <div v-if="actualView && gameQuestions[step].question_type_id !== 5" class="game-wrapper">
+  <div v-if="actualView && gameQuestions[step].question_type_id !== 5 && step !== 1" class="game-wrapper">
     <div class="game-container"      
           :class="{
             'result-container': hasContentResult,
@@ -52,14 +52,15 @@
     </div>
   </div>
 
-
-  <!-- <div v-if="actualView&&gameQuestions[step].question_type_id!==5" class="game-wrapper">
-    <div class="game-container">
-      <div v-if="actualView.content" class="game-content">
+<!-- Для второй страницы -->
+  <div v-if="actualView&&gameQuestions[step].question_type_id!==5 && step === 1" class="game-wrapper">
+    <div class="game-container-step-1">
+      <div v-if="actualView.content" class="game-content-step-1">
         <template v-for="content in actualView.content" :key="content.id">
           <component
             :is="componentId(content.componentName)"
             :testStyle="testStyle"
+            :step = "step"
             v-model:componentData="content.componentData"
             @action="doAction($event)"
             @chooseAction="chooseAction($event)"
@@ -67,7 +68,7 @@
         </template>
       </div>
     </div>
-  </div> -->
+  </div>
 
   <div v-if="actualView&&gameQuestions[step].question_type_id===5&&actualView.chatData" class="chat-wrapper">
     <chatMain
@@ -193,7 +194,7 @@ const getTestData = async (iSstartAgain) => {
       if(isPlatform){
         testData.value = await api.getUserCourseTest(route.query.group_id, route.query.division_id, route.query.course_id, route.params.id)
       } else {
-        testData.value = await api.getTest(379)
+        testData.value = await api.getTest(397)
         // testData.value = await api.getTest(route.params.id)
       }
     //Сортировка
@@ -282,7 +283,7 @@ getTestData()
 
 const calculateContentAnswers = () => {
       globalStore.contentAnswersCount = gameQuestions.value.reduce((count, item) => {
-        const hasContentAnswers = item.body.content.some(
+        const hasContentAnswers = item.body.content?.some(
           (contentItem) => contentItem.componentName === 'ContentAnswers'
         );
         return count + (hasContentAnswers ? 1 : 0);
@@ -293,9 +294,9 @@ const calculateContentAnswers = () => {
 
 async function sendingAnswer (data) {
     if(isPlatform.value){
-      await sendUserStatistics(gameQuestions.value[step.value].id, 379, route.query.course_id, data);
+      await sendUserStatistics(gameQuestions.value[step.value].id, 397, route.query.course_id, data);
     } else {
-      await sendStatistics(gameQuestions.value[step.value].id, 379, data);
+      await sendStatistics(gameQuestions.value[step.value].id, 397, data);
     }
 }
 
@@ -1236,6 +1237,35 @@ onMounted(() => {
   align-items: center;
   width: 100%;
   height: 100vh;
+}
+
+/* Для второй страницы */
+.game-container-step-1{
+  display: flex;
+  justify-content: center;
+
+  background-color: v-bind("testStyle.windowBackgroundColor");
+
+  width: 80%;
+  max-height: 90%;
+  min-height: 50%;  
+  padding-top: 40px;
+  padding-bottom: 40px;
+
+  box-sizing: border-box;
+  overflow-y: auto;
+
+  border: 1px solid #FFFFFF;
+  border-color: v-bind("testStyle.windowBorderColor");
+}
+
+.game-content-step-1{
+  display: flex;
+  flex-direction: column;
+
+  width: 90%;
+  height: 95%;
+  overflow-y: auto;
 }
 
 /* .game-container{
