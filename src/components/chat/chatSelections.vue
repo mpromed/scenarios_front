@@ -82,8 +82,11 @@ const restartChat = () => {
 
 <style>
 .chat-selections{
-  width: 560px;
-  height: 770px;
+  /* width: 560px; */
+  width: 100%;
+  /* height: 770px; */
+  height: 100%;
+  /* max-height: calc(100% - 90px); */
   border: 1px solid #00395E;
   border-color: v-bind("chatStyles.rightPanelBorderColor");
   border-radius: v-bind("rightPanelBorderRadiusPx");
@@ -99,7 +102,8 @@ const restartChat = () => {
   box-sizing: border-box;
 }
 .selection-header-wrapper{
-  width: 500px;
+  /* width: 500px; */
+  width: 100%;
   display: flex;
   margin-bottom: 40px;  
 }
@@ -136,6 +140,23 @@ const restartChat = () => {
   flex-direction: column;
   align-items: center;  
   box-sizing: border-box;
+  overflow-y: auto;
+}
+
+@media screen and (max-width: 1320px){
+  .chat-selections{
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+}
+
+@media screen and (max-height: 720px) {
+  .chat-selections{
+    padding-top: 20px;
+  }
+  .selection-header-wrapper{
+    margin-bottom: 10px;  
+  }
 }
 
 @media screen and (max-width: 768px){
