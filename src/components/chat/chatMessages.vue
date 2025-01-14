@@ -49,7 +49,7 @@ import chatMessageItem from '@/components/chat/chatMessageItem.vue'
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 750px;
+  /* height: 750px; */
   overflow-y: auto;
 }
 

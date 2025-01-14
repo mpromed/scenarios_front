@@ -38,6 +38,13 @@ const rightPanelAnswerRadiusPx = `${props.chatStyles.rightPanelAnswerRadius}px`
   text-align: left;
 }
 
+@media screen and (max-height: 720px) {
+  .chat-selection-button{
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+}
+
 @media screen and (max-width: 768px){
   .chat-selection-button{
     width: 100%;

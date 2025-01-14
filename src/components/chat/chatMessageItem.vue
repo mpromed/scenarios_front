@@ -3,7 +3,7 @@
   :class="[{'message-item-left':speakerNumber===1}, {'message-item-right':speakerNumber===2}, {'message-item-center':speakerNumber===3}]"
   >
 
-    <div class="message-container" v-if="speakerNumber===1">
+    <div class="message-container message-item-left" v-if="speakerNumber===1">
       <div class="message-image-comtainer">
         <!-- <img src="@/assets/images/chatPatient.svg" alt="" class="message-image"> -->
         <img :src="chatStyles.chatSecondPersonImage" alt="" class="message-image">
@@ -13,7 +13,7 @@
       </div>
     </div>
     
-    <div class="message-container" v-if="speakerNumber===2">
+    <div class="message-container message-item-right" v-if="speakerNumber===2">
       <div class="right-message">
         {{ messageText }}
       </div>
@@ -23,7 +23,7 @@
       </div>      
     </div>
 
-    <div class="message-container" v-if="speakerNumber===3">
+    <div class="message-container message-item-center" v-if="speakerNumber===3">
       <div class="center-message">
         {{ messageText }}
       </div>      
@@ -67,6 +67,7 @@
 .message-container{
   display: flex;
   align-items: end;
+  width: 100%;
 }
 .message-image-comtainer{
   width: 40px;
@@ -80,7 +81,10 @@
 }
 
 .left-message{
-  width: 725px;
+  /* width: 725px; */
+  /* width: 93%; */  
+  width: calc(100% - 90px);
+  max-width: 700px;
   min-height: 52px;
   border-radius: 9px 9px 9px 0px;
   /* border: 1px solid #C40026; */
@@ -123,7 +127,10 @@
 	content: '';
 }
 .right-message{
-  width: 725px;
+  /* width: 725px; */
+  /* width: 93%; */
+  width: calc(100% - 90px);
+  max-width: 700px;
   min-height: 52px;
   border-radius: 9px 9px 0px 9px;
   /* border: 1px solid #00395E; */
@@ -167,7 +174,8 @@
 	content: '';
 }
 .center-message{
-  min-width: 800px;
+  width: 100%;
+  min-width: 750px;
   max-width: 1000px;
   min-height: 52px;
   border-radius: 9px 9px 9px 9px;
@@ -188,6 +196,19 @@
   box-sizing: border-box;
   align-items: center;  
   
+}
+
+@media screen and (max-width: 1320px){
+  .left-message{
+    max-width: none;
+  }
+  .right-message{
+    max-width: none;
+  }
+  .center-message{
+    min-width: auto;
+    /* max-width: none; */
+  }
 }
 
 @media screen and (max-width: 768px){

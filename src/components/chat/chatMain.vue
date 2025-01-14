@@ -422,7 +422,7 @@ const restartChat = () => {
 
 </script>
 
-<style scoped>
+<style>
 
 /* chat */
 .chat-wrapper{
@@ -430,37 +430,43 @@ const restartChat = () => {
   justify-content: center;
   align-items: center;
   width: 100%;
+  /* width: 100vw; */
   height: 100vh;
+  /* min-height: 100vh; */
+  max-height: 100vh;
+  overflow-y: auto;
 }
 
 .chat-container{
   width: 100%;
   height: 100%;
-  border: 1px solid black;
+   border: 1px solid black;
   display: flex;
   flex-direction: column;
   
   background: v-bind("urlBackgroundChatImage");
   /* background-image: url("@/assets/images/chatBackground.jpg"); */
-  padding-top: 60px;
-  padding-left: 60px;
-  padding-right: 60px;
+  /* padding-top: 60px; */
+  padding-top: 6vh;
+  padding-left: 3%;
+  padding-right: 3%;
   box-sizing: border-box;
 }
 .chat-main{
   width: 100%;
-  height: 100%;
+  /* height: 100%; */
+  height: calc(100% - 90px);
   display: flex;
 }
 .chat-message-window{
-  width: 1230px;
+  width: 68%;
   height: 100%;
   display: flex;  
-  padding-right: 80px;
-  box-sizing: border-box;
+  padding-right: 4%;
+  box-sizing: border-box;  
 }
-.chat-question-window{
-  width: 560px;
+.chat-question-window{  
+  width: 32%;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -516,6 +522,12 @@ const restartChat = () => {
   border-color: #D9D9D9;
   color: #B2B2B2;
   cursor: auto;
+}
+
+@media screen and (max-height: 720px) {
+  .chat-container {
+    padding-top: 5px;
+  }  
 }
 
 @media screen and (max-width: 768px){  
