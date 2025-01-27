@@ -12,7 +12,7 @@
           @click = clickButton()
           class="popup-button"
         >
-          Понятно
+          {{ popUpButtonText }}
         </button>
       </div>
       
@@ -21,7 +21,7 @@
 </template>
 
 <script setup>
-  const props = defineProps(["popUpText", "chatStyles"])
+  const props = defineProps(["popUpText", "popUpButtonText", "chatStyles"])
   const emit = defineEmits(["closePopup"])
   const clickButton = () => {
     emit("closePopup")
@@ -87,6 +87,7 @@
   background-color: v-bind("chatStyles.popUpButtonColor");
   color: #FFFFFF;
   border-radius: 8px;
+  border-color: v-bind("chatStyles.popUpButtonBorderColor");;
 
   font-family: Inter;
   font-size: 24px;

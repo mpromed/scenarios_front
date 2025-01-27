@@ -34,13 +34,14 @@
 
   <div v-if="props.chatData.isEnd === true || windowWidth > 768" class="chat-footer">
     <button
-      v-if="chatData.showButtonNext"
+      v-if="chatData.showButtonPrevious"
       class="chat-button chat-button-left"
       @click="clickPrevious"
     >
       Назад
     </button>
     <button 
+      v-if="chatData.showButtonNext"
       class="chat-button"
       :class="[{'disable-button': !props.chatData.isEnd}]"
       @click="clickNext"
@@ -54,6 +55,7 @@
 <chatActionPopUp
   v-if="showPopUp"
   :popUpText = "popUpText"
+  :popUpButtonText = "popUpButtonText"
   :chatStyles = "chatData.chatStyles"
   @closePopup = closePopup()
 />
@@ -74,6 +76,7 @@ const nodeDataList = ref(props.chatData.nodeDataList)
 const firstOpening = true
 const showPopUp = ref(false)
 const popUpText = ref("")
+const popUpButtonText = ref("")
 
 if (props.chatData.nodeNumber===undefined) {
   console.log("Создаем nodeNumber");  
@@ -298,6 +301,7 @@ const doMessage = async (actionData) => {
 
 const doPopUp = async (actionData) => {
   popUpText.value = actionData.text
+  popUpButtonText.value = actionData.buttonText
   showPopUp.value = true
 }
 
