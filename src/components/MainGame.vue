@@ -35,7 +35,7 @@
     @action="doAction($event)"
     />
   </div>
-  
+
   <!-- <div>{{ user }}</div> -->
 </template>
 
@@ -125,102 +125,102 @@ const countAnswers = (isRight, isHint) => {
 //Загрузка с бэка
 const getTestData = async (iSstartAgain) => {
 
-  const startSession = async (isPlatform) => {
-    try {
-      if(isPlatform){
-        testData.value = await api.getUserCourseTest(route.query.group_id, route.query.division_id, route.query.course_id, route.params.id)
-      } else {
-        testData.value = await api.getTest(route.params.id)
-      }
-    //Сортировка
-    gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
-
-    if (testData.value.data.data.body?.randomQuestions?.enableRandomQuestions) {
-      const rangeList = testData.value.data.data.body.randomQuestions.rangeList
-      rangeList.sort((a,b) => b.startRange - a.endRange)
-      for (let i = 0; i < rangeList.length; i++) {
-        const rangeLength = rangeList[i].endRange - rangeList[i].startRange + 1        
-        const tempRangeList = testData.value.data.data.questions.splice((rangeList[i].startRange - 1), rangeLength)
-        tempRangeList.sort(() => Math.random() - 0.5)
-        tempRangeList.splice(rangeList[i].randomQuestionsAmout)
-        testData.value.data.data.questions.splice((rangeList[i].startRange - 1), 0, ...tempRangeList)
-      }
+const startSession = async (isPlatform) => {
+  try {
+    if(isPlatform){
+      testData.value = await api.getUserCourseTest(route.query.group_id, route.query.division_id, route.query.course_id, route.params.id)
+    } else {
+      testData.value = await api.getTest(route.params.id)
     }
-    
-    actualView.value = gameQuestions.value[step.value].body
+  //Сортировка
+  gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
 
-    if (testData.value.data.data.global_style) {
-      for (const key of Object.keys(testData.value.data.data.global_style)) {
-        if (testData.value.data.data.global_style[key]) {
-          testStyle.value[key] = testData.value.data.data.global_style[key]
-        }
-      }
+  if (testData.value.data.data.body?.randomQuestions?.enableRandomQuestions) {
+    const rangeList = testData.value.data.data.body.randomQuestions.rangeList
+    rangeList.sort((a,b) => b.startRange - a.endRange)
+    for (let i = 0; i < rangeList.length; i++) {
+      const rangeLength = rangeList[i].endRange - rangeList[i].startRange + 1        
+      const tempRangeList = testData.value.data.data.questions.splice((rangeList[i].startRange - 1), rangeLength)
+      tempRangeList.sort(() => Math.random() - 0.5)
+      tempRangeList.splice(rangeList[i].randomQuestionsAmout)
+      testData.value.data.data.questions.splice((rangeList[i].startRange - 1), 0, ...tempRangeList)
     }
+  }
+  
+  actualView.value = gameQuestions.value[step.value].body
 
-    document.title = testData.value.data.data.name
-
-    stepHistory.value.push(gameQuestions.value[step.value].internal_id)
-
-    setSession(testData.value.data.data.session_id)
-
-    startDate.value = new Date()
-      sendingAnswer({
-        "startDate": formatDate(startDate.value),
-      })
-      localStorage.setItem('startDate', startDate.value)
-    } catch (error) {
-      console.error(error)
+  if (testData.value.data.data.global_style) {
+    for (const key of Object.keys(testData.value.data.data.global_style)) {
+      if (testData.value.data.data.global_style[key]) {
+        testStyle.value[key] = testData.value.data.data.global_style[key]
+      }
     }
   }
 
-  try {
- 
-    if (route.query.is_platform === "true") {
-      isPlatform.value = true
+  document.title = testData.value.data.data.name
 
-      // Для локального тестирования
-      // const tokenn = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3MzIxNTg2NTIuNDc4MjYyLCJpYXQiOjE3MzEwNzg2NTIuNDc4MjY0LCJ1c2VybmFtZSI6InRlc3RyZXBvcnRlcjAxIiwicm9sZXMiOlsidXNlci1wYXJ0IiwicHVibGljLXRlc3RzIiwicmVwb3J0LXZpZXdlciJdfQ.fJXcpnXqoGwjzISJWBKdydEsqCBGvrk2glbxRHWSiWw'
-      // await setToken(tokenn)
-      // startSession(isPlatform.value)
+  stepHistory.value.push(gameQuestions.value[step.value].internal_id)
+
+  setSession(testData.value.data.data.session_id)
+
+  startDate.value = new Date()
+    sendingAnswer({
+      "startDate": formatDate(startDate.value),
+    })
+    localStorage.setItem('startDate', startDate.value)
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+try {
+
+  if (route.query.is_platform === "true") {
+    isPlatform.value = true
+
+    // Для локального тестирования
+    // const tokenn = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3MzIxNTg2NTIuNDc4MjYyLCJpYXQiOjE3MzEwNzg2NTIuNDc4MjY0LCJ1c2VybmFtZSI6InRlc3RyZXBvcnRlcjAxIiwicm9sZXMiOlsidXNlci1wYXJ0IiwicHVibGljLXRlc3RzIiwicmVwb3J0LXZpZXdlciJdfQ.fJXcpnXqoGwjzISJWBKdydEsqCBGvrk2glbxRHWSiWw'
+    // await setToken(tokenn)
+    // startSession(isPlatform.value)
 
 
-      if(iSstartAgain) {
+    if(iSstartAgain) {
+      startSession(isPlatform.value)
+    }
+
+    window.onmessage = async function(event){
+
+      if(event.data.type && event.data.type === 'token'){
+        await setToken(event.data.token)
         startSession(isPlatform.value)
       }
 
-      window.onmessage = async function(event){
+    };
 
-        if(event.data.type && event.data.type === 'token'){
-          await setToken(event.data.token)
-          startSession(isPlatform.value)
-        }
-
-      };
-
-      // async function checkToken(token) {
-      //   await setToken(token)
-      // }
-      
-    } else {
-      startSession(isPlatform.value)
-    }
+    // async function checkToken(token) {
+    //   await setToken(token)
+    // }
     
+  } else {
+    startSession(isPlatform.value)
+  }
+  
 
 
-  } catch (error) {
-    console.error(error)
-  } 
+} catch (error) {
+  console.error(error)
+} 
 }
 getTestData()
 
 //Отправка ответов на сервер
 
 async function sendingAnswer (data) {
-    if(isPlatform.value){
-      await sendUserStatistics(gameQuestions.value[step.value].id, route.params.id, route.query.course_id, data);
-    } else {
-      await sendStatistics(gameQuestions.value[step.value].id, route.params.id, data);
-    }
+  if(isPlatform.value){
+    await sendUserStatistics(gameQuestions.value[step.value].id, route.params.id, route.query.course_id, data);
+  } else {
+    await sendStatistics(gameQuestions.value[step.value].id, route.params.id, data);
+  }
 }
 
 const updateTimer = () => {
@@ -385,7 +385,7 @@ const doAction = async (action) => {
         step.value += 1
         actualView.value = gameQuestions.value[step.value].body
         stepHistory.value.push(gameQuestions.value[step.value].internal_id)
-  
+
         isHint.value = false // NEW NEW
         return
         
@@ -1086,11 +1086,31 @@ const closeModalHint = () => {
 //   }
 // }
 
+const initTelegram = () => {
+  let tg = window.Telegram;
+  if (tg != undefined) {
+    tg.WebApp.expand();
+    if (tg.WebApp != undefined && tg.WebApp.initData != undefined) {
+
+      let unsafe = tg.WebApp.initDataUnsafe;
+      if (!unsafe) {
+
+        return;
+      }
+      user.value = unsafe.user;
+
+      tg.WebApp.backgroundColor = "#3d3d3d";
+      tg.WebApp.headerColor = "#212121";
+    }
+  }
+
+}
 
 
 onMounted(() => {
   // shuffleAnswers();
   startTimer()
+  // initTelegram()
 })
 
 </script>
