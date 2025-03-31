@@ -132,7 +132,25 @@ const startSession = async (isPlatform) => {
     } else {
       testData.value = await api.getTest(route.params.id)
     }
-  //Сортировка
+
+    if (
+      testData.value.data.data.body.literatureParameters &&
+      testData.value.data.data.body.literatureParameters.showLiteratureReferences
+    ) {
+      const literatureParams = testData.value.data.data.body.literatureParameters;
+      
+      testData.value.data.data.questions.forEach(question => {
+        question.body.content.forEach(contentItem => {
+          if (contentItem.componentName === "ContentLiterature") {
+            contentItem.componentData = {
+              ...contentItem.componentData,
+              ...literatureParams
+            };
+          }
+        });
+      });
+    }
+
   gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
 
   if (testData.value.data.data.body?.randomQuestions?.enableRandomQuestions) {
