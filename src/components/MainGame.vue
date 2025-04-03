@@ -19,6 +19,7 @@
           <component
             :is="componentId(content.componentName)"
             :testStyle="testStyle"
+            :literatureParams="literatureParams"
             v-model:componentData="content.componentData"
             @action="doAction($event)"
             @chooseAction="chooseAction($event)"
@@ -76,6 +77,7 @@ const modalHintData = ref({})
 const answerBeforeHint = ref()
 
 const contentFeedback = ref()
+const literatureParams = ref()
 
 const user = ref({})
 
@@ -137,19 +139,8 @@ const startSession = async (isPlatform) => {
       testData.value.data.data.body.literatureParameters &&
       testData.value.data.data.body.literatureParameters.showLiteratureReferences
     ) {
-      const literatureParams = testData.value.data.data.body.literatureParameters;
-      
-      testData.value.data.data.questions.forEach(question => {
-        question.body.content.forEach(contentItem => {
-          if (contentItem.componentName === "ContentLiterature") {
-            contentItem.componentData = {
-              ...contentItem.componentData,
-              ...literatureParams
-            };
-          }
-        });
-      });
-    }
+        literatureParams.value = testData.value.data.data.body.literatureParameters;
+      }
 
   gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
 

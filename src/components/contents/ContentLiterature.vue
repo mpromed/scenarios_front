@@ -1,8 +1,8 @@
 <template>
-    <div v-if="props.componentData.showLiteratureReferences">
+    <div v-if="props.literatureParams.showLiteratureReferences">
       <h3 class="content-title">Литература:</h3>
       <ol class="content-list">
-        <li v-for="reference in props.componentData.literatureReferences" :key="reference.id" class="content-text">
+        <li v-for="reference in props.literatureParams.literatureReferences" :key="reference.id" class="content-text">
           <a :href="reference.url" target="_blank" rel="noopener noreferrer">{{ reference.text }}</a>
         </li>
       </ol>
@@ -10,7 +10,7 @@
   </template>
   
   <script setup>
-  const props = defineProps(['componentData', 'testStyle']);
+  const props = defineProps(['componentData', 'literatureParams', 'testStyle']);
   </script>
   
   <style>
