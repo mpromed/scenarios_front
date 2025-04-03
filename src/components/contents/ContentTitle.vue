@@ -27,6 +27,15 @@ const props = defineProps(['componentData', 'testStyle'])
   /* color: v-bind("testStyle.titleColor"); */
 }
 
+@media screen and (max-width: 1300px){
+  .content-title{
+    font-size: 24px;
+    line-height: 30px;
+    margin-top: 8px;
+    margin-bottom: 8px;
+  }
+}
+
 @media screen and (max-width: 480px){
   .content-title{
     font-size: 24px;

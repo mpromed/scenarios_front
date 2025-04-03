@@ -15,7 +15,12 @@ export default defineConfig({
   },
   // base: ''
   // base: '/ozon-front/'
-  base: '/ozon-front-395/'
+  // base: '/ozon-front-395/'
   // base: '/ozon-front-397/'
+  // base: '/ozon-front-399/'
+  // base: '/ozon-front-398/'
+  // base: '/ozon-front-401/'
+  // base: '/ozon-front-403/'
+  base: '/ozon-front-404/'
   // base: '/newfrontprod/'
 })

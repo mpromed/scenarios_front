@@ -104,11 +104,23 @@ li {
   max-height: 300px;
 }
 
+@media screen and (max-width: 1300px){
+  .answer-checkbox-text{
+    font-size: 14px;
+    line-height: 17px;
+    padding-left: 0;
+  }
+  /* .answer-checkbox-rectangle {
+    width: 20px;
+    height: 20px;
+  } */
+}
+
 @media screen and (max-width: 480px){
 
   .answer-checkbox-image{
-    max-height: 28vh;
-    max-width: 28vh;
+    /* max-height: 28vh;
+    max-width: 28vh; */
   }
   .answer-checkbox-rectangle {
     width: 20px;

@@ -13,7 +13,7 @@
     @closeModalHint="closeModalHint"
   />
 
-  <div v-if="actualView && gameQuestions[step].question_type_id !== 5 && step !== 1" class="game-wrapper">
+  <div v-if="actualView && gameQuestions[step].question_type_id !== 5 &&  step === 0" class="game-wrapper">
     <div class="game-container"      
           :class="{
             'result-container': hasContentResult,
@@ -42,6 +42,7 @@
               v-if="!isContentImages(content.componentName)"
               :is="componentId(content.componentName)"
               :testStyle="testStyle"
+              :step="step"
               v-model:componentData="content.componentData"
               @action="doAction($event)"
               @chooseAction="chooseAction($event)"
@@ -53,7 +54,7 @@
   </div>
 
 <!-- Для второй страницы -->
-  <div v-if="actualView&&gameQuestions[step].question_type_id!==5 && step === 1" class="game-wrapper">
+  <div v-if="actualView&&gameQuestions[step].question_type_id!==5 && step > 0" class="game-wrapper">
     <div class="game-container-step-1">
       <div v-if="actualView.content" class="game-content-step-1">
         <template v-for="content in actualView.content" :key="content.id">
@@ -194,7 +195,7 @@ const getTestData = async (iSstartAgain) => {
       if(isPlatform){
         testData.value = await api.getUserCourseTest(route.query.group_id, route.query.division_id, route.query.course_id, route.params.id)
       } else {
-        testData.value = await api.getTest(395)
+        testData.value = await api.getTest(404)
         // testData.value = await api.getTest(route.params.id)
       }
     //Сортировка
@@ -294,9 +295,9 @@ const calculateContentAnswers = () => {
 
 async function sendingAnswer (data) {
     if(isPlatform.value){
-      await sendUserStatistics(gameQuestions.value[step.value].id, 395, route.query.course_id, data);
+      await sendUserStatistics(gameQuestions.value[step.value].id, 404, route.query.course_id, data);
     } else {
-      await sendStatistics(gameQuestions.value[step.value].id, 395, data);
+      await sendStatistics(gameQuestions.value[step.value].id, 404, data);
     }
 }
 
@@ -1212,7 +1213,9 @@ onMounted(() => {
 .other-components-wrapper {
   display: flex;
   flex-direction: column;
-  width: 50%;
+  /* width: 50%; */
+  width: 100%;
+  justify-content: center;
   min-height: 60vh;
   padding-right: 1vw;
   padding-left: 1vw;

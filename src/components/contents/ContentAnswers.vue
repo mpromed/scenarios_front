@@ -1,5 +1,5 @@
 <template>
-<div :class="{'multi-wrapper': componentData.isAnswersWithImage,
+  <div :class="{'multi-wrapper': componentData.isAnswersWithImage,
               'image-answers-wrapper': componentData.isAnswersOnImage}">
 
   <ContentAnswersOnImage :componentData=props.componentData @switchAnswer="switchAnswer" v-if="componentData.isAnswersOnImage"/>
@@ -7,9 +7,10 @@
   <div class="left-side" v-if="componentData.isAnswersWithImage">
     <ContentImages
     :componentData=componentData.imagesData
+    :step="step"
     />
   </div>
-  <div :class="{'right-side': componentData.isAnswersWithImage}">
+  <div :class="{'right-side': componentData.isAnswersWithImage}" class="flex-justify-center">
     <ContentText v-if="componentData.isAnswersWithImage && componentData.textData != undefined"
       :componentData=componentData.textData
       :testStyle="props.testStyle"
@@ -89,8 +90,9 @@ const globalStore = useGlobalStore()
 const emit = defineEmits(['action', 'chooseAction'])
 import { computed } from 'vue'
 
-const props = defineProps(['componentData', 'testStyle'])
+const props = defineProps(['componentData', 'testStyle', 'step'])
 const gridTemplateColumns = ref('')
+const percentAnswerBlock = ref(null)
 
 if (props.componentData.columns) {
   gridTemplateColumns.value = `repeat(${props.componentData.columns}, minmax(0, 1fr))`
@@ -140,6 +142,14 @@ onMounted(() => {
     if (props.componentData.doShuffle && allUnchecked.value) {
       shuffleAnswers();
     }
+
+    if (props.componentData.answersList) {
+      percentAnswerBlock.value = `${100/props.componentData.answersList.length}%`
+      console.log(12321214, percentAnswerBlock.value);
+      
+    }
+    
+    
 })
 
 
@@ -220,10 +230,15 @@ const buttonClick = (action) => {
   font-size: 24px;
   line-height: 29px;
   color: #121717;
-  max-width: 250px;
+  max-width: v-bind('percentAnswerBlock');
+  /* max-width: 250px; */
   max-height: 330px;
   width: 100%;
   height: 100%;
+}
+.flex-justify-center{
+  display: flex;
+  justify-content: center;
 }
 .content-answers{
   display: flex;
@@ -294,6 +309,14 @@ const buttonClick = (action) => {
   .content-answers{
     margin-top: 12px;
   }
+  .answers-image-checkboxes-list{
+    width: 100%;
+    column-gap: 15px;
+  }
+  .answer-checkbox-text{
+    font-size: 12px;
+    line-height: 16px;
+  }
 }
 
 @media screen and (max-width: 1000px){
@@ -353,5 +376,12 @@ const buttonClick = (action) => {
   /* img {
     width: 92vw !important;
   } */
+  
+  .answers-checkboxeslist-image-iiem {
+    max-width: none;
+  }
+  .answers-image-checkboxes-list{
+    flex-wrap: nowrap;
+  }
 }
 </style>
