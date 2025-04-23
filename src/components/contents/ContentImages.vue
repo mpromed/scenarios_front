@@ -22,7 +22,7 @@
 </template>
 
 <script setup>
-import { ref, watch, computed} from 'vue'
+import { ref, watchEffect, computed} from 'vue'
 import ModalImage from '@/components/contents/ModalImage.vue'
 import {useGlobalStore} from '@/stores/globalStore.js'
 
@@ -37,6 +37,7 @@ const showModalImage = ref(false)
 const ckickedImageURL = ref('')
 
 const props = defineProps(['componentData'])
+
 imagesWidthPercent.value = props.componentData.imagesWidthPercent + "%"
 imageItemWidthPercent.value = 100/props.componentData.imagesList.length + "%"
 

@@ -3,9 +3,14 @@
               'image-answers-wrapper': componentData.isAnswersOnImage}">
 
   <ContentAnswersOnImage :componentData=props.componentData @switchAnswer="switchAnswer" v-if="componentData.isAnswersOnImage"/>
-
+  <!-- <div>{{componentData}}</div> -->
   <div class="left-side" v-if="componentData.isAnswersWithImage">
     <ContentImages
+    :componentData=reactiveImagesData.imagesData
+    v-if="props.componentData.answersButtonType === 'imageHoverButtons'"
+    />
+    <ContentImages
+    v-else
     :componentData=componentData.imagesData
     />
   </div>
@@ -60,6 +65,20 @@
         />
       </div>
 
+      <div v-if="props.componentData.answersButtonType === 'imageHoverButtons'" class="answers-buttons-list">
+        <ButtonAnswer
+          v-for="(answer, index) in props.componentData.answersList"
+          :answerText="answer.answerText"
+          :isChecked="answer.isChecked ? true : false"
+          :imageData=componentData.imagesData
+          :imageURL = "answer.hoverButtonImage.imageURL"
+          @click="switchAnswer(index)"
+          class="answers-buttons-list-iiem"
+          @hover-enter="handleImageHover"
+          @hover-leave="resetImage"
+        />
+      </div>
+
       <div 
         v-if="componentData.showLegend"
         v-html="legendSummaryText"
@@ -81,7 +100,7 @@ import CheckboxImageAnswer from '@/components/contents/CheckboxImageAnswer.vue'
 import ContentImages from '@/components/contents/ContentImages.vue'
 import ContentAnswersOnImage from '@/components/contents/ContentAnswersOnImage.vue'
 import ContentText from '@/components/contents/ContentText.vue'
-import { defineEmits, onMounted, ref, nextTick } from 'vue'
+import { defineEmits, onMounted, ref, reactive, nextTick } from 'vue'
 import { useGlobalStore } from '@/stores/globalStore'
 
 const globalStore = useGlobalStore()
@@ -91,6 +110,23 @@ import { computed } from 'vue'
 
 const props = defineProps(['componentData', 'testStyle'])
 const gridTemplateColumns = ref('')
+
+const reactiveImagesData = reactive({
+  imagesData: props.componentData.answersButtonType === 'imageHoverButtons'
+    ? JSON.parse(JSON.stringify(props.componentData.imagesData))
+    : null
+})
+
+const originalImageURL = ref(props.componentData.answersButtonType === 'imageHoverButtons'
+? reactiveImagesData.imagesData.imagesList[0]?.imageURL : '')
+
+function handleImageHover(newURL) {
+  reactiveImagesData.imagesData.imagesList[0].imageURL = newURL
+}
+
+function resetImage() {
+  reactiveImagesData.imagesData.imagesList[0].imageURL = originalImageURL.value
+}
 
 if (props.componentData.columns) {
   gridTemplateColumns.value = `repeat(${props.componentData.columns}, minmax(0, 1fr))`
@@ -102,9 +138,14 @@ else {
 const legendSummaryText = computed(() => `<p>${props.componentData.legendText} <span style="color: ${props.componentData.legendTextColor};">${props.componentData.legendColoredText}</span>`)
 const switchAnswer = (index) => {
 
+  if(props.componentData.answersButtonType === 'imageHoverButtons'){
+    originalImageURL.value = props.componentData.answersList[index].hoverButtonImage.imageURL
+  }
+
   if (props.componentData.isComplete) {
     return
   }
+
   if (props.componentData.multiple) {
     if (props.componentData.answersList[index].isChecked) {
       props.componentData.answersList[index].isChecked = false
