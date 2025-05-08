@@ -195,7 +195,7 @@ const getTestData = async (iSstartAgain) => {
       if(isPlatform){
         testData.value = await api.getUserCourseTest(route.query.group_id, route.query.division_id, route.query.course_id, route.params.id)
       } else {
-        testData.value = await api.getTest(404)
+        testData.value = await api.getTest(398)
         // testData.value = await api.getTest(route.params.id)
       }
     //Сортировка
@@ -295,9 +295,9 @@ const calculateContentAnswers = () => {
 
 async function sendingAnswer (data) {
     if(isPlatform.value){
-      await sendUserStatistics(gameQuestions.value[step.value].id, 404, route.query.course_id, data);
+      await sendUserStatistics(gameQuestions.value[step.value].id, 398, route.query.course_id, data);
     } else {
-      await sendStatistics(gameQuestions.value[step.value].id, 404, data);
+      await sendStatistics(gameQuestions.value[step.value].id, 398, data);
     }
 }
 
