@@ -71,7 +71,7 @@
           :answerText="answer.answerText"
           :isChecked="answer.isChecked ? true : false"
           :imageData=componentData.imagesData
-          :imageURL = "answer.hoverButtonImage.imageURL"
+          :imageURL = "answer.image.imageURL"
           @click="switchAnswer(index)"
           class="answers-buttons-list-iiem"
           @hover-enter="handleImageHover"
@@ -137,32 +137,32 @@ else {
 
 const legendSummaryText = computed(() => `<p>${props.componentData.legendText} <span style="color: ${props.componentData.legendTextColor};">${props.componentData.legendColoredText}</span>`)
 const switchAnswer = (index) => {
-
-  if(props.componentData.answersButtonType === 'imageHoverButtons'){
-    originalImageURL.value = props.componentData.answersList[index].hoverButtonImage.imageURL
+  const selectedAnswer = props.componentData.answersList[index];
+  // Обновляем URL изображения на основе выбранного ответа
+  if (props.componentData.answersButtonType === 'imageHoverButtons') {
+    if (selectedAnswer.image) { // Проверяем, что image существует
+      reactiveImagesData.imagesData.imagesList[0].imageURL = selectedAnswer.image.imageURL; // Обновляем URL
+      props.componentData.imagesData.imagesList[0].imageURL = selectedAnswer.image.imageURL;
+    } else {
+      return;
+    }
   }
 
   if (props.componentData.isComplete) {
-    return
+    return;
   }
 
   if (props.componentData.multiple) {
-    if (props.componentData.answersList[index].isChecked) {
-      props.componentData.answersList[index].isChecked = false
-    } else {
-      props.componentData.answersList[index].isChecked = true
-    }
+    selectedAnswer.isChecked = !selectedAnswer.isChecked;
   } else {
-    for (let i = 0; i < props.componentData.answersList.length; i++) {
-      props.componentData.answersList[i].isChecked = false
-    }
-    props.componentData.answersList[index].isChecked = true
-    if(props.componentData.answersList[index].action && props.componentData.answersList[index].action.clickAction){
-      emit('action', props.componentData.answersList[index].action)
-    } else {
-      emit('chooseAction', props.componentData.answersList[index].action)
-    }
+    props.componentData.answersList.forEach(answer => answer.isChecked = false);
+    selectedAnswer.isChecked = true;
 
+    if (selectedAnswer.action && selectedAnswer.action.clickAction) {
+      emit('action', selectedAnswer.action);
+    } else {
+      emit('chooseAction', selectedAnswer.action);
+    }
   }
 }
 
