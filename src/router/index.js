@@ -7,7 +7,8 @@ const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
   routes: [
     {
-      path: '/game/:id',
+      // path: '/game/:id',
+      path: '/',
       name: 'game',
       component: MainGame
     }

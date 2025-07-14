@@ -126,7 +126,8 @@ const getTestData = async () => {
     
     }
     else {
-      testData.value = await api.getTest(route.params.id)
+      testData.value = await api.getTest(138)
+      // testData.value = await api.getTest(route.params.id)
       setSession(testData.value.data.data.session_id)
     }
     //Сортировка
@@ -228,9 +229,11 @@ const componentId = (componentName) => {
 
 const sendingAnswer = async (data) => {
   if(isPlatform.value){
-    await sendUserStatistics(gameQuestions.value[step.value].id, route.params.id, route.query.course_id, data);
+    // await sendUserStatistics(gameQuestions.value[step.value].id, route.params.id, route.query.course_id, data);
+    await sendUserStatistics(gameQuestions.value[step.value].id, 138, route.query.course_id, data);
   } else {
-    await sendStatistics(gameQuestions.value[step.value].id, route.params.id, data);
+    // await sendStatistics(gameQuestions.value[step.value].id, route.params.id, data);
+    await sendStatistics(gameQuestions.value[step.value].id, 138, data);
   }
 }
 const closeSession = async () => {
