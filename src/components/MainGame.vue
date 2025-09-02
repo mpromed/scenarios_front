@@ -13,33 +13,15 @@
     @closeModalHint="closeModalHint"
   />
 
-  <div v-if="actualView && gameQuestions[step].question_type_id !== 5 &&  step === 0" class="game-wrapper">
-    <div class="game-container"      
-          :class="{
-            'result-container': hasContentResult,
-          }">
-      <div v-if="actualView.content" class="game-content">
-        <!-- Отображение информации о текущем вопросе -->
+  <div v-if="actualView" class="game-wrapper">
+    <div class="game-container">
+      <div v-if="actualView.content && gameQuestions[step].question_type_id!==5" class="game-content">
 
-        <div class="content-images-wrapper" v-if="hasContentImages">
-          <template v-for="content in actualView.content" :key="content.id">
-            <component
-              v-if="isContentImages(content.componentName)"
-              :is="componentId(content.componentName)"
-              :testStyle="testStyle"
-              v-model:componentData="content.componentData"
-              @action="doAction($event)"
-              @chooseAction="chooseAction($event)"
-            />
-          </template>
-        </div>
         <div class="other-components-wrapper">
-            <!-- <div v-if="hasContentAnswers" class="question-info">
-              Вопрос {{ answerIndex }} из {{ globalStore.contentAnswersCount }}
-            </div> -->
+
           <template v-for="content in actualView.content" :key="content.id">
             <component
-              v-if="!isContentImages(content.componentName)"
+              
               :is="componentId(content.componentName)"
               :testStyle="testStyle"
               :step="step"
@@ -53,23 +35,7 @@
     </div>
   </div>
 
-<!-- Для второй страницы -->
-  <div v-if="actualView&&gameQuestions[step].question_type_id!==5 && step > 0" class="game-wrapper">
-    <div class="game-container-step-1">
-      <div v-if="actualView.content" class="game-content-step-1">
-        <template v-for="content in actualView.content" :key="content.id">
-          <component
-            :is="componentId(content.componentName)"
-            :testStyle="testStyle"
-            :step = "step"
-            v-model:componentData="content.componentData"
-            @action="doAction($event)"
-            @chooseAction="chooseAction($event)"
-          />
-        </template>
-      </div>
-    </div>
-  </div>
+
 
   <div v-if="actualView&&gameQuestions[step].question_type_id===5&&actualView.chatData" class="chat-wrapper">
     <chatMain
@@ -79,7 +45,7 @@
     />
   </div>
   
-  <!-- <div>{{ user }}</div> -->
+
 </template>
 
 <script setup>
@@ -87,6 +53,7 @@ import { ref, defineAsyncComponent, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import api from '@/api'
 import axios from 'axios'
+import telegramService from '@/Services/telegramService'
 import { sendStatistics, sendUserStatistics } from '@/Services/statistics';
 import {setToken, setSession} from '@/api'
 import gameDataJSON from '@/data/data.json'
@@ -124,25 +91,6 @@ const contentFeedback = ref()
 const user = ref({})
 const authData = ref({})
 
-// Функция для проверки, является ли компонент ContentImages
-const isContentImages = (componentName) => {
-  return componentName === 'ContentImages';
-};
-
-// Проверка наличия ContentImages
-const hasContentImages = computed(() => {
-  return actualView.value.content.some(content => isContentImages(content.componentName));
-});
-
-const hasContentAnswers = computed(() => {
-  return actualView.value.content.some(content => content.componentName === 'ContentAnswers');
-});
-
-const hasContentResult = computed(() => {
-  return actualView.value.content.some(content => content.componentName === 'ContentResult');
-});
-
-
 const step = ref(0)
 const userStep = ref(0)
 const actualView = ref()
@@ -167,11 +115,6 @@ const answerIndex = ref(1)
 
 const urlBackgroundImage = computed(() => `url(${testStyle.value.backgroundImage})`)
 
-//Случайное число из диапазона min ( включено ) и max ( не включено )
-const randomNumber = (min, max) => {
-  return Math.random() * (max - min) + min;
-}
-
 const countAnswers = (isRight, isHint) => {
 
   if(isRight){
@@ -190,7 +133,6 @@ const countAnswers = (isRight, isHint) => {
 }
 
 function sortQuestionsAndSetup() {
-  // Сортировка по seq_no
     gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
    
   if (typeof calculateContentAnswers === 'function') {
@@ -198,7 +140,6 @@ function sortQuestionsAndSetup() {
 
   }
 
-  // Перемешивание по rangeList, если включено
     if (testData.value.data.data.body?.randomQuestions?.enableRandomQuestions) {
       const rangeList = testData.value.data.data.body.randomQuestions.rangeList
       rangeList.sort((a, b) => b.startRange - a.endRange)
@@ -226,21 +167,18 @@ function sortQuestionsAndSetup() {
     stepHistory.value.push(gameQuestions.value[step.value].internal_id)
 }
 
-//Загрузка с бэка
 const getTestData = async (iSstartAgain) => {
   const startSession = async (isPlatform) => {
     try {
       if(isPlatform){
         testData.value = await api.getUserCourseTest(route.query.group_id, route.query.division_id, route.query.course_id, route.params.id)
       } else if(!isGame.value) {
-        // Если есть токен (авторизация через Telegram), используем getUserTest
         if(axios.defaults.headers.common['Authorization']) {
           testData.value = await api.getUserTest(route.params.id, 25)
         } else {
           testData.value = await api.getTest(route.params.id)
         }
       }
-    //Сортировка
     sortQuestionsAndSetup()
 
     setSession(testData.value.data.data.session_id)
@@ -251,7 +189,7 @@ const getTestData = async (iSstartAgain) => {
       })
       localStorage.setItem('startDate', startDate.value)
     } catch (error) {
-      console.error(error)
+
     }
   }
 
@@ -267,46 +205,37 @@ const getTestData = async (iSstartAgain) => {
   }
 
   try {
-    console.log(route.query.is_game)
-
-    // Telegram WebApp auth → get token → set Authorization header
-    const tg = window && window.Telegram ? window.Telegram : undefined
-    if (tg && tg.WebApp && tg.WebApp.initDataUnsafe && tg.WebApp.initDataUnsafe.user) {
+    if (telegramService.isTelegramAvailable()) {
       try {
-        tg.WebApp.expand && tg.WebApp.expand()
-        const unsafe = tg.WebApp.initDataUnsafe
-        user.value = unsafe.user || {}
+        await telegramService.init()
+        
+        const unsafe = telegramService.getInitDataUnsafe()
+        if (unsafe && unsafe.user) {
+          user.value = unsafe.user || {}
 
-        authData.value.group = 'tg-test'
-        authData.value.login = (unsafe.user && unsafe.user.username) ? unsafe.user.username : ''
-        authData.value.name = unsafe.user ? `${unsafe.user.first_name || ''} ${unsafe.user.last_name || ''}`.trim() : ''
-        authData.value.description = 'тест телеграм юзеров'
-        authData.value.email = ''
+          authData.value.group = 'tg-test'
+          authData.value.login = (unsafe.user && unsafe.user.username) ? unsafe.user.username : ''
+          authData.value.name = unsafe.user ? `${unsafe.user.first_name || ''} ${unsafe.user.last_name || ''}`.trim() : ''
+          authData.value.description = 'тест телеграм юзеров'
+          authData.value.email = ''
 
-        const auth = await api.authTelegram(authData.value)
-        const token = auth && auth.data && auth.data.data && auth.data.data.token ? auth.data.data.token.auth_token : null
-        if (token) {
-          await setToken(token)
+          const auth = await api.authTelegram(authData.value)
+          const token = auth && auth.data && auth.data.data && auth.data.data.token ? auth.data.data.token.auth_token : null
+          if (token) {
+            await setToken(token)
+          }
         }
       } catch (e) {
-        console.warn('Telegram auth failed:', e)
       }
     }
 
     if (route.query.is_game === "true") {
-    // if (true) {
       isGame.value = true
       startGameScenario()
     }
  
     if (route.query.is_platform === "true") {
       isPlatform.value = true
-
-      // Для локального тестирования
-      // const tokenn = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3MzIxNTg2NTIuNDc4MjYyLCJpYXQiOjE3MzEwNzg2NTIuNDc4MjY0LCJ1c2VybmFtZSI6InRlc3RyZXBvcnRlcjAxIiwicm9sZXMiOlsidXNlci1wYXJ0IiwicHVibGljLXRlc3RzIiwicmVwb3J0LXZpZXdlciJdfQ.fJXcpnXqoGwjzISJWBKdydEsqCBGvrk2glbxRHWSiWw'
-      // await setToken(tokenn)
-      // startSession(isPlatform.value)
-
 
       if(iSstartAgain) {
         if(isGame.value){
@@ -325,21 +254,16 @@ const getTestData = async (iSstartAgain) => {
 
       };
 
-      // async function checkToken(token) {
-      //   await setToken(token)
-      // }
+
       
     } else if(route.query.is_game !== "true"){
       startSession(isPlatform.value)
     }
-    
-
 
   } catch (error) {
-    console.error(error)
   } 
 }
-// getTestData()
+
 
 const calculateContentAnswers = () => {
       globalStore.contentAnswersCount = gameQuestions.value.reduce((count, item) => {
@@ -349,8 +273,6 @@ const calculateContentAnswers = () => {
         return count + (hasContentAnswers ? 1 : 0);
       }, 0);
     };
-
-//Отправка ответов на сервер
 
 async function sendingAnswer (data) {
     if(isGame.value){
@@ -391,13 +313,10 @@ const stopTimer = () => {
   localStorage.setItem('totalSeconds', totalSeconds.value)
   clearInterval(timerInterval.value);
 }
-// // Локальная загрузка JSON
-// gameQuestions.value = gameDataJSON.data.data.questions
-// gameQuestions.value.sort((a, b) => a.seq_no - b.seq_no)
-// actualView.value = gameQuestions.value[step.value].body
 
 
-// const testStyle = gameDataJSON.data.data.body.testStyle
+
+
 
 
 const componentId = (componentName) => {
@@ -424,13 +343,13 @@ const checkClose = async (action) => {
     await closeSession()
   }
   if(isGame.value && action.closeSessionPick) {
-    // Отправляем в следующем тике событий
+
     setTimeout(() => {
       try {
         window.parent.postMessage("getReward");
-        console.log("getReward");
+
       } catch (e) {
-        console.warn("Ошибка отправки сообщения:", e);
+
       }
     }, 0);
   }
@@ -448,14 +367,10 @@ const sendFeedback = async () => {
         )
 }
 
-//Выполнение actions
-const doAction = async (action) => {
-  
-  scrollToTop()
-  // actualView.value.numberTry = 1
-  if (action.trackRepeatAnswer && actualView.value.isComplete) { // Добавить isCompleted actualView
-    // Если trackRepeatAnswer: true и вопрос уже отвечен, то отправляем данные и завершаем выполнение функции
 
+const doAction = async (action) => {
+  scrollToTop()
+  if (action.trackRepeatAnswer && actualView.value.isComplete) {
     stopTimer()
     await sendingAnswer({
       "totalTime": totalTime.value,
@@ -928,7 +843,7 @@ const checkAnswersNew = async (answersData) => {
         }
         return false
       default:
-        alert( "Что-то не сработало" );
+
     }
   }
   else {
@@ -1260,13 +1175,13 @@ onMounted(() => {
   width: 80%;
   max-height: 90%;
   min-height: 50%;
-  /* padding-top: 40px;
-  padding-bottom: 40px; */
+  padding-top: 40px;
+  padding-bottom: 40px;
   box-sizing: border-box;
   overflow-y: auto;
   border: 2px solid #00ADD9;
   border-radius: 10px;
-  /* border-color: v-bind("testStyle.windowBorderColor"); */
+
 }
 
 .result-container{
@@ -1275,7 +1190,7 @@ onMounted(() => {
 
 .game-content {
   display: flex;
-  flex-direction: row; /* Горизонтальное расположение для основного контейнера */
+  flex-direction: row;
   width: 100%;
   height: 95%;
   overflow-y: auto;
@@ -1284,14 +1199,14 @@ onMounted(() => {
 
 .content-images-wrapper {
   width: 50%;
-  flex: 0 0 auto; /* Не растягивать */
-  margin-right: 20px; /* Отступ между изображениями и остальными компонентами */
+  flex: 0 0 auto;
+  margin-right: 20px;
 }
 
 .other-components-wrapper {
   display: flex;
   flex-direction: column;
-  /* width: 50%; */
+
   width: 100%;
   justify-content: center;
   min-height: 60vh;
@@ -1320,7 +1235,7 @@ onMounted(() => {
   height: 100vh;
 }
 
-/* Для второй страницы */
+
 .game-container-step-1{
   display: flex;
   justify-content: center;
@@ -1349,7 +1264,55 @@ onMounted(() => {
   overflow-y: auto;
 }
 
-/* .game-container{
+
+
+@media screen and (max-width: 1300px){
+  .game-container {
+    width: 88%;
+    max-height: 92%;
+  }
+}
+
+@media screen and (max-width: 768px){
+  .chat-wrapper{
+    overscroll-behavior: contain;
+    touch-action: none;
+    height: 100dvh;
+    overflow: hidden;
+  }
+}
+
+@media screen and (max-width: 480px){
+html, body {
+  overflow: hidden !important;
+  position: fixed !important;
+  height: 100dvh !important;
+  width: 100vw !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#app {
+  overflow: hidden !important;
+  position: relative !important;
+  height: 100dvh !important;
+  width: 100vw !important;
+}
+
+.game-wrapper{
+  overscroll-behavior: none;
+  touch-action: none;
+  height: 100dvh;
+  overflow: hidden;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+}
+
+.game-container{
   display: flex;
   justify-content: center;
 
@@ -1366,79 +1329,57 @@ onMounted(() => {
 
   border: 1px solid #FFFFFF;
   border-color: v-bind("testStyle.windowBorderColor");
-} */
+  
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  margin: 0;
+  border-radius: 0px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+}
+.game-content{
 
-/* .game-content{
   display: flex;
   flex-direction: column;
 
   width: 90%;
   height: 95%;
   overflow-y: auto;
-} */
-
-@media screen and (max-width: 1300px){
-  .game-container {
-    width: 88%;
-    max-height: 92%;
-  }
-}
-
-@media screen and (max-width: 768px){
-  .chat-wrapper{
-    overscroll-behavior: contain;
-    touch-action: none;
-    height: 100dvh;
-  }
-}
-
-@media screen and (max-width: 480px){
-.game-wrapper{
-  overscroll-behavior: contain;
-  touch-action: none;
-  height: 100dvh;
-}
-
-.game-container{
-  overscroll-behavior: contain;
-  touch-action: none;
-  width: 100%;
-  min-height: 100%;
-  max-height: 100%;
-  /* padding-top: 10px; */
-  padding-bottom: 10px;
-  border-radius: 0px;
+  padding: 0;
+  margin: 0;
   box-sizing: border-box;
-  overflow-y: auto;
-  
-  padding-bottom: 0;
-  border: 0;
-}
-.game-content{
-  width: 100%;
-  /* padding-right: 2.5%;
-  padding-left: 2.5%; */
-  height: auto;
-  min-height: 100%;
-  flex-direction: column;
+  overflow-x: hidden;
 }
 
   .other-components-wrapper {
-    flex-direction: column; /* Убедимся, что все элементы в столбец */
-    width: 99vw;
+    flex-direction: column;
+    width: 100%;
     margin: 0;
     padding: 0;
     align-items: center;
     height: auto;
-    min-height: 40vh;
+    box-sizing: border-box;
+    overflow-y: visible;
   }
   .content-images-wrapper {
     height: auto;
-    flex-direction: column; /* Убедимся, что все элементы в столбец */
-    width: 99vw;
+    flex-direction: column;
+    width: 100%;
     margin: 0;
     padding: 0;
     align-items: center;
+    box-sizing: border-box;
+    overflow-y: visible;
+  }
+  
+  .result-container {
+    width: 100%;
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
   }
 
 }

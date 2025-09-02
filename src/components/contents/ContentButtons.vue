@@ -60,11 +60,13 @@ const buttonClick = (action) => {
   color: white;
   border-radius: 30px;
 }
-.content-buttons-item:hover{
-  background: #00aed998;
-  /* background: v-bind("testStyle.buttonColorHover");
-  border-color: v-bind("testStyle.borderButtonColorHover");
-  color: v-bind("testStyle.buttonTextColorHover"); */
+@media (min-width: 480px) {
+  .content-buttons-item:hover{
+    background: #00aed998;
+    /* background: v-bind("testStyle.buttonColorHover");
+    border-color: v-bind("testStyle.borderButtonColorHover");
+    color: v-bind("testStyle.buttonTextColorHover"); */
+  }
 }
 
 @media screen and (max-width: 480px){

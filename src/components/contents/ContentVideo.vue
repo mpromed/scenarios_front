@@ -12,7 +12,6 @@
 import { ref, watch, computed} from 'vue'
 import {useGlobalStore} from '@/stores/globalStore.js'
 const props = defineProps(['componentData'])
-console.log(props.componentData)
 const videoWidthPercent = ref()
 const videoWidthPercentMobile = ref()
 videoWidthPercent.value = props.componentData.videoWidthPercent + "%"

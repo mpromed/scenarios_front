@@ -65,9 +65,11 @@ li {
   width: 100%;
 }
 
-.answer-button:hover{
+@media (min-width: 480px) {
+  .answer-button:hover{
     background-color: #004B98;
     color: #FFFFFF;
+  }
 }
 
 @media screen and (max-width: 480px){

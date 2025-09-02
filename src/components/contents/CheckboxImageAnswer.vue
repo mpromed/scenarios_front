@@ -12,6 +12,9 @@
               'alt-checkbox': isDisable&&isRightAlt
             }"
             class="answer-checkbox-rectangle"
+            @touchstart="handleTouchStart"
+            @touchend="handleTouchEnd"
+            @click="handleClick"
           >
             <img v-if="isChecked" src="@/assets/images/answerCheckMark.svg" alt="check mark" />
           </div>
@@ -21,6 +24,9 @@
           v-html="answerText"
           :class="{ 'cursor-pointer': !isDisable }"
           class="answer-checkbox-text"
+          @touchstart="handleTouchStart"
+          @touchend="handleTouchEnd"
+          @click="handleClick"
         ></div>
       </div>
     </div>
@@ -28,6 +34,8 @@
 </template>
 
 <script setup>
+import { ref } from 'vue'
+
 const props = defineProps({
   isChecked: { type: Boolean, default: false },
   isDisable: { type: Boolean, default: false },
@@ -37,6 +45,52 @@ const props = defineProps({
   checkboxColor: { type: String, default: '#2ea809'},
   imageURL: {type: String, default: ''}
 })
+
+const emit = defineEmits(['click'])
+
+const touchStartTime = ref(0)
+const touchStartPos = ref({ x: 0, y: 0 })
+
+const handleTouchStart = (event) => {
+  if (props.isDisable) return
+  
+  touchStartTime.value = Date.now()
+  touchStartPos.value = {
+    x: event.touches[0].clientX,
+    y: event.touches[0].clientY
+  }
+  
+  // Предотвращаем скролл при касании
+  event.preventDefault()
+}
+
+const handleTouchEnd = (event) => {
+  if (props.isDisable) return
+  
+  const touchEndTime = Date.now()
+  const touchDuration = touchEndTime - touchStartTime.value
+  
+  const touchEndPos = {
+    x: event.changedTouches[0].clientX,
+    y: event.changedTouches[0].clientY
+  }
+  
+  const touchDistance = Math.sqrt(
+    Math.pow(touchEndPos.x - touchStartPos.value.x, 2) + 
+    Math.pow(touchEndPos.y - touchStartPos.value.y, 2)
+  )
+  
+  // Если касание было коротким и не было движения - это клик
+  if (touchDuration < 500 && touchDistance < 10) {
+    event.preventDefault()
+    emit('click')
+  }
+}
+
+const handleClick = (event) => {
+  if (props.isDisable) return
+  emit('click')
+}
 </script>
 
 <style scoped>
@@ -117,7 +171,6 @@ li {
 }
 
 @media screen and (max-width: 480px){
-
   .answer-checkbox-image{
     /* max-height: 28vh;
     max-width: 28vh; */

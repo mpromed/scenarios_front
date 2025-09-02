@@ -74,7 +74,7 @@ const updateImageSize = () => {
       imageSize.value.width = width;
       imageSize.value.height = height;
     } else {
-      console.log('Изображение еще не загружено или элемент не найден');
+      // Изображение еще не загружено или элемент не найден
     }
   });
 };
@@ -105,8 +105,10 @@ onMounted(() => {
     background-color: red;
     cursor: pointer;
 }
-.marker:hover {
+@media (min-width: 480px) {
+  .marker:hover {
     transform: translate(-50%, -50%) scale(1.08) !important;
+  }
 }
 
 /* @media screen and (max-width: 480px){

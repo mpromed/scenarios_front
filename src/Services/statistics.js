@@ -9,7 +9,7 @@ export const sendUserStatistics = async (questionId, testId, courseId, data) => 
       "body": data
     });
   } catch (error) {
-    console.error("Ошибка при отправке статистики пользователя:", error);
+    // Ошибка при отправке статистики пользователя
   }
 };
 
@@ -21,6 +21,6 @@ export const sendStatistics = async (questionId, testId, data) => {
       "body": data
     });
   } catch (error) {
-    console.error("Ошибка при отправке статистики:", error);
+    // Ошибка при отправке статистики
   }
 };

@@ -76,7 +76,7 @@ const showPopUp = ref(false)
 const popUpText = ref("")
 
 if (props.chatData.nodeNumber===undefined) {
-  console.log("Создаем nodeNumber");  
+  // Создаем nodeNumber
   props.chatData.nodeNumber = 0
 }
 const nodeNumber = ref(props.chatData.nodeNumber)
@@ -309,7 +309,7 @@ const closePopup = () => {
 const doMoving = async (actionData) => {
   const nodeIndex = nodeDataList.value.findIndex(x => x.id === actionData.nodeId)
   if (nodeIndex===-1) {
-    console.log("Не найден узел с указанным id")
+    // Не найден узел с указанным id
     return false
   }  
   nodeNumber.value = nodeIndex
@@ -520,8 +520,10 @@ const restartChat = () => {
   border-radius: 30px;
 }
 
-.chat-button-ozon:hover{
-  background: #00aed998;  
+@media (min-width: 480px) {
+  .chat-button-ozon:hover{
+    background: #00aed998;  
+  }
 }
 
 .chat-button-left{
