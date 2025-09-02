@@ -1,7 +1,7 @@
 <template>
   <div class="content-image-wrapper">
     <div class="content-image">
-      <div v-for="imageData in componentData.imagesList" class="content-image-item" >
+      <div v-for="imageData, index in componentData.imagesList" class="content-image-item" :key="index">
         <div @click="openModalImage(imageData.imageURL)">
           <!-- <img :src="getImage(imageData.imageURL)" alt="image" class="content-image-image"> -->
           <img :src="imageData.imageURL" class="content-image-image">
