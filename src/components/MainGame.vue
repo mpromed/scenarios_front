@@ -110,6 +110,7 @@ const totalTime = ref()
 
 const testData = ref()
 const isPlatform = ref(false)
+const isGame = ref(false)
 const numberTry = ref(1)
 const rightAnswers = ref(0)
 const wrongAnswers = ref(0)
@@ -187,26 +188,19 @@ const countAnswers = (isRight, isHint) => {
   }
 }
 
-//Загрузка с бэка
-const getTestData = async (iSstartAgain) => {
-
-  const startSession = async (isPlatform) => {
-    try {
-      if(isPlatform){
-        testData.value = await api.getUserCourseTest(route.query.group_id, route.query.division_id, route.query.course_id, route.params.id)
-      } else {
-        testData.value = await api.getTest(398)
-        // testData.value = await api.getTest(route.params.id)
-      }
-    //Сортировка
+function sortQuestionsAndSetup() {
+  // Сортировка по seq_no
     gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
       console.log(gameQuestions.value)
+  if (typeof calculateContentAnswers === 'function') {
       calculateContentAnswers()
-      console.log(globalStore.contentAnswersCount)
 
+  }
+
+  // Перемешивание по rangeList, если включено
     if (testData.value.data.data.body?.randomQuestions?.enableRandomQuestions) {
       const rangeList = testData.value.data.data.body.randomQuestions.rangeList
-      rangeList.sort((a,b) => b.startRange - a.endRange)
+      rangeList.sort((a, b) => b.startRange - a.endRange)
       for (let i = 0; i < rangeList.length; i++) {
         const rangeLength = rangeList[i].endRange - rangeList[i].startRange + 1        
         const tempRangeList = testData.value.data.data.questions.splice((rangeList[i].startRange - 1), rangeLength)
@@ -229,6 +223,22 @@ const getTestData = async (iSstartAgain) => {
     document.title = testData.value.data.data.name
 
     stepHistory.value.push(gameQuestions.value[step.value].internal_id)
+}
+
+//Загрузка с бэка
+const getTestData = async (iSstartAgain) => {
+  const startSession = async (isPlatform) => {
+
+
+    try {
+      if(isPlatform){
+        testData.value = await api.getUserCourseTest(route.query.group_id, route.query.division_id, route.query.course_id, route.params.id)
+      } else if(!isGame.value) {
+        testData.value = await api.getTest(398)
+        // testData.value = await api.getTest(route.params.id)
+      }
+    //Сортировка
+    sortQuestionsAndSetup()
 
     setSession(testData.value.data.data.session_id)
 
@@ -242,7 +252,25 @@ const getTestData = async (iSstartAgain) => {
     }
   }
 
+  const startGameScenario = async () => {
+    try {
+      if(isGame.value) {
+        testData.value = await api.getTest(route.params.id)
+        sortQuestionsAndSetup()
+      }
+    } catch (error) {
+      
+    }
+  }
+
   try {
+    console.log(route.query.is_game)
+
+    if (route.query.is_game === "true") {
+    // if (true) {
+      isGame.value = true
+      startGameScenario()
+    }
  
     if (route.query.is_platform === "true") {
       isPlatform.value = true
@@ -254,7 +282,11 @@ const getTestData = async (iSstartAgain) => {
 
 
       if(iSstartAgain) {
-        startSession(isPlatform.value)
+        if(isGame.value){
+          startGameScenario()
+        } else {
+          startSession(isPlatform.value)
+        }
       }
 
       window.onmessage = async function(event){
@@ -270,7 +302,7 @@ const getTestData = async (iSstartAgain) => {
       //   await setToken(token)
       // }
       
-    } else {
+    } else if(route.query.is_game !== "true"){
       startSession(isPlatform.value)
     }
     
@@ -280,7 +312,7 @@ const getTestData = async (iSstartAgain) => {
     console.error(error)
   } 
 }
-getTestData()
+// getTestData()
 
 const calculateContentAnswers = () => {
       globalStore.contentAnswersCount = gameQuestions.value.reduce((count, item) => {
@@ -294,6 +326,10 @@ const calculateContentAnswers = () => {
 //Отправка ответов на сервер
 
 async function sendingAnswer (data) {
+    if(isGame.value){
+      return;
+    }
+
     if(isPlatform.value){
       await sendUserStatistics(gameQuestions.value[step.value].id, 398, route.query.course_id, data);
     } else {
@@ -357,8 +393,19 @@ const scrollToTop = () => {
 }
 
 const checkClose = async (action) => {
-  if (action.closeSessionPick) {
+  if (action.closeSessionPick && !isGame.value) {
     await closeSession()
+  }
+  if(isGame.value && action.closeSessionPick) {
+    // Отправляем в следующем тике событий
+    setTimeout(() => {
+      try {
+        window.parent.postMessage("getReward");
+        console.log("getReward");
+      } catch (e) {
+        console.warn("Ошибка отправки сообщения:", e);
+      }
+    }, 0);
   }
 }
 
@@ -583,6 +630,9 @@ const doAction = async (action) => {
       //Закрыть фрейм (если на одном домене)
       window.parent.postMessage("closeFrame");
     }    
+    if(isGame.value) {
+      window.parent.postMessage("getReward");
+    }
   }
 
   if (action.name === 'doAnswerAction') {
@@ -1168,6 +1218,7 @@ const closeModalHint = () => {
 
 onMounted(() => {
   // shuffleAnswers();
+  getTestData()
   startTimer()
 })
 

@@ -145,7 +145,6 @@ onMounted(() => {
 
     if (props.componentData.answersList) {
       percentAnswerBlock.value = `${100/props.componentData.answersList.length}%`
-      console.log(12321214, percentAnswerBlock.value);
       
     }
     
