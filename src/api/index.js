@@ -14,13 +14,7 @@ const api2 = (url = SIGNIN_URL) => {
 }
 
 export const setToken = (token) => {
-  console.log('=== SET TOKEN DEBUG ===')
-  console.log('Received token:', token ? 'TOKEN_EXISTS' : 'NO_TOKEN')
-  console.log('Token length:', token ? token.length : 0)
-  
   axios.defaults.headers.common['Authorization'] = `Bearer ${token}`
-  console.log("Set Authorization header:", axios.defaults.headers.common['Authorization'])
-  console.log('=== END SET TOKEN DEBUG ===')
 }
 
 export const setSession = (session) => {
@@ -43,9 +37,6 @@ export default {
   },
 
   authTelegram(data) {
-    console.log('=== AUTH TELEGRAM API CALL ===')
-    console.log('Sending data to tg-signin:', data)
-    console.log('API URL:', SIGNIN_URL + '/tg-signin')
     return api2().post(`tg-signin`, data)
   },
 

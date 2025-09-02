@@ -11,8 +11,8 @@ import 'element-plus/theme-chalk/display.css'
 import { VueTelegramPlugin } from 'vue-tg'
 import eruda from 'eruda'
 
-// Инициализация eruda для отладки
-eruda.init()
+// Инициализация eruda для отладки в tg
+// eruda.init()
 
 const app = createApp(App)
 

@@ -192,7 +192,7 @@ const countAnswers = (isRight, isHint) => {
 function sortQuestionsAndSetup() {
   // Сортировка по seq_no
     gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
-      console.log(gameQuestions.value)
+   
   if (typeof calculateContentAnswers === 'function') {
       calculateContentAnswers()
 
@@ -233,8 +233,12 @@ const getTestData = async (iSstartAgain) => {
       if(isPlatform){
         testData.value = await api.getUserCourseTest(route.query.group_id, route.query.division_id, route.query.course_id, route.params.id)
       } else if(!isGame.value) {
-        // testData.value = await api.getTest(398)
-        testData.value = await api.getTest(route.params.id)
+        // Если есть токен (авторизация через Telegram), используем getUserTest
+        if(axios.defaults.headers.common['Authorization']) {
+          testData.value = await api.getUserTest(route.params.id, 25)
+        } else {
+          testData.value = await api.getTest(route.params.id)
+        }
       }
     //Сортировка
     sortQuestionsAndSetup()
@@ -266,61 +270,28 @@ const getTestData = async (iSstartAgain) => {
     console.log(route.query.is_game)
 
     // Telegram WebApp auth → get token → set Authorization header
-    console.log('=== TELEGRAM AUTH DEBUG ===')
     const tg = window && window.Telegram ? window.Telegram : undefined
-    console.log('Telegram object exists:', !!tg)
-    
-    if (tg && tg.WebApp) {
-      console.log('Telegram.WebApp exists:', !!tg.WebApp)
-      console.log('initDataUnsafe exists:', !!tg.WebApp.initDataUnsafe)
-      console.log('initDataUnsafe.user exists:', !!tg.WebApp.initDataUnsafe?.user)
-      
-      if (tg.WebApp.initDataUnsafe && tg.WebApp.initDataUnsafe.user) {
-        try {
-          console.log('Expanding Telegram WebApp...')
-          tg.WebApp.expand && tg.WebApp.expand()
-          
-          const unsafe = tg.WebApp.initDataUnsafe
-          console.log('Full initDataUnsafe:', unsafe)
-          console.log('User data:', unsafe.user)
-          
-          user.value = unsafe.user || {}
-          console.log('Set user.value:', user.value)
+    if (tg && tg.WebApp && tg.WebApp.initDataUnsafe && tg.WebApp.initDataUnsafe.user) {
+      try {
+        tg.WebApp.expand && tg.WebApp.expand()
+        const unsafe = tg.WebApp.initDataUnsafe
+        user.value = unsafe.user || {}
 
-          // Формируем данные для авторизации
-          authData.value.group = 'tg-test'
-          authData.value.login = (unsafe.user && unsafe.user.username) ? unsafe.user.username : ''
-          authData.value.name = unsafe.user ? `${unsafe.user.first_name || ''} ${unsafe.user.last_name || ''}`.trim() : ''
-          authData.value.description = 'тест телеграм юзеров'
-          authData.value.email = ''
+        authData.value.group = 'tg-test'
+        authData.value.login = (unsafe.user && unsafe.user.username) ? unsafe.user.username : ''
+        authData.value.name = unsafe.user ? `${unsafe.user.first_name || ''} ${unsafe.user.last_name || ''}`.trim() : ''
+        authData.value.description = 'тест телеграм юзеров'
+        authData.value.email = ''
 
-          console.log('Auth data to send:', authData.value)
-          console.log('Calling api.authTelegram...')
-          
-          const auth = await api.authTelegram(authData.value)
-          console.log('Auth response:', auth)
-          
-          const token = auth && auth.data && auth.data.data && auth.data.data.token ? auth.data.data.token.auth_token : null
-          console.log('Extracted token:', token ? 'TOKEN_EXISTS' : 'NO_TOKEN')
-          
-          if (token) {
-            console.log('Setting token in axios headers...')
-            await setToken(token)
-            console.log('Token set successfully')
-          } else {
-            console.warn('No token received from auth response')
-          }
-        } catch (e) {
-          console.error('Telegram auth failed:', e)
-          console.error('Error details:', e.response?.data || e.message)
+        const auth = await api.authTelegram(authData.value)
+        const token = auth && auth.data && auth.data.data && auth.data.data.token ? auth.data.data.token.auth_token : null
+        if (token) {
+          await setToken(token)
         }
-      } else {
-        console.log('No Telegram user data found - not in Telegram WebApp or no initData')
+      } catch (e) {
+        console.warn('Telegram auth failed:', e)
       }
-    } else {
-      console.log('Not in Telegram WebApp environment')
     }
-    console.log('=== END TELEGRAM AUTH DEBUG ===')
 
     if (route.query.is_game === "true") {
     // if (true) {
@@ -430,11 +401,7 @@ const stopTimer = () => {
 
 
 const componentId = (componentName) => {
-  console.log('Loading component:', componentName)
-  return defineAsyncComponent(() => {
-    console.log('Importing:', `@/components/contents/${componentName}.vue`)
-    return import(`@/components/contents/${componentName}.vue`)
-  })
+  return defineAsyncComponent(() => import(`@/components/contents/${componentName}.vue`))
 }
 
 const closeSession = async () => {
@@ -772,7 +739,6 @@ const checkQuestion = async () => {
     }
 
     if (actualView.value.content[i].componentName === 'ContentAcceptCheckbox') {
-      console.log('ContentAcceptCheckbox found:', actualView.value.content[i])
       let contentIsCheked = await checkAcceptCheckbox(actualView.value.content[i])
       if (!contentIsCheked) {
         return contentIsCheked
