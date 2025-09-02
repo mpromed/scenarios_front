@@ -122,6 +122,7 @@ const answerBeforeHint = ref()
 const contentFeedback = ref()
 
 const user = ref({})
+const authData = ref({})
 
 // Функция для проверки, является ли компонент ContentImages
 const isContentImages = (componentName) => {
@@ -265,6 +266,30 @@ const getTestData = async (iSstartAgain) => {
 
   try {
     console.log(route.query.is_game)
+
+    // Telegram WebApp auth → get token → set Authorization header
+    const tg = window && window.Telegram ? window.Telegram : undefined
+    if (tg && tg.WebApp && tg.WebApp.initDataUnsafe && tg.WebApp.initDataUnsafe.user) {
+      try {
+        tg.WebApp.expand && tg.WebApp.expand()
+        const unsafe = tg.WebApp.initDataUnsafe
+        user.value = unsafe.user || {}
+
+        authData.value.group = 'tg-test'
+        authData.value.login = (unsafe.user && unsafe.user.username) ? unsafe.user.username : ''
+        authData.value.name = unsafe.user ? `${unsafe.user.first_name || ''} ${unsafe.user.last_name || ''}`.trim() : ''
+        authData.value.description = 'тест телеграм юзеров'
+        authData.value.email = ''
+
+        const auth = await api.authTelegram(authData.value)
+        const token = auth && auth.data && auth.data.data && auth.data.data.token ? auth.data.data.token.auth_token : null
+        if (token) {
+          await setToken(token)
+        }
+      } catch (e) {
+        console.warn('Telegram auth failed:', e)
+      }
+    }
 
     if (route.query.is_game === "true") {
     // if (true) {
