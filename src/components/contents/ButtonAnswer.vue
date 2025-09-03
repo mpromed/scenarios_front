@@ -7,6 +7,8 @@
         'answer-button-selected': isChecked,
         'answer-button-not-selected': !isChecked
       }"
+      @mouseenter="() => emit('hover-enter', imageURL)"
+      @mouseleave="() => emit('hover-leave')"
     >
       <div v-html="answerText" class="answer-button-text"></div>
     </li>
@@ -21,8 +23,11 @@ const props = defineProps({
   isDisable: { type: Boolean, default: false },
   isButtonOnImage: { type: Boolean, default: false },
   answerText: { type: String, default: '' },
-  
+  imageData: {type: Object, default: {}},
+  imageURL: {type: String, default: ''}
 })
+
+const emit = defineEmits(['hover-enter', 'hover-leave'])
 </script>
 
 <style scoped>

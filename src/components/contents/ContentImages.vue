@@ -1,7 +1,7 @@
 <template>
   <div class="content-image-wrapper">
     <div class="content-image">
-      <div v-for="imageData in componentData.imagesList" class="content-image-item" >
+      <div v-for="imageData, index in componentData.imagesList" class="content-image-item" :key="index">
         <div @click="openModalImage(imageData.imageURL)">
           <!-- <img :src="getImage(imageData.imageURL)" alt="image" class="content-image-image"> -->
           <img :src="imageData.imageURL" class="content-image-image">
@@ -22,7 +22,7 @@
 </template>
 
 <script setup>
-import { ref, watch, computed} from 'vue'
+import { ref, watchEffect, computed} from 'vue'
 import ModalImage from '@/components/contents/ModalImage.vue'
 import {useGlobalStore} from '@/stores/globalStore.js'
 
@@ -36,7 +36,8 @@ const imagesWidthPercentMobile = ref()
 const showModalImage = ref(false)
 const ckickedImageURL = ref('')
 
-const props = defineProps(['componentData', 'step'])
+const props = defineProps(['componentData'])
+
 imagesWidthPercent.value = props.componentData.imagesWidthPercent + "%"
 imageItemWidthPercent.value = 100/props.componentData.imagesList.length + "%"
 

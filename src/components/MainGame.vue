@@ -15,21 +15,17 @@
 
   <div v-if="actualView" class="game-wrapper">
     <div class="game-container">
-      <div v-if="actualView.content && gameQuestions[step].question_type_id!==5" class="game-content">
-
-        <div class="other-components-wrapper">
-
-          <template v-for="content in actualView.content" :key="content.id">
-            <component
-              :is="componentId(content.componentName)"
-              :testStyle="testStyle"
-              :step="step"
-              v-model:componentData="content.componentData"
-              @action="doAction($event)"
-              @chooseAction="chooseAction($event)"
-            />
-          </template>
-        </div>
+      <div v-if="actualView.content" class="game-content">
+        <template v-for="content in actualView.content" :key="content.id">
+          <component
+            :is="componentId(content.componentName)"
+            :testStyle="testStyle"
+            :literatureParams="literatureParams"
+            v-model:componentData="content.componentData"
+            @action="doAction($event)"
+            @chooseAction="chooseAction($event)"
+          />
+        </template>
       </div>
     </div>
   </div>
@@ -86,6 +82,7 @@ const modalHintData = ref({})
 const answerBeforeHint = ref()
 
 const contentFeedback = ref()
+const literatureParams = ref()
 
 const user = ref({})
 const authData = ref({})
@@ -132,41 +129,45 @@ const countAnswers = (isRight, isHint) => {
 }
 
 function sortQuestionsAndSetup() {
-    gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
-   
+  gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
+ 
   if (typeof calculateContentAnswers === 'function') {
-      calculateContentAnswers()
-
+    calculateContentAnswers()
   }
 
-    if (testData.value.data.data.body?.randomQuestions?.enableRandomQuestions) {
-      const rangeList = testData.value.data.data.body.randomQuestions.rangeList
-      rangeList.sort((a, b) => b.startRange - a.endRange)
-      for (let i = 0; i < rangeList.length; i++) {
-        const rangeLength = rangeList[i].endRange - rangeList[i].startRange + 1        
-        const tempRangeList = testData.value.data.data.questions.splice((rangeList[i].startRange - 1), rangeLength)
-        tempRangeList.sort(() => Math.random() - 0.5)
-        tempRangeList.splice(rangeList[i].randomQuestionsAmout)
-        testData.value.data.data.questions.splice((rangeList[i].startRange - 1), 0, ...tempRangeList)
+  if (testData.value.data.data.body?.randomQuestions?.enableRandomQuestions) {
+    const rangeList = testData.value.data.data.body.randomQuestions.rangeList
+    rangeList.sort((a, b) => b.startRange - a.endRange)
+    for (let i = 0; i < rangeList.length; i++) {
+      const rangeLength = rangeList[i].endRange - rangeList[i].startRange + 1        
+      const tempRangeList = testData.value.data.data.questions.splice((rangeList[i].startRange - 1), rangeLength)
+      tempRangeList.sort(() => Math.random() - 0.5)
+      tempRangeList.splice(rangeList[i].randomQuestionsAmout)
+      testData.value.data.data.questions.splice((rangeList[i].startRange - 1), 0, ...tempRangeList)
+    }
+  }
+  
+  actualView.value = gameQuestions.value[step.value].body
+
+  if (testData.value.data.data.global_style) {
+    for (const key of Object.keys(testData.value.data.data.global_style)) {
+      if (testData.value.data.data.global_style[key]) {
+        testStyle.value[key] = testData.value.data.data.global_style[key]
       }
     }
-    
-    actualView.value = gameQuestions.value[step.value].body
+  }
 
-    if (testData.value.data.data.global_style) {
-      for (const key of Object.keys(testData.value.data.data.global_style)) {
-        if (testData.value.data.data.global_style[key]) {
-          testStyle.value[key] = testData.value.data.data.global_style[key]
-        }
-      }
-    }
-
-    document.title = testData.value.data.data.name
-
-    stepHistory.value.push(gameQuestions.value[step.value].internal_id)
+  if (
+    testData.value.data.data.body.literatureParameters &&
+    testData.value.data.data.body.literatureParameters.showLiteratureReferences
+  ) {
+    literatureParams.value = testData.value.data.data.body.literatureParameters;
+  }
 }
 
+//Загрузка с бэка
 const getTestData = async (iSstartAgain) => {
+
   const startSession = async (isPlatform) => {
     try {
       if(isPlatform){
@@ -178,89 +179,67 @@ const getTestData = async (iSstartAgain) => {
           testData.value = await api.getTest(route.params.id)
         }
       }
+    //Сортировка
     sortQuestionsAndSetup()
 
-    setSession(testData.value.data.data.session_id)
+    stepHistory.value.push(gameQuestions.value[step.value].internal_id)
 
-    startDate.value = new Date()
-      sendingAnswer({
-        "startDate": formatDate(startDate.value),
-      })
-      localStorage.setItem('startDate', startDate.value)
-    } catch (error) {
+  
+  actualView.value = gameQuestions.value[step.value].body
 
-    }
+  document.title = testData.value.data.data.name
+
+  stepHistory.value.push(gameQuestions.value[step.value].internal_id)
+
+  setSession(testData.value.data.data.session_id)
+
+  startDate.value = new Date()
+    sendingAnswer({
+      "startDate": formatDate(startDate.value),
+    })
+    localStorage.setItem('startDate', startDate.value)
+  } catch (error) {
+    console.error(error)
   }
+}
 
-  const startGameScenario = async () => {
-    try {
-      if(isGame.value) {
-        testData.value = await api.getTest(route.params.id)
-        sortQuestionsAndSetup()
-      }
-    } catch (error) {
-      
-    }
-  }
+try {
 
-  try {
-    if (telegramService.isTelegramAvailable()) {
-      try {
-        await telegramService.init()
-        
-        const unsafe = telegramService.getInitDataUnsafe()
-        if (unsafe && unsafe.user) {
-          user.value = unsafe.user || {}
+  if (route.query.is_platform === "true") {
+    isPlatform.value = true
 
-          authData.value.group = 'tg-test'
-          authData.value.login = (unsafe.user && unsafe.user.username) ? unsafe.user.username : ''
-          authData.value.name = unsafe.user ? `${unsafe.user.first_name || ''} ${unsafe.user.last_name || ''}`.trim() : ''
-          authData.value.description = 'тест телеграм юзеров'
-          authData.value.email = ''
-
-          const auth = await api.authTelegram(authData.value)
-          const token = auth && auth.data && auth.data.data && auth.data.data.token ? auth.data.data.token.auth_token : null
-          if (token) {
-            await setToken(token)
-          }
-        }
-      } catch (e) {
-      }
-    }
-
-    if (route.query.is_game === "true") {
-      isGame.value = true
-      startGameScenario()
-    }
- 
-    if (route.query.is_platform === "true") {
-      isPlatform.value = true
-
-      if(iSstartAgain) {
-        if(isGame.value){
-          startGameScenario()
-        } else {
-          startSession(isPlatform.value)
-        }
-      }
-
-      window.onmessage = async function(event){
-
-        if(event.data.type && event.data.type === 'token'){
-          await setToken(event.data.token)
-          startSession(isPlatform.value)
-        }
-
-      };
+    // Для локального тестирования
+    // const tokenn = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3MzIxNTg2NTIuNDc4MjYyLCJpYXQiOjE3MzEwNzg2NTIuNDc4MjY0LCJ1c2VybmFtZSI6InRlc3RyZXBvcnRlcjAxIiwicm9sZXMiOlsidXNlci1wYXJ0IiwicHVibGljLXRlc3RzIiwicmVwb3J0LXZpZXdlciJdfQ.fJXcpnXqoGwjzISJWBKdydEsqCBGvrk2glbxRHWSiWw'
+    // await setToken(tokenn)
+    // startSession(isPlatform.value)
 
 
-      
-    } else if(route.query.is_game !== "true"){
+    if(iSstartAgain) {
       startSession(isPlatform.value)
     }
 
-  } catch (error) {
-  } 
+    window.onmessage = async function(event){
+
+      if(event.data.type && event.data.type === 'token'){
+        await setToken(event.data.token)
+        startSession(isPlatform.value)
+      }
+
+    };
+
+    // async function checkToken(token) {
+    //   await setToken(token)
+    // }
+    
+  } else {
+    startSession(isPlatform.value)
+  }
+  
+
+
+} catch (error) {
+  console.error(error)
+}
 }
 
 
@@ -274,15 +253,11 @@ const calculateContentAnswers = () => {
     };
 
 async function sendingAnswer (data) {
-    if(isGame.value){
-      return;
-    }
-
-    if(isPlatform.value){
-      await sendUserStatistics(gameQuestions.value[step.value].id, 398, route.query.course_id, data);
-    } else {
-      await sendStatistics(gameQuestions.value[step.value].id, 398, data);
-    }
+  if(isPlatform.value){
+    await sendUserStatistics(gameQuestions.value[step.value].id, route.params.id, route.query.course_id, data);
+  } else {
+    await sendStatistics(gameQuestions.value[step.value].id, route.params.id, data);
+  }
 }
 
 const updateTimer = () => {
@@ -451,7 +426,7 @@ const doAction = async (action) => {
         step.value += 1
         actualView.value = gameQuestions.value[step.value].body
         stepHistory.value.push(gameQuestions.value[step.value].internal_id)
-  
+
         isHint.value = false // NEW NEW
         return
         
@@ -1155,12 +1130,32 @@ const closeModalHint = () => {
 //   }
 // }
 
+const initTelegram = () => {
+  let tg = window.Telegram;
+  if (tg != undefined) {
+    tg.WebApp.expand();
+    if (tg.WebApp != undefined && tg.WebApp.initData != undefined) {
+
+      let unsafe = tg.WebApp.initDataUnsafe;
+      if (!unsafe) {
+
+        return;
+      }
+      user.value = unsafe.user;
+
+      tg.WebApp.backgroundColor = "#3d3d3d";
+      tg.WebApp.headerColor = "#212121";
+    }
+  }
+
+}
 
 
 onMounted(() => {
   // shuffleAnswers();
   getTestData()
   startTimer()
+  // initTelegram()
 })
 
 </script>
@@ -1188,7 +1183,7 @@ onMounted(() => {
 
 .game-content {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   width: 100%;
   height: 95%;
   justify-content: center;
@@ -1233,33 +1228,6 @@ onMounted(() => {
 }
 
 
-.game-container-step-1{
-  display: flex;
-  justify-content: center;
-
-  background-color: v-bind("testStyle.windowBackgroundColor");
-
-  width: 80%;
-  max-height: 90%;
-  min-height: 50%;  
-  padding-top: 40px;
-  padding-bottom: 40px;
-
-  box-sizing: border-box;
-  overflow-y: auto;
-
-  border: 1px solid #FFFFFF;
-  border-color: v-bind("testStyle.windowBorderColor");
-}
-
-.game-content-step-1{
-  display: flex;
-  flex-direction: column;
-
-  width: 90%;
-  height: 95%;
-  overflow-y: auto;
-}
 
 
 

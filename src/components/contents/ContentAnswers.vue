@@ -3,9 +3,14 @@
               'image-answers-wrapper': componentData.isAnswersOnImage}">
 
   <ContentAnswersOnImage :componentData=props.componentData @switchAnswer="switchAnswer" v-if="componentData.isAnswersOnImage"/>
-
+  <!-- <div>{{componentData}}</div> -->
   <div class="left-side" v-if="componentData.isAnswersWithImage">
     <ContentImages
+    :componentData=reactiveImagesData.imagesData
+    v-if="props.componentData.answersButtonType === 'imageHoverButtons'"
+    />
+    <ContentImages
+    v-else
     :componentData=componentData.imagesData
     :step="step"
     />
@@ -61,6 +66,20 @@
         />
       </div>
 
+      <div v-if="props.componentData.answersButtonType === 'imageHoverButtons'" class="answers-buttons-list">
+        <ButtonAnswer
+          v-for="(answer, index) in props.componentData.answersList"
+          :answerText="answer.answerText"
+          :isChecked="answer.isChecked ? true : false"
+          :imageData=componentData.imagesData
+          :imageURL = "answer.image.imageURL"
+          @click="switchAnswer(index)"
+          class="answers-buttons-list-iiem"
+          @hover-enter="handleImageHover"
+          @hover-leave="resetImage"
+        />
+      </div>
+
       <div 
         v-if="componentData.showLegend"
         v-html="legendSummaryText"
@@ -82,7 +101,7 @@ import CheckboxImageAnswer from '@/components/contents/CheckboxImageAnswer.vue'
 import ContentImages from '@/components/contents/ContentImages.vue'
 import ContentAnswersOnImage from '@/components/contents/ContentAnswersOnImage.vue'
 import ContentText from '@/components/contents/ContentText.vue'
-import { defineEmits, onMounted, ref, nextTick } from 'vue'
+import { defineEmits, onMounted, ref, reactive, nextTick } from 'vue'
 import { useGlobalStore } from '@/stores/globalStore'
 
 const globalStore = useGlobalStore()
@@ -94,6 +113,23 @@ const props = defineProps(['componentData', 'testStyle', 'step'])
 const gridTemplateColumns = ref('')
 const percentAnswerBlock = ref(null)
 
+const reactiveImagesData = reactive({
+  imagesData: props.componentData.answersButtonType === 'imageHoverButtons'
+    ? JSON.parse(JSON.stringify(props.componentData.imagesData))
+    : null
+})
+
+const originalImageURL = ref(props.componentData.answersButtonType === 'imageHoverButtons'
+? reactiveImagesData.imagesData.imagesList[0]?.imageURL : '')
+
+function handleImageHover(newURL) {
+  reactiveImagesData.imagesData.imagesList[0].imageURL = newURL
+}
+
+function resetImage() {
+  reactiveImagesData.imagesData.imagesList[0].imageURL = originalImageURL.value
+}
+
 if (props.componentData.columns) {
   gridTemplateColumns.value = `repeat(${props.componentData.columns}, minmax(0, 1fr))`
 }
@@ -103,27 +139,32 @@ else {
 
 const legendSummaryText = computed(() => `<p>${props.componentData.legendText} <span style="color: ${props.componentData.legendTextColor};">${props.componentData.legendColoredText}</span>`)
 const switchAnswer = (index) => {
+  const selectedAnswer = props.componentData.answersList[index];
+  // Обновляем URL изображения на основе выбранного ответа
+  if (props.componentData.answersButtonType === 'imageHoverButtons') {
+    if (selectedAnswer.image) { // Проверяем, что image существует
+      reactiveImagesData.imagesData.imagesList[0].imageURL = selectedAnswer.image.imageURL; // Обновляем URL
+      props.componentData.imagesData.imagesList[0].imageURL = selectedAnswer.image.imageURL;
+    } else {
+      return;
+    }
+  }
 
   if (props.componentData.isComplete) {
-    return
+    return;
   }
-  if (props.componentData.multiple) {
-    if (props.componentData.answersList[index].isChecked) {
-      props.componentData.answersList[index].isChecked = false
-    } else {
-      props.componentData.answersList[index].isChecked = true
-    }
-  } else {
-    for (let i = 0; i < props.componentData.answersList.length; i++) {
-      props.componentData.answersList[i].isChecked = false
-    }
-    props.componentData.answersList[index].isChecked = true
-    if(props.componentData.answersList[index].action && props.componentData.answersList[index].action.clickAction){
-      emit('action', props.componentData.answersList[index].action)
-    } else {
-      emit('chooseAction', props.componentData.answersList[index].action)
-    }
 
+  if (props.componentData.multiple) {
+    selectedAnswer.isChecked = !selectedAnswer.isChecked;
+  } else {
+    props.componentData.answersList.forEach(answer => answer.isChecked = false);
+    selectedAnswer.isChecked = true;
+
+    if (selectedAnswer.action && selectedAnswer.action.clickAction) {
+      emit('action', selectedAnswer.action);
+    } else {
+      emit('chooseAction', selectedAnswer.action);
+    }
   }
 }
 
