@@ -1175,8 +1175,7 @@ onMounted(() => {
   width: 80%;
   max-height: 90%;
   min-height: 50%;
-  padding-top: 40px;
-  padding-bottom: 40px;
+  padding: 40px;
   box-sizing: border-box;
   overflow-y: auto;
   border: 2px solid #00ADD9;
@@ -1193,7 +1192,6 @@ onMounted(() => {
   flex-direction: row;
   width: 100%;
   height: 95%;
-  overflow-y: auto;
   justify-content: center;
 }
 
@@ -1321,23 +1319,19 @@ html, body {
   width: 80%;
   max-height: 90%;
   min-height: 50%;  
-  padding-top: 40px;
-  padding-bottom: 40px;
+  padding-right: 0;
+  padding-left: 0;
 
   box-sizing: border-box;
-  overflow-y: auto;
+  overflow-y: scroll;
 
   border: 1px solid #FFFFFF;
   border-color: v-bind("testStyle.windowBorderColor");
   
-  overscroll-behavior: contain;
-  touch-action: pan-y;
   margin: 0;
   border-radius: 0px;
   box-sizing: border-box;
-  overflow-y: auto;
   overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
   position: relative;
 }
 .game-content{

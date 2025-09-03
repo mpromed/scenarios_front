@@ -1,5 +1,5 @@
 <template>
-  <div class="content-image-wrapper" :class="[{'content-image-wrapper-step-1': props.step>0}]">
+  <div class="content-image-wrapper">
     <div class="content-image">
       <div v-for="imageData in componentData.imagesList" class="content-image-item" >
         <div @click="openModalImage(imageData.imageURL)">
@@ -73,8 +73,12 @@ const closeModalImage = () => {
 
 <style>
 .content-image-wrapper{
+  display: flex;
+  justify-content: center;
+  align-items: center;
   height: auto;
   background-color: transparent;
+
 }
 
 .content-image{

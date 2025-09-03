@@ -369,12 +369,8 @@ const buttonClick = (action) => {
   }
 
   .answers-checkboxes-list-iiem, .answers-checkboxeslist-image-iiem, .answers-buttons-list-iiem {
-    width: 100%;
-    /* padding-left: 2vw; */
+    width: 99%;
   }
-  /* img {
-    width: 92vw !important;
-  } */
   
   .answers-checkboxeslist-image-iiem {
     max-width: none;
