@@ -21,7 +21,6 @@
 
           <template v-for="content in actualView.content" :key="content.id">
             <component
-              
               :is="componentId(content.componentName)"
               :testStyle="testStyle"
               :step="step"
