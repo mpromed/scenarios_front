@@ -14,7 +14,7 @@
   />
 
   <div v-if="actualView" class="game-wrapper">
-    <div class="game-container">
+    <!-- <div class="game-container"> -->
       <div v-if="actualView.content" class="game-content">
         <template v-for="content in actualView.content" :key="content.id">
           <component
@@ -27,7 +27,7 @@
           />
         </template>
       </div>
-    </div>
+    <!-- </div> -->
   </div>
 
 
@@ -109,7 +109,16 @@ const answerAction = ref()
 const stepHistory  = ref([])
 const answerIndex = ref(1)
 
-const urlBackgroundImage = computed(() => `url(${testStyle.value.backgroundImage})`)
+// const urlBackgroundImage = computed(() => `url(${testStyle.value.backgroundImage})`)
+const urlBackgroundImage = computed(() => {  
+  if (actualView.value?.backgroundImage?.imageURL) {
+    return `url(${actualView.value.backgroundImage.imageURL})`
+  }
+  else {
+    return `url(${testStyle.value.backgroundImage})`
+  }
+}
+)
 
 const countAnswers = (isRight, isHint) => {
 

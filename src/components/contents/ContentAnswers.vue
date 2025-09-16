@@ -25,6 +25,8 @@
         <div v-html="props.componentData.hintText" class="answers-hint-text"></div>
       </div>
 
+      <div class="absolute-answer-text">{{componentData.textAnswer}}</div>
+
       <ul v-if="props.componentData.answersButtonType === 'checkboxes'" class="answers-checkboxes-list">
         <CheckboxAnswer
           v-for="(answer, index) in props.componentData.answersList"
@@ -59,6 +61,7 @@
       <div v-if="props.componentData.answersButtonType === 'buttons'" class="answers-buttons-list">
         <ButtonAnswer
           v-for="(answer, index) in props.componentData.answersList"
+          :key="answer.answerText"
           :answerText="answer.answerText"
           :isChecked="answer.isChecked ? true : false"
           @click="switchAnswer(index)"
@@ -69,6 +72,7 @@
       <div v-if="props.componentData.answersButtonType === 'imageHoverButtons'" class="answers-buttons-list">
         <ButtonAnswer
           v-for="(answer, index) in props.componentData.answersList"
+          :key="answer.answerText"
           :answerText="answer.answerText"
           :isChecked="answer.isChecked ? true : false"
           :imageData=componentData.imagesData
@@ -110,6 +114,11 @@ const emit = defineEmits(['action', 'chooseAction'])
 import { computed } from 'vue'
 
 const props = defineProps(['componentData', 'testStyle', 'step'])
+
+//absolute
+const absoluteTop = computed(() => props.componentData.absolutePositionTop+'px')
+const absoluteLeft = computed(() => props.componentData.absolutePositionLeft+'px')
+
 const gridTemplateColumns = ref('')
 const percentAnswerBlock = ref(null)
 
@@ -201,10 +210,8 @@ const buttonClick = (action) => {
 <style>
 
 .answers-checkboxes-list{
-  /* padding-top: 10px; */
   padding-left: 0;
   display: grid;
-  /* grid-template-columns: repeat(2, minmax(0, 1fr)); */
   grid-template-columns: v-bind('gridTemplateColumns');
   column-gap: 40px;
   row-gap: 10px;
@@ -223,22 +230,36 @@ const buttonClick = (action) => {
   width: 80%;
 }
 .answers-buttons-list{
-  /* padding-top: 20px; */
-  padding-bottom: 30px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  row-gap: 18px;
+  
+
+
+  /* padding-bottom: 30px;
   display: grid;
   grid-template-columns: v-bind('gridTemplateColumns');
   row-gap: 20px;
-  column-gap: 40px;
-  /* width: 800px; */
+  column-gap: 40px;  
   justify-items: stretch;
-  width: 90%;
+  width: 90%; */
 }
 .right-side .content-text{
   margin-left: 5%;
   width: 95%;
 }
 .answers-buttons-list-iiem{
-  min-height: 78px;
+  min-height: 130px;
+  border-radius: 10px;
+  padding-top: 25px;
+  padding-bottom: 14px;
+  padding-left: 30px;
+  padding-right: 30px;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.66);
+
+  /* min-height: 78px;
   border: 1px solid #787D7F;
   display: flex;
   align-items: center;
@@ -248,11 +269,22 @@ const buttonClick = (action) => {
   font-size: 19px;
   line-height: 23px;
   color: #121717;
-  /* transition-duration: 300ms; */
-  user-select: none;
-
-  /* justify-self: stretch; */
+  user-select: none;   */
 }
+
+.absolute-answer-text{
+  width: 100%;
+  margin-left: 15px;
+  margin-bottom: 45px;
+  
+  font-family: 'Comfortaa';
+  font-weight: 700;
+  font-size: 36px;
+  line-height: 146%;
+  letter-spacing: -0.01em;
+  color: rgba(0, 0, 0, 0.8);
+}
+
 .answers-checkboxes-list-iiem{
   padding-bottom: 10px;
   font-family: 'Montserrat';
@@ -280,16 +312,35 @@ const buttonClick = (action) => {
   display: flex;
   justify-content: center;
 }
+
 .content-answers{
+  position: absolute;
+  top: v-bind('absoluteTop');
+  left: v-bind('absoluteLeft');
+
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  /* flex-grow: 1; */
+
+  width: 573px;
+  height: auto;
+  padding-top: 33px;
+  padding-left: 33px;
+  padding-right: 33px;
+  padding-bottom: 60px;
+  box-sizing: border-box;    
+  background: rgba(255, 255, 255, 0.66);
+  border-radius: 20px;
+
+  /* display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   width: 100%;
   max-width: 68vw;
   height: auto;
-  margin-top: 20px;
+  margin-top: 20px; */
 }
 .answers-hint-text{
   font-family: 'Montserrat';

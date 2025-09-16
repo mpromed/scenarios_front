@@ -58,10 +58,17 @@ const emit = defineEmits(['hover-enter', 'hover-leave'])
   scale: 105%;
 } */
 .answer-button-text {
-  padding-top: 26px;
+  font-family: Comfortaa;
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 150%;
+  letter-spacing: -0.01em;
+  color: rgba(0, 0, 0, 0.8);
+
+  /* padding-top: 26px;
   padding-bottom: 26px;
   padding-left: 36px;
-  padding-right: 35px;
+  padding-right: 35px; */
 }
 
 li {
