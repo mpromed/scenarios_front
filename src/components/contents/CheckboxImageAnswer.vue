@@ -14,7 +14,7 @@
             class="answer-checkbox-rectangle"
             @click="handleClick"
           >
-            <img v-if="isChecked" src="@/assets/images/answerCheckMark.svg" alt="check mark" />
+            <img v-if="isChecked" src="@/assets/images/answerCheckMarkRedHat.svg" alt="check mark" />
           </div>
         </div>
 

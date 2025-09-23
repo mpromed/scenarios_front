@@ -7,10 +7,13 @@ export const useGlobalStore = defineStore('globalStore', () => {
   const wrongAnswers = ref(0)
   const contentAnswersCount = ref()
 
+  const isCheckboxLoaded = ref(false)
+
   return {
     originalAnswerCollections,
     wrongAnswers,
     rightAnswers,
-    contentAnswersCount
+    contentAnswersCount,
+    isCheckboxLoaded
   }
 })

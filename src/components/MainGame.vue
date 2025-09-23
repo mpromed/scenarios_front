@@ -1160,6 +1160,22 @@ const initTelegram = () => {
 }
 
 
+function requestFullScreen(element) {
+  console.log(2123123, element);
+  
+  // Supports most browsers and their versions.
+  var requestMethod = element.requestFullScreen || element.webkitRequestFullScreen || element.mozRequestFullScreen || element.msRequestFullScreen;
+
+  if (requestMethod) { // Native full screen.
+    requestMethod.call(element);
+  } else if (typeof window.ActiveXObject !== "undefined") { // Older IE.
+    var wscript = new ActiveXObject("WScript.Shell");
+    if (wscript !== null) {
+      wscript.SendKeys("{F11}");
+    }
+  }
+}
+
 onMounted(() => {
   // shuffleAnswers();
   getTestData()
@@ -1183,7 +1199,6 @@ onMounted(() => {
   overflow-y: auto;
   border: 2px solid #00ADD9;
   border-radius: 10px;
-
 }
 
 .result-container{
@@ -1191,11 +1206,14 @@ onMounted(() => {
 }
 
 .game-content {
+  /* position: relative; */
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 95%;
+  height: 100%;
   justify-content: center;
+  /* overflow: hidden; */
+  user-select: none;
 }
 
 .content-images-wrapper {
@@ -1227,13 +1245,16 @@ onMounted(() => {
 
 
 .game-wrapper{
+  position: relative;
+  overflow: hidden;
   background: v-bind("urlBackgroundImage");
-
   display: flex;
   justify-content: center;
   align-items: center;
   width: 100%;
   height: 100vh;
+  width: 1920px;
+  height: 1080px;  
 }
 
 

@@ -13,7 +13,7 @@
           
           <div class="modal-hint-item-wrapper">
             <ul>
-              <li v-for="answer in collection.selectedAnswers" :key="answerId" class="modal-hint-item">
+              <li v-for="answer, index in collection.selectedAnswers" :key="index" class="modal-hint-item">
                 {{ answer.answerText }}
               </li>
             </ul>
@@ -74,11 +74,15 @@ const closeModalHint = () => {
   flex-direction: column;
   justify-content: start;
   align-items: center;
-  width: 1000px;
-  /* height: 580px; */
-  background-color: #FFF5E4;
-  border: 2px solid #FF8A00;
-  /* height: 62%; */
+
+  width: 658;
+  height: 381;
+  border-radius: 20px;
+
+  /* width: 1000px; */
+  background-color: #FEF5E4;
+  /* border: 2px solid #FF8A00; */
+
   max-height: 95%;
   padding-top: 55px;
   padding-bottom: 40px;
@@ -94,12 +98,20 @@ const closeModalHint = () => {
   flex-direction: column;
   overflow-y: auto;
 }
-.modal-hint-header{  
-  font-family: Inter;
+.modal-hint-header{
+  font-family: Comfortaa;
+  font-weight: 500;
+  font-style: Medium;
+  font-size: 32px;
+  line-height: 150%;
+  letter-spacing: -1.1%;
+  text-align: center;
+  color: #000000;
+
+  /* font-family: Inter;
   font-size: 32px;
   font-weight: 600;
-  line-height: 38.73px;
-  text-align: center;
+  line-height: 38.73px; */
 }
 .modal-hint-item-wrapper{
   display: flex;
@@ -109,40 +121,69 @@ const closeModalHint = () => {
   margin-top: 18px;
 }
 .modal-hint-item{
-  font-family: Inter;
+  font-family: Comfortaa;
+  font-weight: 500;
+  font-style: Medium;
+  font-size: 24px;
+  line-height: 150%;
+  letter-spacing: -1.1%;
+  color: #000000;
+
+  /* font-family: Inter;
   font-size: 24px;
   font-weight: 400;
   line-height: 29.05px;
-  text-align: left;  
+  text-align: left;   */
 }
 .modal-hint-description{
   width: 100%;
   margin-top: 45px;
   text-align: left;
-  font-family: Inter;
+
+  font-family: Comfortaa;
+  font-weight: 500;
+  font-style: Medium;
+  font-size: 24px;
+  line-height: 150%;
+  letter-spacing: -1.1%;
+  color: #000000;
+
+  /* font-family: Inter;
   font-size: 20px;
   font-weight: 400;
   line-height: 24.2px;
   text-align: left;
-  color: #274470;
+  color: #274470; */
 }
 .modal-hint-button-wrapper{
   margin-top: 40px;
   flex-grow: 1;
 }
 .modal-hint-button{
-  width: 314px;
+  width: 240px;
+  height: 66px;
+  border-radius: 100px;
+
+  /* width: 314px;
   height: 49px;
   border-radius: 2px 0px 0px 0px;
-  opacity: 0px;
-  background: #224A81;
+  opacity: 0px; */
+
+  background: #004A94;
   color: #FFFFFF;
   cursor: pointer;
 
-  font-family: Inter;
+  font-family: Comfortaa;
+  font-weight: 500;
+  font-style: Medium;
+  font-size: 24px;
+  line-height: 150%;
+  letter-spacing: -1.1%;
+
+  /* font-family: Inter;
   font-size: 20px;
   font-weight: 400;
-  line-height: 24.2px;
+  line-height: 24.2px; */
   
 }
 

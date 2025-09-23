@@ -12,7 +12,7 @@
           class="answer-checkbox-rectangle"
           @click="handleClick"
         >
-          <img v-if="isChecked" src="@/assets/images/answerCheckMark.svg" alt="check mark" />
+          <img v-if="isChecked" src="@/assets/images/answerCheckMarkRedHat.svg" alt="check mark" />
         </div>
       </div>
 
@@ -68,6 +68,9 @@ li {
   align-items: center;
 }
 .answer-checkbox-rectangle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   width: 25px;
   height: 25px;        
   border: 1px solid #00ADD9;

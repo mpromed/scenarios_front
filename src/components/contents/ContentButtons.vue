@@ -1,18 +1,25 @@
 <template>
-  <div class="content-buttons">
-    <div
-      v-for="(button, index) in props.componentData.buttonsList"
-      :key="index"
-      @click="buttonClick(button.action)"
-      class="content-buttons-item"
-    >
+  <teleport v-if="props.componentData.isTeleportButton && globalStore.isCheckboxLoaded" to="#check">
+    <div class="content-buttons">
+      <div v-for="(button, index) in props.componentData.buttonsList" :key="index" @click="buttonClick(button.action)"
+        class="content-buttons-item">
+        {{ button.buttonName }}
+      </div>
+    </div>
+  </teleport>
+  <div v-else class="content-buttons">
+    <div v-for="(button, index) in props.componentData.buttonsList" :key="index" @click="buttonClick(button.action)"
+      class="content-buttons-item">
       {{ button.buttonName }}
-  </div>
+    </div>
   </div>
 </template>
 
 <script setup>
 import { defineEmits } from 'vue'
+import { useGlobalStore } from '@/stores/globalStore'
+
+const globalStore = useGlobalStore()
 
 const props = defineProps(['componentData', 'testStyle'])
 const emit = defineEmits(['action'])
@@ -33,18 +40,19 @@ const buttonClick = (action) => {
   flex-grow: 1;
   padding: 60px;
   padding-top: 20px;
-  padding-bottom: 20px;
+  padding-bottom: 0;
   box-sizing: border-box;
 }
 .content-buttons-item{
-  width: 300px;
-  height: 50px;
+  width: 218px;
+  height: 66px;
   /* background: #00C0E7; */
-  font-family: Montserrat;
-  font-size: 20px;
-  font-weight: 400;
-  line-height: 24px;
-  letter-spacing: 0em;
+  font-family: Comfortaa;
+  font-weight: 500;
+  font-style: Medium;
+  font-size: 24px;
+  line-height: 150%;
+  letter-spacing: -1.1%;
   text-align: center;
   /* color: white; */
   display: flex;
@@ -52,21 +60,23 @@ const buttonClick = (action) => {
   align-items: center;
   cursor: pointer;
   
-  border: 1px solid;
+  /* border: 1px solid; */
+
   /* background: v-bind("testStyle.buttonColor");
   border-color: v-bind("testStyle.borderButtonColor");
   color: v-bind("testStyle.buttonTextColor"); */
-  background: #00ADD9;
+  background: #004A94;
   color: white;
-  border-radius: 30px;
+  border-radius: 100px;
 }
 @media (min-width: 480px) {
-  .content-buttons-item:hover{
-    background: #00aed998;
+  /* .content-buttons-item:hover{
+    background: #00aed998; */
+
     /* background: v-bind("testStyle.buttonColorHover");
     border-color: v-bind("testStyle.borderButtonColorHover");
     color: v-bind("testStyle.buttonTextColorHover"); */
-  }
+  /* } */
 }
 
 @media screen and (max-width: 480px){

@@ -48,8 +48,8 @@ const emit = defineEmits(['hover-enter', 'hover-leave'])
   user-select: none; */
 }
 .answer-button-selected {
-  background: #5735ac !important;
-  color: #fff9f2 !important;
+  /* background: #5735ac !important;
+  color: #fff9f2 !important; */
 }
 .answer-button-not-selected {
   cursor: pointer;
@@ -63,7 +63,8 @@ const emit = defineEmits(['hover-enter', 'hover-leave'])
   font-size: 20px;
   line-height: 150%;
   letter-spacing: -0.01em;
-  color: rgba(0, 0, 0, 0.8);
+  color: inherit;
+  user-select: none;
 
   /* padding-top: 26px;
   padding-bottom: 26px;
@@ -77,12 +78,12 @@ li {
   width: 100%;
 }
 
-@media (min-width: 480px) {
-  .answer-button:hover{
+/* @media (min-width: 480px) {
+  .answers-buttons-list-iiem:hover{
     background-color: #004B98;
     color: #FFFFFF;
   }
-}
+} */
 
 @media screen and (max-width: 480px){
   .answer-button-text {

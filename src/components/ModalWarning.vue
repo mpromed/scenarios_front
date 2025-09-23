@@ -1,10 +1,14 @@
 <template>
   <div class="modal-warning-wrapper">
     <div class="modal-warning">
-      <!-- <div class="modal-warning-image-container">
-        <img :src="getImage()" alt="warning image" />
-      </div>       -->
-      <div v-html="props.text" class="warning-text"></div>
+
+      <div class="warning-left">
+        <img :src="image.imageURL" alt="">
+      </div>
+      <div class="warning-right">
+        <div v-html="props.text" class="warning-text"></div>
+      </div>
+
 
       <!-- <div class="modal-warning-buttons">
         <button
@@ -22,23 +26,25 @@
 <script setup>
 import { defineEmits } from 'vue'
 
-const props = defineProps({
-  text: {
-    type: String,
-    default: ''
-  },
-  color: {
-    type: String,
-    default: ''
-  },
-  image: {
-    type: String,
-    default: 'correct.svg'
-  },
-  buttons: {
-    type: []
-  }
-})
+// const props = defineProps({
+//   text: {
+//     type: String,
+//     default: ''
+//   },
+//   color: {
+//     type: String,
+//     default: ''
+//   },
+//   image: {
+//     type: String,
+//     default: 'correct.svg'
+//   },
+//   buttons: {
+//     type: []
+//   }
+// })
+
+const props = defineProps(['text', 'color', 'image', 'buttons'])
 const emit = defineEmits(['action'])
 
 const getImage = () => {
@@ -62,17 +68,43 @@ const buttonClick = (action) => {
 }
 .modal-warning {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  min-width: 400px;
+  /* flex-direction: column; */
+  /* justify-content: center; */
+  /* align-items: center; */
+  width: 658px;
+  height: 328px;
+
+  /* min-width: 400px;
   max-width: 600px;
   min-height: 200px;
-  max-height: 300px;
+  max-height: 300px; */
   padding: 20px;
   overflow-y: auto;
+
+  /* background-color: #FFFFFF; */
   background-color: v-bind('color');
+  border-radius: 20px;
+
 }
+
+.warning-left{
+  width: 50%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.warning-right {
+  width: 50%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+
+
 .modal-warning-buttons {
   display: flex;
   justify-content: center;
@@ -89,12 +121,12 @@ const buttonClick = (action) => {
   max-height: 100%;
 }
 .warning-text{
-    font-family: 'Montserrat';
-    font-style: normal;
-    font-weight: 400;
-    font-size: 20px;
-    line-height: 24px;
-    text-align: center;
-    color: #FFFFFF;
+  font-family: Comfortaa;
+  font-weight: 500;
+  font-size: 32px;
+  line-height: 150%;
+  letter-spacing: -0.01em;
+  text-align: center;
+  color: #000;
 }
 </style>
