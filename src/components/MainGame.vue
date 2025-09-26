@@ -60,6 +60,7 @@ import chatMain from '@/components/chat/chatMain.vue'
 const globalStore = useGlobalStore()
 
 const route = useRoute()
+const router = useRouter()
 const gameQuestions = ref()
 
 const startDate = ref()
@@ -530,6 +531,12 @@ const doAction = async (action) => {
     step.value = 0
     checkClose(action)
     getTestData(iSstartAgain)
+  }
+
+  if (action.name === 'moveToScenario') {
+    await checkClose(action)
+    await router.push({name:'game', params: {id: `${action.toScenarioId}`}})
+    router.go()
   }
 
   if (action.name === 'closeModalWarning') {
