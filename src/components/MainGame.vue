@@ -1180,6 +1180,7 @@ onMounted(() => {
   box-sizing: border-box;
   overflow-y: auto;
   border: 2px solid #00ADD9;
+  border-color: v-bind("testStyle.windowBorderColor");
   border-radius: 10px;
 
 }

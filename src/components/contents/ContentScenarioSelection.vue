@@ -34,45 +34,56 @@ const openScenario = (action) => {
   width: 100%;
   display: flex;
   justify-content: center;
-  align-items: center;  
+  align-items: center;
+  column-gap: 40px;
+  margin-top: 40px;
 }
 .scenario-selection-list{
   display: flex;
-  justify-content: center;
+  justify-content: center;  
   /* width: 100%; */
 }
 .scenario-selection-item{
   display: flex;
   flex-direction: column;
-  width: 360px;
-  height: 686px;
-  border-radius: 20px;
-  column-gap: 40px;
-  padding: 40px;
+  width: 350px;
+  height: 600px;
+  border-radius: 20px;  
+  padding: 30px;
   box-sizing: border-box;
+  background: #FFFFFF;
 }
 
 .scenario-selection-image-wrapper{
   display: flex;
   justify-content: center;
   width: 100%;
+  margin-bottom: 17px;
 }
 .scenario-selection-text-wrapper{
   display: flex;
   justify-content: center;
   width: 100%;
+  font-family: Inter;
+  font-weight: 400;
+  font-style: Regular;
+  font-size: 16px;
+  line-height: 100%;
+  letter-spacing: 0%;
+  color: #000000;
 }
 .scenario-selection-text{
-  display: flex;
+  /* display: flex;
   justify-content: center;
-  width: 100%;
+  width: 100%; */
 }
 
 .scenario-selection-button-wrapper{
   width: 100%;
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: end;
+  flex-grow: 1;
 }
 
 .scenario-selection-button{
