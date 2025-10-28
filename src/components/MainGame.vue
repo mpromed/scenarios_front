@@ -48,7 +48,7 @@ import { ref, defineAsyncComponent, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import api from '@/api'
 import axios from 'axios'
-import telegramService from '@/Services/telegramService'
+// import telegramService from '@/Services/telegramService'
 import { sendStatistics, sendUserStatistics } from '@/Services/statistics';
 import {setToken, setSession} from '@/api'
 import gameDataJSON from '@/data/data.json'
@@ -1147,25 +1147,25 @@ const closeModalHint = () => {
 //   }
 // }
 
-const initTelegram = () => {
-  let tg = window.Telegram;
-  if (tg != undefined) {
-    tg.WebApp.expand();
-    if (tg.WebApp != undefined && tg.WebApp.initData != undefined) {
+// const initTelegram = () => {
+//   let tg = window.Telegram;
+//   if (tg != undefined) {
+//     tg.WebApp.expand();
+//     if (tg.WebApp != undefined && tg.WebApp.initData != undefined) {
 
-      let unsafe = tg.WebApp.initDataUnsafe;
-      if (!unsafe) {
+//       let unsafe = tg.WebApp.initDataUnsafe;
+//       if (!unsafe) {
 
-        return;
-      }
-      user.value = unsafe.user;
+//         return;
+//       }
+//       user.value = unsafe.user;
 
-      tg.WebApp.backgroundColor = "#3d3d3d";
-      tg.WebApp.headerColor = "#212121";
-    }
-  }
+//       tg.WebApp.backgroundColor = "#3d3d3d";
+//       tg.WebApp.headerColor = "#212121";
+//     }
+//   }
 
-}
+// }
 
 
 onMounted(() => {
