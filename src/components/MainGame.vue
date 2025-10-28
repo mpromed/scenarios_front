@@ -128,6 +128,17 @@ const countAnswers = (isRight, isHint) => {
   }
 }
 
+const startGameScenario = async () => {
+    try {
+      if(isGame.value) {
+        testData.value = await api.getTest(route.params.id)
+        sortQuestionsAndSetup()
+      }
+    } catch (error) {
+      
+    }
+  }
+
 function sortQuestionsAndSetup() {
   gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
  
@@ -202,6 +213,12 @@ const getTestData = async (iSstartAgain) => {
     console.error(error)
   }
 }
+
+if (route.query.is_game === "true") {
+    // if (true) {
+      isGame.value = true
+      startGameScenario()
+    }
 
 try {
 
