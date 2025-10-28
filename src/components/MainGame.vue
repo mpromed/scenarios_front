@@ -13,7 +13,7 @@
     @closeModalHint="closeModalHint"
   />
 
-  <div v-if="actualView" class="game-wrapper">
+  <div v-if="actualView&&gameQuestions[step].question_type_id!==5" class="game-wrapper">
     <div class="game-container">
       <div v-if="actualView.content" class="game-content">
         <template v-for="content in actualView.content" :key="content.id">
