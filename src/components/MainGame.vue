@@ -1,46 +1,48 @@
-<template>
-  <ModalWarning
-    v-if="showModalWarning"
-    :text="modalWarningData.text"
-    :color="modalWarningData.color"
-    :image="modalWarningData.image"
-    :buttons="modalWarningData.buttons"
-    @action="doAction($event)"
-  />
-  <ModalHint
-    v-if="modalHintVisible"
-    :modalHintData="modalHintData"
-    @closeModalHint="closeModalHint"
-  />
+<template lang="pug">
+ModalWarning(
+  v-if="showModalWarning"
+  :text="modalWarningData.text"
+  :color="modalWarningData.color"
+  :image="modalWarningData.image"
+  :buttons="modalWarningData.buttons"
+  @action="doAction($event)"
+)  
 
-  <div v-if="actualView&&gameQuestions[step].question_type_id!==5" class="game-wrapper">
-    <div class="game-container">
-      <div v-if="actualView.content" class="game-content">
-        <template v-for="content in actualView.content" :key="content.id">
-          <component
+ModalHint(
+  v-if="modalHintVisible"
+  :modalHintData="modalHintData"
+  @closeModalHint="closeModalHint"
+)
+
+template(v-if="actualView")
+
+  div(v-if="questionTypeId===5" class="chat-wrapper")
+    chatMain(
+      v-if="actualView.chatData"
+      :chatData="actualView.chatData"
+      :testStyle="testStyle"
+      @action="doAction($event)"
+    )
+
+  div(v-else-if="questionTypeId===6" class="absolute-wrapper")
+    absoluteMain(
+      v-if="actualView.absoluteContent"
+      :absoluteContent="actualView.absoluteContent"
+    )
+
+  div(v-else class="game-wrapper")
+    div(class="game-container")
+      div(v-if="actualView.content" class="game-content")
+        template(v-for="content in actualView.content" :key="content.id")
+          component(
             :is="componentId(content.componentName)"
             :testStyle="testStyle"
             :literatureParams="literatureParams"
             v-model:componentData="content.componentData"
             @action="doAction($event)"
             @chooseAction="chooseAction($event)"
-          />
-        </template>
-      </div>
-    </div>
-  </div>
-
-
-
-  <div v-if="actualView&&gameQuestions[step].question_type_id===5&&actualView.chatData" class="chat-wrapper">
-    <chatMain
-    :chatData="actualView.chatData"
-    :testStyle="testStyle"
-    @action="doAction($event)"
-    />
-  </div>
+          )
   
-
 </template>
 
 <script setup>
@@ -56,6 +58,7 @@ import ModalWarning from '@/components/ModalWarning.vue'
 import ModalHint from '@/components/ModalHint.vue'
 import {useGlobalStore} from '@/stores/globalStore.js'
 import chatMain from '@/components/chat/chatMain.vue'
+import absoluteMain from '@/components/absolute/absoluteMain.vue'
 
 const globalStore = useGlobalStore()
 
@@ -110,6 +113,15 @@ const stepHistory  = ref([])
 const answerIndex = ref(1)
 
 const urlBackgroundImage = computed(() => `url(${testStyle.value.backgroundImage})`)
+
+const questionTypeId = computed(() => {
+  if (gameQuestions.value) {
+    return gameQuestions.value[step.value].question_type_id
+  }
+  else {
+    return 0
+  }
+})
 
 const countAnswers = (isRight, isHint) => {
 
