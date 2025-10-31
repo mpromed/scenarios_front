@@ -36,9 +36,6 @@ export default {
     return api().post(`answers`, data)
   },
 
-  authTelegram(data) {
-    return api2().post(`tg-signin`, data)
-  },
 
   //Для Авторизованных пользователей
   getUserTest(id) {
