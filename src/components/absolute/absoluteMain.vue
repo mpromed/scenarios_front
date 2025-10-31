@@ -1,5 +1,6 @@
 <template lang="pug">
-div(class="absolute-wrapper")
+div ------------{{absoluteContent}}
+div(class="absolute-wrapper" :style="{background: 'url(https://dev2.med-game.ru/files/test-445/фон2_дом_КШ-min.jpg)'}")
   div(v-for="content, index in absoluteContent" :key="index")
     component(:is="componentId(content.componentName)" :componentData="content.componentData")
 
@@ -22,6 +23,6 @@ div(class="absolute-wrapper")
 .absolute-wrapper{
   width: 100%;
   height: 100vh;
-  background: url("https://dev2.med-game.ru/files/test-445/фон2_дом_КШ-min.jpg")
+  /* background: url("https://dev2.med-game.ru/files/test-445/фон2_дом_КШ-min.jpg") */
 }
 </style>

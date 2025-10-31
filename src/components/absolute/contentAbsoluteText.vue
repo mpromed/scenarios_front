@@ -1,16 +1,16 @@
 <template lang="pug">
+div ---text---{{componentData}}
 div(class="absolute-text-wrapper" :style="styleTextWrapper()")
   div(v-html="componentData.text")
 </template>
 
 <script setup>
-import { ref } from 'vue'
 const props = defineProps(['componentData'])
 
 const styleTextWrapper = () => {
   return ({
-    top: props.componentData.absolutePositionTop+"px",
-    left: props.componentData.absolutePositionLeft+"px",
+    top: props.componentData.absolutePositionTop + props.componentData.topUnitType,
+    left: props.componentData.absolutePositionLeft + props.componentData.leftUnitType,
     width: props.componentData.width+"px"
   })
 }
