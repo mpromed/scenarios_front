@@ -140,16 +140,6 @@ const countAnswers = (isRight, isHint) => {
   }
 }
 
-const startGameScenario = async () => {
-    try {
-      if(isGame.value) {
-        testData.value = await api.getTest(route.params.id)
-        sortQuestionsAndSetup()
-      }
-    } catch (error) {
-      
-    }
-  }
 
 function sortQuestionsAndSetup() {
   gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
@@ -201,18 +191,17 @@ const getTestData = async (iSstartAgain) => {
         } else {
           testData.value = await api.getTest(route.params.id)
         }
+      } else if(isGame.value) {
+        testData.value = await api.getTest(route.params.id)
       }
     //Сортировка
     sortQuestionsAndSetup()
 
-    stepHistory.value.push(gameQuestions.value[step.value].internal_id)
+  
 
   
-  actualView.value = gameQuestions.value[step.value].body
 
   document.title = testData.value.data.data.name
-
-  stepHistory.value.push(gameQuestions.value[step.value].internal_id)
 
   setSession(testData.value.data.data.session_id)
 
@@ -226,13 +215,10 @@ const getTestData = async (iSstartAgain) => {
   }
 }
 
-if (route.query.is_game === "true") {
-    // if (true) {
-      isGame.value = true
-      startGameScenario()
-    }
-
 try {
+  if (route.query.is_game === "true") {
+    isGame.value = true
+  }
 
   if (route.query.is_platform === "true") {
     isPlatform.value = true
@@ -282,6 +268,7 @@ const calculateContentAnswers = () => {
     };
 
 async function sendingAnswer (data) {
+  // if(isGame.value) return
   if(isPlatform.value){
     await sendUserStatistics(gameQuestions.value[step.value].id, route.params.id, route.query.course_id, data);
   } else {
