@@ -13,7 +13,7 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url))
     }
   },
-  base: ''
+  // base: ''
   // base: '/ozon-front/'
   // base: '/ozon-front-395/'
   // base: '/ozon-front-397/'
@@ -23,4 +23,5 @@ export default defineConfig({
   // base: '/ozon-front-403/'
   // base: '/ozon-front-404/'
   // base: '/newfrontprod/'
+  base: '/absolute-front/'
 })

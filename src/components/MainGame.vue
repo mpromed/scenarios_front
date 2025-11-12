@@ -26,8 +26,8 @@ template(v-if="actualView")
 
   div(v-else-if="questionTypeId===6" class="absolute-wrapper")
     absoluteMain(
-      v-if="actualView.absoluteContent"
-      :absoluteContent="actualView.absoluteContent"
+      v-if="actualView.absoluteData"
+      :absoluteData="actualView.absoluteData"
     )
 
   div(v-else class="game-wrapper")

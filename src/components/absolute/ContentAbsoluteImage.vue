@@ -1,5 +1,4 @@
 <template lang="pug">
-div -----{{componentData}}
 div(class="absolute-image-wrapper" :style="styleImageWrapper()")
   //- div(v-html="componentData.text")
   img(:src="componentData.image.imageURL")

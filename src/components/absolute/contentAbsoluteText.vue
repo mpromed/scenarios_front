@@ -1,5 +1,4 @@
 <template lang="pug">
-div ---text---{{componentData}}
 div(class="absolute-text-wrapper" :style="styleTextWrapper()")
   div(v-html="componentData.text")
 </template>
