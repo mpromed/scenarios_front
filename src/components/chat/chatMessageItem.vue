@@ -1,6 +1,12 @@
 <template>
-  <div class="message-item"
-  :class="[{'message-item-left':speakerNumber===1}, {'message-item-right':speakerNumber===2}, {'message-item-center':speakerNumber===3}]"
+  <div
+    ref="rootEl"
+    class="message-item"
+    :class="[
+      { 'message-item-left': speakerNumber === 1 },
+      { 'message-item-right': speakerNumber === 2 },
+      { 'message-item-center': speakerNumber === 3 }
+    ]"
   >
 
     <div class="message-container message-item-left" v-if="speakerNumber===1">
@@ -45,14 +51,75 @@
 </template>
 
 <script setup>
-  const props = defineProps(["messageText", "speakerNumber", "chatStyles"])
+import { ref, onMounted } from 'vue'
+
+const props = defineProps(['messageText', 'speakerNumber', 'chatStyles'])
+const rootEl = ref(null)
+
+onMounted(() => {
+  const el = rootEl.value
+  if (!el) return
+  el.classList.add('message-item--enter')
+  const onEnd = () => {
+    el.classList.remove('message-item--enter')
+    el.removeEventListener('animationend', onEnd)
+  }
+  el.addEventListener('animationend', onEnd)
+})
 </script>
 
 <style>
 .message-item{
   display: flex;
   align-items: center;
-  margin-bottom: 20px;  
+  margin-bottom: 20px;
+  transform-origin: bottom center;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .message-item--enter.message-item-left {
+    animation: chat-bubble-in-left 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .message-item--enter.message-item-right {
+    animation: chat-bubble-in-right 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .message-item--enter.message-item-center {
+    animation: chat-bubble-in-center 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes chat-bubble-in-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-14px, 18px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes chat-bubble-in-right {
+  from {
+    opacity: 0;
+    transform: translate3d(14px, 18px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes chat-bubble-in-center {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 .message-item-left{
   justify-content: start;

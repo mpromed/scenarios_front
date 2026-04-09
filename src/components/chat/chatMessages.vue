@@ -2,10 +2,11 @@
   <div class="message-list" ref="elMessageList">
 
     <chatMessageItem
-      v-for="message in messageList"
-      :messageText = message.text
-      :speakerNumber = message.speakerNumber
-      :chatStyles = "chatStyles"
+      v-for="(message, index) in messageList"
+      :key="index"
+      :messageText="message.text"
+      :speakerNumber="message.speakerNumber"
+      :chatStyles="chatStyles"
     />
 
     <!-- <div
