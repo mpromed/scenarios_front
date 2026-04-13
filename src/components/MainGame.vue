@@ -1222,7 +1222,10 @@ onMounted(() => {
 
 
 .game-wrapper{
-  background: v-bind("urlBackgroundImage");
+  background-image: v-bind("urlBackgroundImage");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center center;
 
   display: flex;
   justify-content: center;

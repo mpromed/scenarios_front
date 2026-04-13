@@ -448,7 +448,10 @@ const restartChat = () => {
   display: flex;
   flex-direction: column;
   
-  background: v-bind("urlBackgroundChatImage");
+  background-image: v-bind("urlBackgroundChatImage");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center center;
   /* background-image: url("@/assets/images/chatBackground.jpg"); */
   /* padding-top: 60px; */
   padding-top: 6vh;
