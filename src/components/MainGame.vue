@@ -195,8 +195,9 @@ const getTestData = async (iSstartAgain) => {
       if(isPlatform){
         testData.value = await api.getUserCourseTest(route.query.group_id, route.query.division_id, route.query.course_id, route.params.id)
       } else {
-        testData.value = await api.getTest(398)
-        // testData.value = await api.getTest(route.params.id)
+        const routeTestId = Number(route.params.id || route.query.id)
+        const testId = Number.isFinite(routeTestId) && routeTestId > 0 ? routeTestId : 403
+        testData.value = await api.getTest(testId)
       }
     //Сортировка
     gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
@@ -658,6 +659,17 @@ const checkQuestion = async () => {
       actualView.value.content[i].componentData.isComplete = contentIsCheked
       if (!contentIsCheked) {
         return contentIsCheked
+      }
+    }
+
+    if (actualView.value.content[i].componentName === 'ContentCorridor') {
+      const corridorData = actualView.value.content[i].componentData
+      if (corridorData.markCompletedDoors) {
+        const doors = corridorData.doors || []
+        const contentIsCheked = doors.length > 0 && doors.every((door) => door.isComplete)
+        if (!contentIsCheked) {
+          return false
+        }
       }
     }
 

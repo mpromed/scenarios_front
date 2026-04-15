@@ -34,6 +34,28 @@ const props = defineProps(['componentData', 'testStyle'])
   margin-bottom: 0.5em;  
 }
 
+/* Emphasize "ВЕРНО/НЕВЕРНО" explanation rows in rationale screens. */
+.content-text :deep(span[style*="#028800"]),
+.content-text :deep(span[style*="#008800"]),
+.content-text :deep(span[style*="rgb(2, 136, 0)"]) {
+  display: inline-block;
+  width: 100%;
+  box-sizing: border-box;
+  background: #e9f8e9;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.content-text :deep(span[style*="#880000"]),
+.content-text :deep(span[style*="rgb(136, 0, 0)"]) {
+  display: inline-block;
+  width: 100%;
+  box-sizing: border-box;
+  background: #fdecec;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
 @media screen and (max-width: 480px){
   .content-text{
     font-size: 14px;

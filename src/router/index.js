@@ -10,6 +10,11 @@ const router = createRouter({
       path: '',
       name: 'game',
       component: MainGame
+    },
+    {
+      path: '/game/:id?',
+      name: 'game-by-id',
+      component: MainGame
     }
     // {
     //   path: '/about',
