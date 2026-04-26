@@ -13,10 +13,61 @@
     @closeModalHint="closeModalHint"
   />
 
-  <div v-if="actualView&&gameQuestions[step].question_type_id!==5" class="game-wrapper">
-    <div class="game-container">
-      <div v-if="actualView.content" class="game-content">
-        <template v-for="content in actualView.content" :key="content.id">
+  <Teleport to="body">
+    <div
+      v-if="showDevStepPicker"
+      class="dev-step-picker-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Выбор шага для тестирования"
+      @click.self="closeDevStepPicker"
+    >
+      <div class="dev-step-picker-dialog">
+        <div class="dev-step-picker-header">
+          <span class="dev-step-picker-title">Шаги (тест)</span>
+          <button type="button" class="dev-step-picker-close" @click="closeDevStepPicker">×</button>
+        </div>
+        <p class="dev-step-picker-hint">Сочетание: удерживайте <kbd>Q</kbd> и <kbd>W</kbd>, затем нажмите <kbd>E</kbd>. Закрыть: <kbd>Esc</kbd> или клик вне окна.</p>
+        <ul class="dev-step-picker-list">
+          <li
+            v-for="(q, index) in (gameQuestions || [])"
+            :key="q.internal_id ?? index"
+            :class="{
+              'dev-step-picker-item--current': index === step,
+              'dev-step-picker-item--corridor': isDevStepCorridor(q)
+            }"
+          >
+            <button
+              type="button"
+              class="dev-step-picker-item"
+              @click="goToDevStep(q.internal_id)"
+            >
+              <span class="dev-step-picker-seq">{{ q.seq_no ?? index + 1 }}</span>
+              <span class="dev-step-picker-name">{{ q.body?.name || 'Без названия' }}</span>
+              <span class="dev-step-picker-meta">internal_id: {{ q.internal_id }}</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </Teleport>
+
+  <div
+    v-if="actualView&&gameQuestions[step].question_type_id!==5"
+    class="game-wrapper"
+    :class="{ 'game-wrapper--corridor-fullscreen': isCorridorFullscreenLayout }"
+    :style="gameWrapperStyle"
+  >
+    <div
+      class="game-container"
+      :class="{ 'game-container--corridor-fullscreen': isCorridorFullscreenLayout }"
+    >
+      <div
+        v-if="actualView.content"
+        class="game-content"
+        :class="{ 'game-content--corridor-fullscreen': isCorridorFullscreenLayout }"
+      >
+        <template v-for="content in actualView.content" :key="`${step}-${content.id}`">
           <component
             :is="componentId(content.componentName)"
             :testStyle="testStyle"
@@ -44,7 +95,7 @@
 </template>
 
 <script setup>
-import { ref, defineAsyncComponent, computed, onMounted, watch } from 'vue'
+import { ref, defineAsyncComponent, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import api from '@/api'
 import axios from 'axios'
@@ -109,7 +160,56 @@ const answerAction = ref()
 const stepHistory  = ref([])
 const answerIndex = ref(1)
 
-const urlBackgroundImage = computed(() => `url(${testStyle.value.backgroundImage})`)
+const stepBackgroundImageUrl = computed(() => {
+  const bg = actualView.value?.stepBackgroundImage
+  if (!bg) return ''
+  if (typeof bg === 'string') return bg.trim()
+  if (typeof bg === 'object' && typeof bg.imageURL === 'string') return bg.imageURL.trim()
+  return ''
+})
+
+const toCssBackgroundUrl = (rawUrl) => {
+  if (!rawUrl) return ''
+  const safeUrl = encodeURI(String(rawUrl)).replace(/"/g, '\\"')
+  return `url("${safeUrl}")`
+}
+
+const urlBackgroundImage = computed(() => {
+  const stepBg = stepBackgroundImageUrl.value
+  if (stepBg) return toCssBackgroundUrl(stepBg)
+  return toCssBackgroundUrl(testStyle.value.backgroundImage)
+})
+
+const stepBackgroundImageOpacity = computed(() => {
+  const rawOpacity = Number(actualView.value?.stepBackgroundImageOpacity)
+  if (!Number.isFinite(rawOpacity)) return 0
+  return Math.max(0, Math.min(100, Math.round(rawOpacity)))
+})
+
+const gameWrapperStyle = computed(() => {
+  const stepBg = stepBackgroundImageUrl.value
+  const fallbackBg = urlBackgroundImage.value
+  if (!stepBg) {
+    return {
+      backgroundColor: '#ffffff',
+      backgroundImage: fallbackBg
+    }
+  }
+  // 0% = фон непрозрачный (картинка полностью видна), 100% = фон полностью прозрачный.
+  const overlayOpacity = stepBackgroundImageOpacity.value / 100
+  const overlay = `linear-gradient(rgba(255,255,255,${overlayOpacity}), rgba(255,255,255,${overlayOpacity}))`
+  return {
+    backgroundColor: '#ffffff',
+    backgroundImage: `${overlay}, ${toCssBackgroundUrl(stepBg)}`
+  }
+})
+
+/** Шаг с коридором: без «окна» game-container, картинка на весь экран (остальные блоки шага — сверху/снизу) */
+const isCorridorFullscreenLayout = computed(() => {
+  const content = actualView.value?.content
+  if (!Array.isArray(content) || !content.length) return false
+  return content.some((item) => item?.componentName === 'ContentCorridor')
+})
 
 const countAnswers = (isRight, isHint) => {
 
@@ -129,6 +229,45 @@ const countAnswers = (isRight, isHint) => {
 }
 
 
+/**
+ * Блок картинок сразу перед лабораторным/инструментальным бланком переносим внутрь ContentLabReport (один визуальный документ).
+ */
+function mergeContentImagesIntoLabReportContent(content) {
+  if (!Array.isArray(content)) return
+  let i = 0
+  while (i < content.length - 1) {
+    const prev = content[i]
+    const next = content[i + 1]
+    if (
+      prev?.componentName === 'ContentImages' &&
+      next?.componentName === 'ContentLabReport' &&
+      Array.isArray(prev.componentData?.imagesList) &&
+      prev.componentData.imagesList.length > 0
+    ) {
+      if (!next.componentData || typeof next.componentData !== 'object') {
+        next.componentData = {}
+      }
+      next.componentData.imagesList = [...prev.componentData.imagesList]
+      next.componentData.reportImagesClickEnlarge = prev.componentData.clickEnlarge === true
+      next.componentData.reportImagesWidthPercent = prev.componentData.imagesWidthPercent
+      next.componentData.reportImagesWidthPercentSmall = prev.componentData.imagesWidthPercentSmall
+      next.componentData.reportImagesWidthPercentMobile = prev.componentData.imagesWidthPercentMobile
+      content.splice(i, 1)
+    } else {
+      i += 1
+    }
+  }
+}
+
+function mergeContentImagesIntoLabReportForAllQuestions(questions) {
+  if (!Array.isArray(questions)) return
+  for (const question of questions) {
+    if (question?.body?.content) {
+      mergeContentImagesIntoLabReportContent(question.body.content)
+    }
+  }
+}
+
 function sortQuestionsAndSetup() {
   gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
  
@@ -147,6 +286,8 @@ function sortQuestionsAndSetup() {
       testData.value.data.data.questions.splice((rangeList[i].startRange - 1), 0, ...tempRangeList)
     }
   }
+
+  mergeContentImagesIntoLabReportForAllQuestions(gameQuestions.value)
   
   actualView.value = gameQuestions.value[step.value].body
 
@@ -370,14 +511,14 @@ const doAction = async (action) => {
       return
     }
 
-    if (action.checkQuestion) {
+    if (action.checkQuestion && !action.devTestNext) {
       let stepChecked = true
       stepChecked = await checkQuestion()
       if (!stepChecked && !action.actionWithWrongAnswer==true) {
         return
       }
     }
-    if (isPlatform.value && !actualView.value.isComplete || !isPlatform.value) {
+    if (!action.devTestNext && (isPlatform.value && !actualView.value.isComplete || !isPlatform.value)) {
       const blockAnswers = actualView.value.content?.find(x => x.componentName === "ContentAnswers")
       if (blockAnswers) {
         let isRightCheck = true
@@ -655,6 +796,19 @@ const checkQuestion = async () => {
       else{
         actualView.value.content[i].componentData.answersData.isComplete = true
       }      
+    }
+
+    if (actualView.value.content[i].componentName === 'ContentCorridor' && !actualView.value.content[i].componentData.isComplete) {
+      const corridorData = actualView.value.content[i].componentData
+      let contentIsCheked = true
+      if (corridorData.markCompletedDoors) {
+        const doors = Array.isArray(corridorData.doors) ? corridorData.doors : []
+        contentIsCheked = doors.length > 0 && doors.every((door) => door?.isComplete === true)
+      }
+      corridorData.isComplete = contentIsCheked
+      if (!contentIsCheked) {
+        return contentIsCheked
+      }
     }
   }
   numberTry.value += 1
@@ -1125,6 +1279,86 @@ const closeModalHint = () => {
   modalHintVisible.value = false
 }
 
+/** Тестовый переход по шагам: Q+W+E (удерживать Q и W, затем E) — не срабатывает в полях ввода */
+const showDevStepPicker = ref(false)
+const devChordKeysHeld = new Set()
+
+const isEditableTarget = (target) => {
+  if (!target || typeof target !== 'object') return false
+  const el = target.closest?.('input, textarea, select, [contenteditable="true"]')
+  return !!el
+}
+
+const closeDevStepPicker = () => {
+  showDevStepPicker.value = false
+}
+
+const openDevStepPicker = () => {
+  if (!Array.isArray(gameQuestions.value) || !gameQuestions.value.length) return
+  if (!actualView.value) return
+  showDevStepPicker.value = true
+}
+
+const goToDevNextByJson = async () => {
+  if (!actualView.value) return
+  // QW+D: только линейный «next» без проверок (галочки, ответы, коридор и т.д.) — для тестирования.
+  // Обычный проход по кнопкам по-прежнему вызывает doAction без devTestNext.
+  await doAction({
+    name: 'next',
+    checkQuestion: false,
+    devTestNext: true
+  })
+}
+
+const onDevChordKeydown = (e) => {
+  if (e.repeat) return
+  if (isEditableTarget(e.target)) return
+  const code = e.code
+  if (code === 'Escape' && showDevStepPicker.value) {
+    e.preventDefault()
+    closeDevStepPicker()
+    return
+  }
+  if (code !== 'KeyQ' && code !== 'KeyW' && code !== 'KeyE' && code !== 'KeyD') return
+  devChordKeysHeld.add(code)
+  if (code === 'KeyE' && devChordKeysHeld.has('KeyQ') && devChordKeysHeld.has('KeyW')) {
+    e.preventDefault()
+    openDevStepPicker()
+  }
+  if (code === 'KeyD' && devChordKeysHeld.has('KeyQ') && devChordKeysHeld.has('KeyW')) {
+    e.preventDefault()
+    goToDevNextByJson()
+  }
+}
+
+const onDevChordKeyup = (e) => {
+  const code = e.code
+  if (code === 'KeyQ' || code === 'KeyW' || code === 'KeyE' || code === 'KeyD') {
+    devChordKeysHeld.delete(code)
+  }
+}
+
+const goToDevStep = async (internalId) => {
+  const id = Number(internalId)
+  if (!Number.isFinite(id)) return
+  const questionIndex = gameQuestions.value.findIndex((x) => x.internal_id === id)
+  if (questionIndex === -1) return
+  closeDevStepPicker()
+  if (questionIndex === step.value) return
+  await doAction({
+    name: 'moveToStep',
+    internalId: id,
+    checkQuestion: false,
+    clickAction: false
+  })
+}
+
+const isDevStepCorridor = (question) => {
+  const content = question?.body?.content
+  if (!Array.isArray(content)) return false
+  return content.some((item) => item?.componentName === 'ContentCorridor')
+}
+
 // const shuffleAnswers = () => {
 //   if (componentData.answersList) {
 //     for (let i = componentData.answersList.length - 1; i > 0; i--) {
@@ -1160,6 +1394,13 @@ onMounted(() => {
   getTestData()
   startTimer()
   // initTelegram()
+  window.addEventListener('keydown', onDevChordKeydown, true)
+  window.addEventListener('keyup', onDevChordKeyup, true)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onDevChordKeydown, true)
+  window.removeEventListener('keyup', onDevChordKeyup, true)
 })
 
 </script>
@@ -1234,6 +1475,68 @@ onMounted(() => {
   height: 100vh;
 }
 
+/* Шаг с коридором — без рамки и полей, область игры на весь viewport, картинка коридора заполняет оставшееся место */
+.game-wrapper--corridor-fullscreen {
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 0;
+}
+
+.game-wrapper--corridor-fullscreen .game-container--corridor-fullscreen {
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.game-wrapper--corridor-fullscreen .game-content--corridor-fullscreen {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.game-wrapper--corridor-fullscreen .game-content--corridor-fullscreen > *:not(.content-corridor) {
+  flex: 0 0 auto;
+}
+
+.game-wrapper--corridor-fullscreen .content-corridor {
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.game-wrapper--corridor-fullscreen .corridor-image-wrap {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+}
+
+.game-wrapper--corridor-fullscreen .corridor-image {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
 
 
 
@@ -1242,6 +1545,10 @@ onMounted(() => {
   .game-container {
     width: 88%;
     max-height: 92%;
+  }
+  .game-wrapper--corridor-fullscreen .game-container--corridor-fullscreen {
+    width: 100%;
+    max-height: 100%;
   }
 }
 
@@ -1254,34 +1561,178 @@ onMounted(() => {
   }
 }
 
+/* Модалка выбора шага (Q+W+E) — только для тестирования */
+.dev-step-picker-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.dev-step-picker-dialog {
+  width: min(520px, 100%);
+  max-height: min(80vh, 640px);
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dev-step-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid #e5e7eb;
+  flex-shrink: 0;
+}
+
+.dev-step-picker-title {
+  font-family: Montserrat, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: #0f3a62;
+}
+
+.dev-step-picker-close {
+  border: none;
+  background: transparent;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  color: #64748b;
+  padding: 0 4px;
+}
+
+.dev-step-picker-close:hover {
+  color: #0f172a;
+}
+
+.dev-step-picker-hint {
+  margin: 0;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: #475569;
+  background: #f8fafc;
+  border-bottom: 1px solid #e5e7eb;
+  flex-shrink: 0;
+}
+
+.dev-step-picker-hint kbd {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+}
+
+.dev-step-picker-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.dev-step-picker-item {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  row-gap: 2px;
+  padding: 10px 12px;
+  margin: 0 0 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  font-family: Inter, sans-serif;
+}
+
+.dev-step-picker-item:hover {
+  border-color: #00add9;
+  background: #f0f9ff;
+}
+
+.dev-step-picker-seq {
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-weight: 700;
+  color: #00add9;
+  min-width: 2ch;
+}
+
+.dev-step-picker-name {
+  font-size: 15px;
+  color: #0f172a;
+}
+
+.dev-step-picker-meta {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.dev-step-picker-item--current .dev-step-picker-item {
+  border-color: #0f3a62;
+  background: #eff6ff;
+}
+
+.dev-step-picker-item--corridor .dev-step-picker-item {
+  border-color: #f2cf3a;
+  background: #fff7cc;
+}
+
+.dev-step-picker-item--corridor .dev-step-picker-seq {
+  color: #a36d00;
+}
+
+.dev-step-picker-item--current.dev-step-picker-item--corridor .dev-step-picker-item {
+  border-color: #d3ac00;
+  background: #ffe98a;
+}
+
 @media screen and (max-width: 480px){
 html, body {
-  overflow: hidden !important;
-  position: fixed !important;
-  height: 100dvh !important;
-  width: 100vw !important;
+  overflow: auto !important;
+  position: static !important;
+  min-height: 100dvh !important;
+  width: 100% !important;
   margin: 0 !important;
   padding: 0 !important;
 }
 
 #app {
-  overflow: hidden !important;
+  overflow: visible !important;
   position: relative !important;
-  height: 100dvh !important;
-  width: 100vw !important;
+  min-height: 100dvh !important;
+  width: 100% !important;
 }
 
 .game-wrapper{
   overscroll-behavior: none;
-  touch-action: none;
+  touch-action: pan-y;
   height: 100dvh;
+  min-height: 100dvh;
   overflow: hidden;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  position: relative;
   width: 100vw;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  box-sizing: border-box;
 }
 
 .game-container{
@@ -1290,14 +1741,18 @@ html, body {
 
   background-color: v-bind("testStyle.windowBackgroundColor");
 
-  width: 80%;
-  max-height: 90%;
-  min-height: 50%;  
+  width: 92%;
+  height: auto;
+  /* Один скролл-контейнер: короткий контент центрируется, длинный прокручивается. */
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  min-height: auto;
   padding-right: 0;
   padding-left: 0;
 
   box-sizing: border-box;
-  overflow-y: scroll;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 
   border: 1px solid #FFFFFF;
   border-color: v-bind("testStyle.windowBorderColor");
@@ -1307,20 +1762,36 @@ html, body {
   box-sizing: border-box;
   overflow-x: hidden;
   position: relative;
+  padding-bottom: 16px;
 }
+
+  .game-wrapper--corridor-fullscreen .game-container--corridor-fullscreen {
+    width: 100%;
+    max-height: 100dvh;
+    min-height: 100dvh;
+    height: 100dvh;
+  }
 .game-content{
 
   display: flex;
   flex-direction: column;
 
   width: 90%;
-  height: 95%;
-  overflow-y: auto;
+  height: auto;
+  min-height: auto;
+  overflow-y: visible;
   padding: 0;
   margin: 0;
   box-sizing: border-box;
   overflow-x: hidden;
+  justify-content: flex-start;
+  padding-bottom: 16px;
 }
+
+  .game-wrapper--corridor-fullscreen .game-content--corridor-fullscreen {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
 
   .other-components-wrapper {
     flex-direction: column;
@@ -1346,8 +1817,8 @@ html, body {
   .result-container {
     width: 100%;
     height: auto;
-    min-height: 100dvh;
-    overflow-y: auto;
+    min-height: auto;
+    overflow-y: visible;
   }
 
 }

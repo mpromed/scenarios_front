@@ -2,15 +2,31 @@ import axios from 'axios'
 import { BASE_URL } from '@/constants'
 import { SIGNIN_URL } from '@/constants'
 
-const api = (url = BASE_URL) => {
-  return axios.create({
-    baseURL: url
+const attachNoCacheTimestamp = (client) => {
+  client.interceptors.request.use((config) => {
+    const method = `${config?.method || 'get'}`.toLowerCase()
+    if (method !== 'get') return config
+    const params = config.params && typeof config.params === 'object' ? config.params : {}
+    return {
+      ...config,
+      params: {
+        ...params,
+        _t: Date.now()
+      }
+    }
   })
+  return client
+}
+
+const api = (url = BASE_URL) => {
+  return attachNoCacheTimestamp(axios.create({
+    baseURL: url
+  }))
 }
 const api2 = (url = SIGNIN_URL) => {
-  return axios.create({
+  return attachNoCacheTimestamp(axios.create({
     baseURL: url
-  })
+  }))
 }
 
 export const setToken = (token) => {

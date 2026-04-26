@@ -18,7 +18,17 @@ const props = defineProps(['componentData', 'testStyle'])
 const emit = defineEmits(['action'])
 
 const buttonClick = (action) => {
-  emit('action', action)
+  if (action?.name) {
+    emit('action', action)
+    return
+  }
+  // Fallback for legacy JSON: if internalId provided without action.name.
+  if (action && action.internalId !== undefined && action.internalId !== null) {
+    emit('action', {
+      ...action,
+      name: 'moveToStep'
+    })
+  }
 }
 </script>
 
@@ -72,10 +82,10 @@ const buttonClick = (action) => {
 @media screen and (max-width: 480px){
   .content-buttons{
     padding: 10px;
-    height: 100%;
-    flex-grow: 1;
-    align-items: end;
-    max-height: 100px;
+    height: auto;
+    flex-grow: 0;
+    align-items: stretch;
+    max-height: none;
   }
   .content-buttons-item{
     width: 100%;
