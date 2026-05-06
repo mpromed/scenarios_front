@@ -17,8 +17,12 @@ set -e
 # Здесь делается то же: сборка → dist → очистка только mysite/front → scp -r * в front.
 
 APP_ROOT="$(cd "$(dirname "$0")" && pwd)"
-REMOTE_HOST="webadmin@edudev.med-game.ru"
+# REMOTE_HOST="webadmin@edudev.med-game.ru"
+REMOTE_HOST="mpromed_platf@edudev.med-game.ru"
+
+
 REMOTE_DIR="/var/www/mysite/front"
+REMOTE_BACKUP_ROOT="$REMOTE_DIR/.backup"
 # родительские каталоги должны иметь o+x (или nginx не «дойдёт» до front → 403)
 REMOTE_PARENT="/var/www/mysite"
 REMOTE_WWW="/var/www"
@@ -90,7 +94,7 @@ echo "========================================="
 
 cd "$APP_ROOT"
 
-echo "[1/5] Сборка проекта..."
+echo "[1/6] Сборка проекта..."
 npm run build
 
 if [ ! -d "$APP_ROOT/dist" ]; then
@@ -98,10 +102,10 @@ if [ ! -d "$APP_ROOT/dist" ]; then
   exit 1
 fi
 
-echo "[2/5] Каталог на сервере (mkdir -p, как в react-scenarios-projects/deployment) + очистка..."
+echo "[2/6] Создание backup текущего front на сервере..."
 expect << EOF
 set timeout -1
-spawn ssh -o StrictHostKeyChecking=no $REMOTE_HOST "mkdir -p $REMOTE_DIR && cd $REMOTE_DIR && rm -rf ./* ./.??*"
+spawn ssh -o StrictHostKeyChecking=no $REMOTE_HOST "set -e; mkdir -p '$REMOTE_DIR' '$REMOTE_BACKUP_ROOT/backup_latest'; find '$REMOTE_BACKUP_ROOT/backup_latest' -mindepth 1 -maxdepth 1 -exec rm -rf {} + 2>/dev/null || true; find '$REMOTE_DIR' -mindepth 1 -maxdepth 1 ! -name '.backup' -exec mv -t '$REMOTE_BACKUP_ROOT/backup_latest' {} + 2>/dev/null || true; echo 'backup_latest' > '$REMOTE_BACKUP_ROOT/.last_backup'; echo 'Backup created: $REMOTE_BACKUP_ROOT/backup_latest'"
 expect {
     "password:" {
         send "$PASSWORD\r"
@@ -115,7 +119,7 @@ expect {
 }
 EOF
 
-echo "[3/5] Загрузка файлов (как в доке: из dist — scp -r * → $REMOTE_DIR/)..."
+echo "[3/6] Загрузка файлов (как в доке: из dist — scp -r * → $REMOTE_DIR/)..."
 expect << EOF
 set timeout -1
 spawn bash -c "cd '$APP_ROOT/dist' && scp -r -o StrictHostKeyChecking=no * $REMOTE_HOST:$REMOTE_DIR/"
@@ -132,7 +136,7 @@ expect {
 }
 EOF
 
-echo "[4/5] Права для nginx (front + по возможности родители; без o+x на путь — 403)..."
+echo "[4/6] Права для nginx (front + по возможности родители; без o+x на путь — 403)..."
 expect << EOF
 set timeout -1
 spawn ssh -o StrictHostKeyChecking=no $REMOTE_HOST "chmod -R a+rX $REMOTE_DIR; chmod a+rx $REMOTE_PARENT 2>/dev/null || true; chmod a+rx $REMOTE_WWW 2>/dev/null || true; true"
@@ -149,10 +153,27 @@ expect {
 }
 EOF
 
-echo "[5/5] Проверка (файлы и права на цепочку каталогов)..."
+echo "[5/6] Проверка (файлы и права на цепочку каталогов)..."
 expect << EOF
 set timeout 30
 spawn ssh -o StrictHostKeyChecking=no $REMOTE_HOST "echo '--- index.html ---'; ls -la $REMOTE_DIR/index.html || echo 'НЕТ index.html'; echo '--- каталоги (должны быть drwxr-xr-x или хотя бы ...x для others) ---'; ls -ld $REMOTE_WWW $REMOTE_PARENT $REMOTE_DIR; echo '--- первые файлы в front ---'; ls -la $REMOTE_DIR/ | head -15"
+expect {
+    "password:" {
+        send "$PASSWORD\r"
+        exp_continue
+    }
+    "yes/no" {
+        send "yes\r"
+        exp_continue
+    }
+    eof
+}
+EOF
+
+echo "[6/6] Последний backup на сервере:"
+expect << EOF
+set timeout 30
+spawn ssh -o StrictHostKeyChecking=no $REMOTE_HOST "echo '--- last backup ---'; cat $REMOTE_BACKUP_ROOT/.last_backup 2>/dev/null || echo 'backup не найден'; echo '--- backups (последние 5) ---'; ls -1dt $REMOTE_BACKUP_ROOT/backup_* 2>/dev/null | head -5"
 expect {
     "password:" {
         send "$PASSWORD\r"

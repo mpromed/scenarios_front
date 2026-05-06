@@ -13,6 +13,9 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url))
     }
   },
+  server: {
+    port: 5175,
+  },
   base: ''
   // base: '/ozon-front/'
   // base: '/ozon-front-395/'

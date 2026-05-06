@@ -29,10 +29,71 @@
         @closeModal="closeModalImage"
       />
 
-      <div class="lab-report__rows">
-        <div v-for="(row, index) in componentData.rows || []" :key="index" class="lab-report__row">
+      <div v-if="orderedItems.length" class="lab-report__rows">
+        <template v-for="(item, index) in orderedItems">
+          <div
+            v-if="item.type === 'row'"
+            :key="`row-${index}`"
+            class="lab-report__row"
+            :class="{
+              'lab-report__row--balanced': shouldUseBalancedRow(item?.row?.name, item?.row?.value),
+              'lab-report__row--last-in-block': item.row?.isLastRow === true,
+            }"
+            :style="rowStyle(item?.row?.textColor)"
+          >
+            <div
+              class="lab-report__name"
+              :class="{ 'lab-report__name--continuation': isContinuationRow(index, item) }"
+            >
+              {{ isContinuationRow(index, item) ? '' : item.row.name }}
+            </div>
+            <div
+              class="lab-report__value"
+              :class="{ 'lab-report__value--long': isLongValue(item?.row?.value) }"
+            >{{ displayRowValue(item?.row?.value) }}</div>
+          </div>
+          <div v-else-if="item.type === 'section'" :key="`section-${index}`" class="lab-report__section">
+            <span :style="rowStyle(item?.section?.textColor || item?.textColor)">
+              {{ (item?.section?.title ?? item?.text ?? '') }}
+            </span>
+          </div>
+          <div v-else-if="item.type === 'note'" :key="`note-${index}`" class="lab-report__note lab-report__note--inline">
+            <span :style="rowStyle(item?.textColor)">{{ item.text }}</span>
+          </div>
+          <div v-else-if="item.type === 'image'" :key="`img-${index}`" class="lab-report__images lab-report__images--inline">
+            <div class="lab-report__images-inner lab-report__images-inner--inline">
+              <div
+                v-for="(imageData, imgIndex) in item.image.imagesList"
+                :key="`${index}-${imgIndex}`"
+                class="lab-report__image-item"
+              >
+                <div class="lab-report__image-frame" @click="openModalImage(imageData.imageURL)">
+                  <img
+                    :src="imageData.imageURL"
+                    class="lab-report__image-img"
+                    :alt="imageData.label || ''"
+                  >
+                </div>
+                <div v-if="imageData.label" class="lab-report__image-label">{{ imageData.label }}</div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <div v-else class="lab-report__rows">
+        <div
+          v-for="(row, index) in componentData.rows || []"
+          :key="index"
+          class="lab-report__row"
+          :class="{ 'lab-report__row--balanced': shouldUseBalancedRow(row?.name, row?.value) }"
+          :style="rowStyle(row?.textColor)"
+        >
           <div class="lab-report__name">{{ row.name }}</div>
-          <div class="lab-report__value">{{ row.value }}</div>
+          <div
+            class="lab-report__value"
+            :class="{ 'lab-report__value--long': isLongValue(row?.value) }"
+          >{{ displayRowValue(row?.value) }}</div>
         </div>
       </div>
 
@@ -75,6 +136,17 @@ const reportImagesList = computed(() => {
   return list.filter((item) => item && item.imageURL)
 })
 
+const orderedItems = computed(() => {
+  const items = props.componentData?.orderedItems
+  if (!Array.isArray(items)) return []
+  return items.filter((item) => item && (
+    item.type === 'row' ||
+    item.type === 'image' ||
+    item.type === 'section' ||
+    item.type === 'note'
+  ))
+})
+
 const imagesWidthPercent = computed(() => {
   const raw = props.componentData?.reportImagesWidthPercent ?? props.componentData?.imagesWidthPercent
   const n = Number(raw)
@@ -99,6 +171,31 @@ const imageItemWidthPercent = computed(() => {
 })
 
 const clickEnlargeEnabled = computed(() => props.componentData?.reportImagesClickEnlarge === true)
+const LONG_VALUE_SAMPLE = 'Общий холестерин — 6,2 ммоль/л, ЛНП — 4,1 ммоль/л, ТГ — 2,0 ммоль/л.'
+const LONG_VALUE_THRESHOLD = LONG_VALUE_SAMPLE.length
+
+const decodeHtmlEntities = (value) => {
+  const raw = String(value ?? '')
+  if (!raw) return ''
+  const textarea = document.createElement('textarea')
+  textarea.innerHTML = raw
+  return textarea.value
+}
+
+const isLongValue = (value) => decodeHtmlEntities(value).trim().length > LONG_VALUE_THRESHOLD
+const LONG_NAME_THRESHOLD = 42
+const isLongName = (name) => decodeHtmlEntities(name).trim().length > LONG_NAME_THRESHOLD
+const shouldUseBalancedRow = (name, value) => isLongName(name) && isLongValue(value)
+const isContinuationRow = (index, item) => {
+  if (!item || item.type !== 'row' || index <= 0) return false
+  const prev = orderedItems.value[index - 1]
+  if (!prev || prev.type !== 'row') return false
+  return String(prev?.row?.name || '').trim() === String(item?.row?.name || '').trim()
+}
+const displayRowValue = (value) => {
+  const v = decodeHtmlEntities(value).trim()
+  return v || 'В норме.'
+}
 
 const openModalImage = (imageURL) => {
   if (!imageURL) return
@@ -112,6 +209,12 @@ const openModalImage = (imageURL) => {
 const closeModalImage = () => {
   showModalImage.value = false
   globalStore.scrollDisabled = false
+}
+
+const rowStyle = (textColor) => {
+  const v = String(textColor || '').trim()
+  if (!v) return {}
+  return { color: v }
 }
 </script>
 
@@ -138,6 +241,7 @@ const closeModalImage = () => {
   box-sizing: border-box;
   color: v-bind("testStyle.textColor");
   font-family: Inter, 'Segoe UI', Roboto, Arial, sans-serif;
+  overflow-x: clip;
 }
 
 .lab-report__title {
@@ -203,11 +307,14 @@ const closeModalImage = () => {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
+  overflow-x: clip;
 }
 
 .lab-report__row {
   display: grid;
-  grid-template-columns: 1fr auto;
+  /* Относительные доли убирают "съезжание" и внутренний горизонтальный скролл */
+  grid-template-columns: minmax(0, 42%) minmax(0, 58%);
   gap: 16px;
   align-items: center;
   font-size: 24px;
@@ -216,24 +323,69 @@ const closeModalImage = () => {
   border: 1px solid #d7deea;
   border-radius: 10px;
   padding: 8px 12px;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.lab-report__row--balanced {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
 .lab-report__name {
   font-weight: 500;
+  min-width: clamp(7rem, 18vw, 13rem);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.lab-report__name--continuation {
+  color: transparent;
+  user-select: none;
 }
 
 .lab-report__value {
   font-weight: 700;
   text-align: right;
+  min-width: clamp(12rem, 30vw, 20rem);
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   background: #ffffff;
   border-radius: 8px;
   padding: 2px 6px;
+}
+
+.lab-report__value--long {
+  text-align: left;
 }
 
 .lab-report__note {
   margin-top: 12px;
   font-size: 22px;
   line-height: 1.35;
+  white-space: pre-line;
+}
+
+.lab-report__note--inline {
+  margin-top: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px dashed #b8c6d8;
+  background: #eef3fa;
+  white-space: pre-line;
+}
+
+.lab-report__section {
+  font-size: 22px;
+  line-height: 1.35;
+  font-weight: 700;
+  padding: 6px 2px 2px;
+}
+
+/* Стык «блок под заголовком секции» ↔ строки без секции (orderedItems из конструктора / GigaChat). */
+.lab-report__row--last-in-block {
+  margin-bottom: 12px;
 }
 
 @media (max-width: 1000px) {
@@ -263,9 +415,13 @@ const closeModalImage = () => {
   }
   .lab-report__value {
     text-align: left;
+    min-width: 0;
   }
   .lab-report__note {
     font-size: 16px;
+  }
+  .lab-report__section {
+    font-size: 18px;
   }
 }
 </style>

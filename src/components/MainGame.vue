@@ -1,5 +1,6 @@
 <template>
-  <ModalWarning
+  <div>
+    <ModalWarning
     v-if="showModalWarning"
     :text="modalWarningData.text"
     :color="modalWarningData.color"
@@ -7,13 +8,32 @@
     :buttons="modalWarningData.buttons"
     @action="doAction($event)"
   />
-  <ModalHint
+    <ModalHint
     v-if="modalHintVisible"
     :modalHintData="modalHintData"
     @closeModalHint="closeModalHint"
   />
 
-  <Teleport to="body">
+    <Teleport to="body">
+    <div
+      v-if="showEmbedBootstrapOverlay"
+      class="embed-bootstrap-overlay"
+      role="status"
+      aria-live="polite"
+    >
+      <div class="embed-bootstrap-card">
+        <p class="embed-bootstrap-title">Ожидание платформы…</p>
+        <p class="embed-bootstrap-text">
+          Ждём JWT от examination_front (<code>postMessage</code>). Откройте сценарий из курса на платформе.
+        </p>
+        <p v-if="embedBootstrapTimedOut" class="embed-bootstrap-warn">
+          Долго нет ответа: проверьте родительскую вкладку и параметры <code>is_platform=true</code>, затем обновите страницу.
+        </p>
+      </div>
+    </div>
+    </Teleport>
+
+    <Teleport to="body">
     <div
       v-if="showDevStepPicker"
       class="dev-step-picker-overlay"
@@ -27,7 +47,7 @@
           <span class="dev-step-picker-title">Шаги (тест)</span>
           <button type="button" class="dev-step-picker-close" @click="closeDevStepPicker">×</button>
         </div>
-        <p class="dev-step-picker-hint">Сочетание: удерживайте <kbd>Q</kbd> и <kbd>W</kbd>, затем нажмите <kbd>E</kbd>. Закрыть: <kbd>Esc</kbd> или клик вне окна.</p>
+        <p class="dev-step-picker-hint">Сочетание: удерживайте <kbd>Q</kbd> и <kbd>W</kbd>, затем <kbd>E</kbd> — список шагов. <kbd>Q</kbd>+<kbd>W</kbd>+<kbd>T</kbd> — старт/стоп автопрохода сценария. Из конструктора можно открыть ссылку с <code>?autoplay=1</code> — автопроход стартует сам. Закрыть окно: <kbd>Esc</kbd> или клик вне окна.</p>
         <ul class="dev-step-picker-list">
           <li
             v-for="(q, index) in (gameQuestions || [])"
@@ -50,9 +70,43 @@
         </ul>
       </div>
     </div>
+    </Teleport>
+
+  <Teleport to="body">
+    <div
+      v-if="showDevAutoplayTestResultModal"
+      class="dev-step-picker-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Итог автопрохода для тестирования"
+      @click.self="closeDevAutoplayTestResultModal"
+    >
+      <div class="dev-step-picker-dialog dev-autoplay-test-result-dialog">
+        <div class="dev-step-picker-header">
+          <span class="dev-step-picker-title">Автопроход завершён</span>
+          <button type="button" class="dev-step-picker-close" @click="closeDevAutoplayTestResultModal">×</button>
+        </div>
+        <p class="dev-autoplay-test-result-hint">Режим только для комбинации <kbd>Q</kbd>+<kbd>W</kbd>+<kbd>T</kbd>. Обычное прохождение не затрагивается.</p>
+        <dl class="dev-autoplay-test-result-dl">
+          <dt>Summary (user/test/…/summary)</dt>
+          <dd>
+            {{ devAutoplaySummaryReport.attempted ? 'запрос отправлялся' : 'не отправлялся' }}
+          </dd>
+          <dt>Результат запроса</dt>
+          <dd>
+            <template v-if="!devAutoplaySummaryReport.attempted">— (нет вызова closeSession)</template>
+            <template v-else-if="devAutoplaySummaryReport.ok">успешно</template>
+            <template v-else>ошибка: {{ devAutoplaySummaryReport.error }}</template>
+          </dd>
+        </dl>
+        <button type="button" class="dev-autoplay-test-result-btn" @click="closeDevAutoplayTestResultModal">
+          Закрыть
+        </button>
+      </div>
+    </div>
   </Teleport>
 
-  <div
+    <div
     v-if="actualView&&gameQuestions[step].question_type_id!==5"
     class="game-wrapper"
     :class="{ 'game-wrapper--corridor-fullscreen': isCorridorFullscreenLayout }"
@@ -67,41 +121,39 @@
         class="game-content"
         :class="{ 'game-content--corridor-fullscreen': isCorridorFullscreenLayout }"
       >
-        <template v-for="content in actualView.content" :key="`${step}-${content.id}`">
-          <component
+        <component
+          v-for="content in actualView.content"
+          :key="`${step}-${content.id}`"
             :is="componentId(content.componentName)"
             :testStyle="testStyle"
             :literatureParams="literatureParams"
-            v-model:componentData="content.componentData"
+            :componentData="content.componentData"
             @action="doAction($event)"
             @chooseAction="chooseAction($event)"
           />
-        </template>
       </div>
     </div>
   </div>
 
 
 
-  <div v-if="actualView&&gameQuestions[step].question_type_id===5&&actualView.chatData" class="chat-wrapper">
-    <chatMain
-    :chatData="actualView.chatData"
-    :testStyle="testStyle"
-    @action="doAction($event)"
-    />
+    <div v-if="actualView&&gameQuestions[step].question_type_id===5&&actualView.chatData" class="chat-wrapper">
+      <chatMain
+        :chatData="actualView.chatData"
+        :testStyle="testStyle"
+        @action="doAction($event)"
+      />
+    </div>
   </div>
-  
-
 </template>
 
 <script setup>
-import { ref, defineAsyncComponent, computed, onMounted, onBeforeUnmount, watch } from 'vue'
+import { ref, defineAsyncComponent, computed, onMounted, onBeforeMount, onBeforeUnmount, watch, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import api from '@/api'
-import axios from 'axios'
+import api, { apiClient, extractSessionIdFromTestResponse, setToken, setSession } from '@/api'
 // import telegramService from '@/Services/telegramService'
 import { sendStatistics, sendUserStatistics } from '@/Services/statistics';
-import {setToken, setSession} from '@/api'
+import { createScenarioAutoplayRunner } from '@/Services/scenarioAutoplay'
 import gameDataJSON from '@/data/data.json'
 import ModalWarning from '@/components/ModalWarning.vue'
 import ModalHint from '@/components/ModalHint.vue'
@@ -124,6 +176,9 @@ const totalTime = ref()
 const testData = ref()
 const isPlatform = ref(false)
 const isGame = ref(false)
+/** Ожидание JWT платформы (оверлей / таймаут). */
+const embedBootstrapTimedOut = ref(false)
+let embedBootstrapTimerId = null
 const numberTry = ref(1)
 const rightAnswers = ref(0)
 const wrongAnswers = ref(0)
@@ -159,6 +214,22 @@ const testStyle = ref({
 const answerAction = ref()
 const stepHistory  = ref([])
 const answerIndex = ref(1)
+
+/** Только режим автопрохода Q+W+T: отчёт о вызове user/test/.../summary (closeSession) */
+const devAutoplaySummaryReport = ref({
+  attempted: false,
+  ok: null,
+  error: null
+})
+const showDevAutoplayTestResultModal = ref(false)
+
+const resetDevAutoplaySummaryReport = () => {
+  devAutoplaySummaryReport.value = { attempted: false, ok: null, error: null }
+}
+
+const closeDevAutoplayTestResultModal = () => {
+  showDevAutoplayTestResultModal.value = false
+}
 
 const stepBackgroundImageUrl = computed(() => {
   const bg = actualView.value?.stepBackgroundImage
@@ -307,83 +378,383 @@ function sortQuestionsAndSetup() {
   }
 }
 
-//Загрузка с бэка
-const getTestData = async (iSstartAgain) => {
+const SESSION_LOG = '[ScenarioSession]'
 
-  const startSession = async (isPlatform) => {
+function logSession(stage, details = {}) {
+  console.info(SESSION_LOG, stage, {
+    testId: route.params?.id,
+    is_platform: route.query?.is_platform,
+    is_game: route.query?.is_game,
+    ...details,
+  })
+}
+
+function isPlatformQueryEnabled() {
+  const raw = route.query?.is_platform
+  if (raw == null) return false
+  const s = String(Array.isArray(raw) ? raw[0] : raw).trim().toLowerCase()
+  return s === 'true' || s === '1' || s === 'yes' || s === 'y'
+}
+
+/** Полный контекст курса в query — без этого сервер не отдаёт тест через user/course/... */
+function hasCompleteCourseContextQuery() {
+  const qg = route.query.group_id
+  const qd = route.query.division_id
+  const qc = route.query.course_id
+  return !(qg == null || qg === '' || qd == null || qd === '' || qc == null || qc === '')
+}
+
+/**
+ * Режим «как платформа»: явный is_platform ИЛИ ссылка с контекстом курса (iframe платформы).
+ * Иначе плеер дергает GET test/:id (часто 404 для тестов, доступных только внутри курса).
+ */
+function isPlatformLikeRoute() {
+  return isPlatformQueryEnabled() || hasCompleteCourseContextQuery()
+}
+
+/** Ждём postMessage с JWT только в режиме платформы (examination_front iframe). */
+function needsWaitForParentBootstrap() {
+  return isPlatformLikeRoute()
+}
+
+/**
+ * Превью из конструктора: новая вкладка (window.opener) или iframe без query платформы.
+ * На части стендов GET test/:id без Bearer → 404; ждём JWT из конструктора по postMessage.
+ */
+function isLikelyConstructorPreviewShell() {
+  if (isPlatformLikeRoute()) return false
+  try {
+    if (typeof window === 'undefined') return false
+    if (window.opener && window.opener !== window) return true
+    if (window.self !== window.top) return true
+  } catch {
+    return false
+  }
+  return false
+}
+
+function needsWaitForConstructorPreviewToken() {
+  return (
+    isLikelyConstructorPreviewShell() &&
+    !apiClient.defaults.headers.common?.Authorization
+  )
+}
+
+function needsWaitForAnyEmbedBootstrap() {
+  return needsWaitForParentBootstrap() || needsWaitForConstructorPreviewToken()
+}
+
+/** Раскодировать parentOrigin из query для старых ссылок (редко). */
+function decodeRouteParentOrigin() {
+  const po = route.query.parentOrigin
+  if (po == null || po === '') return '*'
+  let s = String(Array.isArray(po) ? po[0] : po).trim()
+  for (let i = 0; i < 6; i++) {
     try {
-      if(isPlatform){
-        testData.value = await api.getUserCourseTest(route.query.group_id, route.query.division_id, route.query.course_id, route.params.id)
-      } else if(!isGame.value) {
-        if(axios.defaults.headers.common['Authorization']) {
-          testData.value = await api.getUserTest(route.params.id, 25)
-        } else {
-          testData.value = await api.getTest(route.params.id)
-        }
-      } else if(isGame.value) {
+      const next = decodeURIComponent(s)
+      if (next === s) break
+      s = next
+    } catch {
+      break
+    }
+  }
+  const out = s.trim()
+  if (!out || out === 'null' || out === 'undefined') return '*'
+  return out
+}
+
+function clearEmbedBootstrapTimer() {
+  if (embedBootstrapTimerId != null) {
+    clearTimeout(embedBootstrapTimerId)
+    embedBootstrapTimerId = null
+  }
+  embedBootstrapTimedOut.value = false
+}
+
+function startEmbedBootstrapTimerWhenWaiting() {
+  clearEmbedBootstrapTimer()
+  embedBootstrapTimerId = window.setTimeout(() => {
+    embedBootstrapTimedOut.value = true
+    embedBootstrapTimerId = null
+  }, 14000)
+}
+
+/** Полноэкранный оверлей только для платформы (examination). Превью конструктора — без блокирующего экрана. */
+const showEmbedBootstrapOverlay = computed(() => {
+  if (!needsWaitForParentBootstrap()) return false
+  if (testData.value) return false
+  return true
+})
+
+function burstRequestScenarioPlayerTokenFromParent() {
+  if (typeof window === 'undefined') return
+  if (isPlatformLikeRoute()) return
+  if (apiClient.defaults.headers.common?.Authorization) return
+  const send = () => {
+    const msg = { type: 'REQUEST_SCENARIO_PLAYER_TOKEN' }
+    try {
+      if (window.opener && window.opener !== window) window.opener.postMessage(msg, '*')
+    } catch {
+      /* noop */
+    }
+    try {
+      if (window.parent && window.parent !== window) window.parent.postMessage(msg, '*')
+    } catch {
+      /* noop */
+    }
+  }
+  ;[0, 30, 100, 250, 600].forEach((ms) => window.setTimeout(send, ms))
+}
+
+function maskSessionId(sid) {
+  const s = String(sid ?? '')
+  if (!s) return '(empty)'
+  if (import.meta.env.DEV) return s
+  return s.length <= 8 ? `${s.slice(0, 4)}…` : `${s.slice(0, 6)}…(len=${s.length})`
+}
+
+/**
+ * Загрузка теста и выставление session-id в apiClient (иначе POST user/answers и user/test/…/summary → 101 wrong or empty session).
+ * Раньше window.onmessage вешался внутри getTestData (onMounted) — токен от родителя по iframe.onload мог прийти раньше и теряться.
+ */
+const startSession = async (fromPlatformCourse) => {
+  console.log('startSession', fromPlatformCourse)
+  const authHdr = apiClient.defaults.headers.common?.Authorization
+  const loadMode = fromPlatformCourse
+    ? 'getUserCourseTest'
+    : isGame.value
+      ? 'getTest(isGame)'
+      : !isPlatformLikeRoute()
+        ? 'getTest(non-platform)'
+        : authHdr && hasCompleteCourseContextQuery()
+          ? 'getUserCourseTest(platform+course-query)'
+          : authHdr
+            ? 'getUserTest(platform)'
+            : 'getTest(platform-public)'
+  logSession('startSession:begin', {
+    fromPlatformCourse,
+    loadMode,
+    group_id: route.query?.group_id,
+    course_id: route.query?.course_id,
+    division_id: route.query?.division_id,
+  })
+  try {
+    if (fromPlatformCourse) {
+      const qg = route.query.group_id
+      const qd = route.query.division_id
+      const qc = route.query.course_id
+      if (qg == null || qg === '' || qd == null || qd === '' || qc == null || qc === '') {
+        const err = new Error(
+          'platform_query_missing: нужны query group_id, division_id, course_id — иначе сессия курса не создаётся'
+        )
+        console.error(SESSION_LOG, err.message, { qg, qd, qc })
+        throw err
+      }
+      // В платформенном режиме token должен прийти из родителя (postMessage).
+      // Если его ещё нет, НЕ делаем запрос user/course/.../test/... (он уйдёт 401).
+      if (!apiClient.defaults.headers.common?.Authorization) {
+        const err = new Error('platform_token_missing: ждём token от родителя; startSession(true) без Bearer не запускаем')
+        console.warn(SESSION_LOG, err.message, { qg, qd, qc })
+        throw err
+      }
+      testData.value = await api.getUserCourseTest(
+        route.query.group_id,
+        route.query.division_id,
+        route.query.course_id,
+        route.params.id
+      )
+    } else if (!isGame.value) {
+      if (!isPlatformLikeRoute()) {
+        /** Конструктор и любые ссылки без платформы — GET test/:id, не user/test/:id (403 на tech2). */
+        testData.value = await api.getTest(route.params.id)
+      } else if (authHdr && hasCompleteCourseContextQuery()) {
+        testData.value = await api.getUserCourseTest(
+          route.query.group_id,
+          route.query.division_id,
+          route.query.course_id,
+          route.params.id
+        )
+      } else if (authHdr) {
+        testData.value = await api.getUserTest(route.params.id)
+      } else {
         testData.value = await api.getTest(route.params.id)
       }
-    //Сортировка
-    sortQuestionsAndSetup()
-
-  
-
-  
-
-  document.title = testData.value.data.data.name
-
-  setSession(testData.value.data.data.session_id)
-
-  startDate.value = new Date()
-    sendingAnswer({
-      "startDate": formatDate(startDate.value),
-    })
-    localStorage.setItem('startDate', startDate.value)
-  } catch (error) {
-    console.error(error)
-  }
-}
-
-try {
-  if (route.query.is_game === "true") {
-    isGame.value = true
-  }
-
-  if (route.query.is_platform === "true") {
-    isPlatform.value = true
-
-    // Для локального тестирования
-    // const tokenn = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3MzIxNTg2NTIuNDc4MjYyLCJpYXQiOjE3MzEwNzg2NTIuNDc4MjY0LCJ1c2VybmFtZSI6InRlc3RyZXBvcnRlcjAxIiwicm9sZXMiOlsidXNlci1wYXJ0IiwicHVibGljLXRlc3RzIiwicmVwb3J0LXZpZXdlciJdfQ.fJXcpnXqoGwjzISJWBKdydEsqCBGvrk2glbxRHWSiWw'
-    // await setToken(tokenn)
-    // startSession(isPlatform.value)
-
-
-    if(iSstartAgain) {
-      startSession(isPlatform.value)
+    } else if (isGame.value) {
+      testData.value = await api.getTest(route.params.id)
     }
 
-    window.onmessage = async function(event){
+    sortQuestionsAndSetup()
 
-      if(event.data.type && event.data.type === 'token'){
-        await setToken(event.data.token)
-        startSession(isPlatform.value)
-      }
+    document.title = testData.value.data.data.name
 
-    };
+    const sid = extractSessionIdFromTestResponse(testData.value)
+    if (sid) {
+      setSession(sid)
+      logSession('startSession:session_id_set', {
+        loadMode,
+        testName: testData.value?.data?.data?.name,
+        sessionId: maskSessionId(sid),
+        questionsCount: Array.isArray(testData.value?.data?.data?.questions)
+          ? testData.value.data.data.questions.length
+          : null,
+      })
+    } else {
+      console.error(SESSION_LOG, 'startSession:no_session_id', {
+        loadMode,
+        testName: testData.value?.data?.data?.name,
+      })
+    }
 
-    // async function checkToken(token) {
-    //   await setToken(token)
-    // }
-    
-  } else {
-    startSession(isPlatform.value)
+    if (fromPlatformCourse && !sid) {
+      const err = new Error('platform_session_missing: GET user/course/.../test не вернул session_id — POST user/answers даст 101')
+      console.error(SESSION_LOG, err.message)
+      throw err
+    }
+
+    startDate.value = new Date()
+    await sendingAnswer({
+      startDate: formatDate(startDate.value),
+    })
+    localStorage.setItem('startDate', startDate.value)
+    logSession('startSession:done', {
+      loadMode,
+      startDateSent: true,
+    })
+  } catch (error) {
+    console.error(SESSION_LOG, 'startSession:error', {
+      loadMode,
+      message: error?.message,
+      status: error?.response?.status,
+      data: error?.response?.data,
+    })
+    throw error
   }
-  
-
-
-} catch (error) {
-  console.error(error)
 }
+
+const platformSessionBootInFlight = ref(false)
+
+const onParentWindowMessage = async (event) => {
+  if (!event?.data || event.data.type !== 'token') return
+  const token = event.data.token
+  if (!token) {
+    console.warn(SESSION_LOG, 'postMessage:token_empty', { origin: event.origin })
+    return
+  }
+  const acceptConstructorPreview = isLikelyConstructorPreviewShell()
+  if (!isPlatformLikeRoute() && !acceptConstructorPreview) {
+    console.warn(SESSION_LOG, 'postMessage:ignored_no_embed_context', {
+      origin: event.origin,
+      hasToken: true,
+      is_platform: route.query?.is_platform,
+    })
+    return
+  }
+  const existingSid = extractSessionIdFromTestResponse(testData.value)
+  if (existingSid) {
+    console.info(SESSION_LOG, 'postMessage:skip_already_have_session', {
+      origin: event.origin,
+      sessionId: maskSessionId(existingSid),
+    })
+    return
+  }
+  if (platformSessionBootInFlight.value) {
+    console.info(SESSION_LOG, 'postMessage:skip_bootstrap_in_flight', { origin: event.origin })
+    return
+  }
+  logSession('postMessage:token_received', {
+    origin: event.origin,
+    tokenLen: String(token).length,
+  })
+  platformSessionBootInFlight.value = true
+  try {
+    await setToken(token)
+    if (hasCompleteCourseContextQuery()) {
+      isPlatform.value = true
+      await startSession(true)
+    } else {
+      await startSession(false)
+    }
+    clearEmbedBootstrapTimer()
+    logSession('postMessage:bootstrap_ok', { origin: event.origin })
+  } catch (e) {
+    console.error(SESSION_LOG, 'postMessage:bootstrap_failed', {
+      origin: event.origin,
+      message: e?.message,
+      status: e?.response?.status,
+      data: e?.response?.data,
+    })
+  } finally {
+    platformSessionBootInFlight.value = false
+  }
+}
+
+onBeforeMount(() => {
+  window.addEventListener('message', onParentWindowMessage)
+  burstRequestScenarioPlayerTokenFromParent()
+  logSession('listener:postMessage_registered', {
+    href: typeof window !== 'undefined' ? window.location?.href : '',
+  })
+})
+
+//Загрузка с бэка
+const getTestData = async (iSstartAgain) => {
+  logSession('getTestData:begin', { iSstartAgain: Boolean(iSstartAgain) })
+  try {
+    if (route.query.is_game === 'true') {
+      isGame.value = true
+    }
+
+    const platformEnabled = isPlatformLikeRoute()
+    const waitBootstrap = needsWaitForAnyEmbedBootstrap()
+
+    if (route.query?.is_platform != null && !isPlatformQueryEnabled()) {
+      console.warn(SESSION_LOG, 'getTestData:is_platform_not_recognized', {
+        raw: route.query.is_platform,
+        hint:
+          'Ожидаем is_platform=true (или 1). Если есть group_id, division_id, course_id — режим курса всё равно включится.',
+      })
+    }
+
+    if (platformEnabled) {
+      isPlatform.value = true
+    }
+
+    const bootstrapImmediate =
+      Boolean(iSstartAgain && apiClient.defaults.headers.common?.Authorization)
+
+    if (waitBootstrap) {
+      if (!bootstrapImmediate) {
+        startEmbedBootstrapTimerWhenWaiting()
+      }
+      if (iSstartAgain && apiClient.defaults.headers.common?.Authorization) {
+        logSession('getTestData:bootstrap_startAgain_with_token', {})
+        if (hasCompleteCourseContextQuery()) {
+          await startSession(true)
+        } else {
+          await startSession(false)
+        }
+      } else if (iSstartAgain && !apiClient.defaults.headers.common?.Authorization) {
+        logSession('getTestData:bootstrap_startAgain_wait_token', {})
+      } else if (!iSstartAgain) {
+        logSession('getTestData:embed_wait_token_postMessage', {
+          platform: needsWaitForParentBootstrap(),
+          constructor_preview: needsWaitForConstructorPreviewToken(),
+        })
+      }
+    } else {
+      logSession('getTestData:immediate_startSession_no_bootstrap', {})
+      if (!testData.value) {
+        await startSession(false)
+      }
+    }
+    logSession('getTestData:end_ok', {})
+  } catch (error) {
+    console.error(SESSION_LOG, 'getTestData:error', {
+      message: error?.message,
+      status: error?.response?.status,
+      data: error?.response?.data,
+    })
+  }
 }
 
 
@@ -396,12 +767,69 @@ const calculateContentAnswers = () => {
       }, 0);
     };
 
+/** Бэкенд ждёт question_id; в части тестов в JSON только internal_id — иначе POST user/answers → 400 */
+function resolveQuestionIdForApi(question) {
+  if (!question || typeof question !== 'object') return null
+  return (
+    question.id ??
+    question.question_id ??
+    question.questionId ??
+    question.body?.id ??
+    question.body?.question_id ??
+    question.body?.questionId ??
+    question.internal_id ??
+    question.internalId ??
+    null
+  )
+}
+
+const ensurePlatformSessionInFlight = ref(null)
+
+async function ensurePlatformSessionId(reason = '') {
+  // Только для платформенного режима (user/answers).
+  if (!isPlatformLikeRoute()) return null
+
+  const existingHeaderSid = apiClient.defaults.headers.common?.['session-id']
+  if (existingHeaderSid) return String(existingHeaderSid)
+
+  const fromTestData = extractSessionIdFromTestResponse(testData.value)
+  if (fromTestData) {
+    setSession(fromTestData)
+    logSession('ensurePlatformSessionId:from_testData', {
+      reason,
+      sessionId: maskSessionId(fromTestData),
+    })
+    return fromTestData
+  }
+
+  // Без session-id мы НЕ делаем дополнительных запросов в бэкенд (иначе получим 401 без токена).
+  // Ожидаем, что сессия будет получена через startSession(true) после postMessage токена от родителя.
+  console.warn(SESSION_LOG, 'ensurePlatformSessionId:missing_session_waiting_parent_bootstrap', { reason })
+  return null
+}
+
 async function sendingAnswer (data) {
   // if(isGame.value) return
-  if(isPlatform.value){
-    await sendUserStatistics(gameQuestions.value[step.value].id, route.params.id, route.query.course_id, data);
+  const qid = resolveQuestionIdForApi(gameQuestions.value?.[step.value])
+  // Платформенный режим определяем по query, а не по isPlatform.value,
+  // чтобы не уйти в POST /answers из‑за рассинхронизации внутренних флагов.
+  if (isPlatformLikeRoute()) {
+    // Гарантия: user/answers отправляем только при наличии session-id.
+    const sid = await ensurePlatformSessionId('sendingAnswer')
+    if (!sid) {
+      console.error(SESSION_LOG, 'sendingAnswer:skip_no_session_id', {
+        qid,
+        testId: route.params?.id,
+        hasAuthorization: Boolean(apiClient.defaults.headers.common?.Authorization),
+        sessionFromTestData: extractSessionIdFromTestResponse(testData.value),
+        defaultSessionHeader: apiClient.defaults.headers.common?.['session-id'] || apiClient.defaults.headers.common?.['Session-Id'],
+      })
+      return
+    }
+    const testIdFromPayload = testData.value?.data?.data?.id ?? route.params.id
+    await sendUserStatistics(qid, testIdFromPayload, route.query.course_id, data)
   } else {
-    await sendStatistics(gameQuestions.value[step.value].id, route.params.id, data);
+    await sendStatistics(qid, route.params.id, data)
   }
 }
 
@@ -443,14 +871,29 @@ const componentId = (componentName) => {
 }
 
 const closeSession = async () => {
-  const response = await api.sendUserSummary(
-    testData.value.data.data.id, 
-    {
-      "right_answers": rightAnswers.value,
-      "wrong_answers": wrongAnswers.value
+  try {
+    const payload = {
+      right_answers: rightAnswers.value,
+      wrong_answers: wrongAnswers.value,
     }
-  )
-
+    // В режиме курса бэку часто нужно course_id, иначе прогресс не обновляется в course.statuses.
+    if (hasCompleteCourseContextQuery()) {
+      payload.course_id = route.query.course_id
+    }
+    await api.sendUserSummary(testData.value.data.data.id, payload)
+    devAutoplaySummaryReport.value = {
+      attempted: true,
+      ok: true,
+      error: null
+    }
+  } catch (err) {
+    devAutoplaySummaryReport.value = {
+      attempted: true,
+      ok: false,
+      error: err?.message || String(err)
+    }
+    console.error(err)
+  }
 }
 
 const scrollToTop = () => {
@@ -1279,6 +1722,108 @@ const closeModalHint = () => {
   modalHintVisible.value = false
 }
 
+const EMBED_AUTOPLAY_MSG_SOURCE = 'scenarios_front_autoplay'
+
+function isScenarioPlayerInIframe() {
+  try {
+    return typeof window !== 'undefined' && window.self !== window.top
+  } catch {
+    return true
+  }
+}
+
+const postEmbedAutoplay = (type, payload = {}) => {
+  const legacyEmbedFlag = route.query.embed === '1' || route.query.embed === 'true'
+  if (!isScenarioPlayerInIframe() && !legacyEmbedFlag) return
+  const tid = Number(route.params.id)
+  if (!Number.isFinite(tid)) return
+  const po = route.query.parentOrigin
+  const targetOrigin =
+    po != null && String(Array.isArray(po) ? po[0] : po).trim()
+      ? decodeRouteParentOrigin()
+      : '*'
+  try {
+    window.parent?.postMessage(
+      {
+        source: EMBED_AUTOPLAY_MSG_SOURCE,
+        type,
+        testId: tid,
+        ...payload
+      },
+      targetOrigin
+    )
+  } catch (err) {
+    console.warn('[MainGame] embed postMessage', err)
+  }
+}
+
+const scenarioAutoplay = createScenarioAutoplayRunner({
+  getActualView: () => actualView.value,
+  getGameQuestions: () => gameQuestions.value,
+  getStep: () => step.value,
+  getQuestionTypeId: () => Number(gameQuestions.value?.[step.value]?.question_type_id) || 0,
+  doAction,
+  chooseAction,
+  closeModalHint,
+  isModalHintVisible: () => modalHintVisible.value,
+  nextTick,
+  tickDelayMs: 450,
+  maxTicks: 4000,
+  maxWrongHintAttempts: 30,
+  onAutoplayStart: () => {
+    resetDevAutoplaySummaryReport()
+    postEmbedAutoplay('started', {})
+  },
+  onAutoplayStoppedLastStep: () => {
+    showDevAutoplayTestResultModal.value = true
+  },
+  onAutoplayEnd: (info) => {
+    postEmbedAutoplay('finished', {
+      ...info,
+      summaryAttempted: devAutoplaySummaryReport.value.attempted,
+      summaryOk: devAutoplaySummaryReport.value.ok,
+      summaryError: devAutoplaySummaryReport.value.error
+    })
+  }
+})
+
+/** Запуск автопрохода по ссылке из конструктора (?autoplay=1), без ручного Q+W+T */
+const devAutoplayFromQueryStarted = ref(false)
+let devAutoplayFromQueryTimeoutId = null
+
+watch(
+  () => route.params.id,
+  () => {
+    devAutoplayFromQueryStarted.value = false
+    if (devAutoplayFromQueryTimeoutId != null) {
+      clearTimeout(devAutoplayFromQueryTimeoutId)
+      devAutoplayFromQueryTimeoutId = null
+    }
+  }
+)
+
+watch(
+  [() => gameQuestions.value, () => actualView.value, () => route.query.autoplay, () => route.params.id],
+  () => {
+    const raw = route.query.autoplay
+    if (raw !== '1' && raw !== 'true') return
+    if (devAutoplayFromQueryStarted.value) return
+    const qs = gameQuestions.value
+    if (!Array.isArray(qs) || !qs.length) return
+    if (!actualView.value) return
+    devAutoplayFromQueryStarted.value = true
+    nextTick(() => {
+      if (devAutoplayFromQueryTimeoutId != null) clearTimeout(devAutoplayFromQueryTimeoutId)
+      devAutoplayFromQueryTimeoutId = setTimeout(() => {
+        devAutoplayFromQueryTimeoutId = null
+        if (scenarioAutoplay.isRunning()) return
+        scenarioAutoplay.start()
+      }, 450)
+    })
+  },
+  { flush: 'post' }
+)
+
 /** Тестовый переход по шагам: Q+W+E (удерживать Q и W, затем E) — не срабатывает в полях ввода */
 const showDevStepPicker = ref(false)
 const devChordKeysHeld = new Set()
@@ -1310,16 +1855,47 @@ const goToDevNextByJson = async () => {
   })
 }
 
+const isResearchStepForHotkey = (question) => {
+  if (!question || typeof question !== 'object') return false
+  const content = Array.isArray(question?.body?.content) ? question.body.content : []
+  return content.some((item) => item?.componentName === 'ContentLabReport')
+}
+
+const goToNextResearchStep = async () => {
+  const questions = Array.isArray(gameQuestions.value) ? gameQuestions.value : []
+  if (!questions.length || !actualView.value) return
+  const total = questions.length
+  for (let shift = 1; shift <= total; shift += 1) {
+    const idx = (step.value + shift) % total
+    const candidate = questions[idx]
+    if (!isResearchStepForHotkey(candidate)) continue
+    const internalId = Number(candidate?.internal_id)
+    if (!Number.isFinite(internalId)) continue
+    await doAction({
+      name: 'moveToStep',
+      internalId,
+      checkQuestion: false,
+      clickAction: false
+    })
+    return
+  }
+}
+
 const onDevChordKeydown = (e) => {
   if (e.repeat) return
   if (isEditableTarget(e.target)) return
   const code = e.code
+  if (code === 'Escape' && showDevAutoplayTestResultModal.value) {
+    e.preventDefault()
+    closeDevAutoplayTestResultModal()
+    return
+  }
   if (code === 'Escape' && showDevStepPicker.value) {
     e.preventDefault()
     closeDevStepPicker()
     return
   }
-  if (code !== 'KeyQ' && code !== 'KeyW' && code !== 'KeyE' && code !== 'KeyD') return
+  if (code !== 'KeyQ' && code !== 'KeyW' && code !== 'KeyE' && code !== 'KeyD' && code !== 'KeyF' && code !== 'KeyT') return
   devChordKeysHeld.add(code)
   if (code === 'KeyE' && devChordKeysHeld.has('KeyQ') && devChordKeysHeld.has('KeyW')) {
     e.preventDefault()
@@ -1329,11 +1905,27 @@ const onDevChordKeydown = (e) => {
     e.preventDefault()
     goToDevNextByJson()
   }
+  if (code === 'KeyF' && devChordKeysHeld.has('KeyQ') && devChordKeysHeld.has('KeyW')) {
+    e.preventDefault()
+    goToNextResearchStep()
+  }
+  if (code === 'KeyT' && devChordKeysHeld.has('KeyQ') && devChordKeysHeld.has('KeyW')) {
+    e.preventDefault()
+    if (scenarioAutoplay.isRunning()) {
+      if (typeof scenarioAutoplay.abortUser === 'function') {
+        scenarioAutoplay.abortUser()
+      } else {
+        scenarioAutoplay.stop()
+      }
+    } else {
+      scenarioAutoplay.start()
+    }
+  }
 }
 
 const onDevChordKeyup = (e) => {
   const code = e.code
-  if (code === 'KeyQ' || code === 'KeyW' || code === 'KeyE' || code === 'KeyD') {
+  if (code === 'KeyQ' || code === 'KeyW' || code === 'KeyE' || code === 'KeyD' || code === 'KeyF' || code === 'KeyT') {
     devChordKeysHeld.delete(code)
   }
 }
@@ -1399,6 +1991,15 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener('message', onParentWindowMessage)
+  clearEmbedBootstrapTimer()
+  logSession('listener:postMessage_removed', {})
+  if (devAutoplayFromQueryTimeoutId != null) {
+    clearTimeout(devAutoplayFromQueryTimeoutId)
+    devAutoplayFromQueryTimeoutId = null
+  }
+  scenarioAutoplay.stop()
+  showDevAutoplayTestResultModal.value = false
   window.removeEventListener('keydown', onDevChordKeydown, true)
   window.removeEventListener('keyup', onDevChordKeyup, true)
 })
@@ -1406,6 +2007,53 @@ onBeforeUnmount(() => {
 </script>
 
 <style>
+
+.embed-bootstrap-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.92);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.embed-bootstrap-card {
+  max-width: 420px;
+  padding: 24px 28px;
+  border-radius: 12px;
+  border: 1px solid #cfe8ef;
+  background: #f8fcfd;
+  box-shadow: 0 8px 28px rgba(0, 47, 73, 0.08);
+}
+
+.embed-bootstrap-title {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #274470;
+}
+
+.embed-bootstrap-text {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: #3d556e;
+}
+
+.embed-bootstrap-text code {
+  font-size: 0.85em;
+  background: #e8f4f8;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.embed-bootstrap-warn {
+  margin: 12px 0 0;
+  font-size: 0.9rem;
+  color: #b45309;
+}
 
 .game-container {
   display: flex;
@@ -1700,6 +2348,64 @@ onBeforeUnmount(() => {
 .dev-step-picker-item--current.dev-step-picker-item--corridor .dev-step-picker-item {
   border-color: #d3ac00;
   background: #ffe98a;
+}
+
+.dev-autoplay-test-result-dialog {
+  padding-bottom: 16px;
+}
+
+.dev-autoplay-test-result-hint {
+  margin: 0;
+  padding: 10px 16px;
+  font-size: 12px;
+  color: #64748b;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.dev-autoplay-test-result-hint kbd {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+}
+
+.dev-autoplay-test-result-dl {
+  margin: 0;
+  padding: 14px 16px;
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.dev-autoplay-test-result-dl dt {
+  font-weight: 600;
+  color: #334155;
+  margin-top: 10px;
+}
+
+.dev-autoplay-test-result-dl dt:first-child {
+  margin-top: 0;
+}
+
+.dev-autoplay-test-result-dl dd {
+  margin: 4px 0 0;
+}
+
+.dev-autoplay-test-result-btn {
+  margin: 0 16px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-family: Montserrat, sans-serif;
+  font-size: 15px;
+  background: #00add9;
+  color: #fff;
+}
+
+.dev-autoplay-test-result-btn:hover {
+  background: #0098c0;
 }
 
 @media screen and (max-width: 480px){
