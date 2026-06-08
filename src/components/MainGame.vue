@@ -399,9 +399,10 @@ function isPlatformQueryEnabled() {
 /** Полный контекст курса в query — без этого сервер не отдаёт тест через user/course/... */
 function hasCompleteCourseContextQuery() {
   const qg = route.query.group_id
-  const qd = route.query.division_id
   const qc = route.query.course_id
-  return !(qg == null || qg === '' || qd == null || qd === '' || qc == null || qc === '')
+  // division_id может быть пустым (пользователь без подразделения) — это нормально,
+  // бэкенд принимает пустой division_id как null.
+  return !(qg == null || qg === '' || qc == null || qc === '')
 }
 
 /**
