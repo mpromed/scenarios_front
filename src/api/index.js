@@ -226,9 +226,11 @@ export default {
   },
 
   getUserCourseTest(group_id, division_id, course_id, test_id) {
-    return apiClient.get(
-      `user/course/${course_id}/test/${test_id}?group_id=${group_id}&division_id=${division_id}`
-    )
+    const params = new URLSearchParams({ group_id: group_id ?? '' })
+    if (division_id != null && division_id !== '' && String(division_id) !== 'undefined') {
+      params.set('division_id', division_id)
+    }
+    return apiClient.get(`user/course/${course_id}/test/${test_id}?${params.toString()}`)
   },
 
   /** POST body: { question_id, test_id, course_id?, body } + заголовки Authorization, session-id */
