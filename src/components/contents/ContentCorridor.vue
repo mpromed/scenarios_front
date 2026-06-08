@@ -16,7 +16,7 @@
       >
         <!-- На мобилке: расширенная невидимая зона клика под визуальным полигоном (hover/blink остаются на узкой двери) -->
         <button
-          v-if="isMobileViewport"
+          v-if="isMobileViewport && shouldUsePolygonHitbox(door)"
           type="button"
           class="door-hitbox-touch"
           :style="getDoorTouchHitStyle(door)"
@@ -26,6 +26,18 @@
           @click.stop="onDoorClick(door, index)"
         />
         <button
+          v-if="isImageAlphaDoor(door) && getDoorVisualAssetForMode(door).imageURL"
+          type="button"
+          class="door-alpha-object"
+          :style="getDoorAlphaObjectStyle(door, index)"
+          :disabled="isDoorBlurred(door)"
+          @click.stop="onAlphaDoorClick($event, door, index)"
+          @mouseenter="onDoorHoverEnter(index)"
+          @mouseleave="onDoorHoverLeave()"
+          :title="door.buttonName || ''"
+        />
+        <button
+          v-if="shouldUsePolygonHitbox(door)"
           type="button"
           class="door-hitbox"
           :style="getDoorStyle(door, index)"
@@ -57,6 +69,13 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import {
+  getDoorVisualAsset,
+  getDoorVisualRect,
+  rectToStyle,
+  isImageAlphaDoor,
+  pointInPolygon,
+} from '@/Services/corridorGeometry'
 
 const props = defineProps(['componentData'])
 const emit = defineEmits(['action'])
@@ -288,6 +307,34 @@ const updateImageWrapWidth = () => {
   imageWrapHeightPx.value = rect?.height || 0
 }
 
+const shouldUsePolygonHitbox = (door) => !isImageAlphaDoor(door) || !getDoorVisualAssetForMode(door).imageURL
+
+const getDoorVisualAssetForMode = (door) => getDoorVisualAsset(door, isMobileViewport.value)
+
+const getDoorAlphaObjectStyle = (door, index) => {
+  const rect = getDoorVisualRect(door, isMobileViewport.value)
+  const asset = door?.visualAsset && typeof door.visualAsset === 'object' ? door.visualAsset : {}
+  const picked = getDoorVisualAssetForMode(door)
+  const style = rectToStyle(rect)
+  if (style.display === 'none') return style
+  const isBlink = highlightedDoorIndex.value === index
+  const isHover = hoverEnabled.value && hoveredDoorIndex.value === index
+  const opacity = Number.isFinite(+asset.opacity) ? Math.max(0, Math.min(1, +asset.opacity)) : 1
+  const zIndex = Number.isFinite(+asset.zIndex) ? Math.max(0, Math.min(1000, Math.round(+asset.zIndex))) : 2
+  return {
+    ...style,
+    opacity,
+    zIndex,
+    backgroundImage: `url("${String(picked.imageURL || '').replace(/"/g, '\\"')}")`,
+    backgroundSize: asset.fit === 'cover' ? 'cover' : 'contain',
+    backgroundRepeat: 'no-repeat',
+    backgroundPosition: 'center center',
+    boxShadow: isBlink
+      ? `0 0 0 9999px ${blinkColor.value} inset`
+      : (isHover ? `0 0 0 9999px ${hoverColor.value} inset` : 'none'),
+  }
+}
+
 const normalizePoints = (door) => {
   const fallback = [
     { x: 10, y: 10 },
@@ -298,11 +345,11 @@ const normalizePoints = (door) => {
   const sourcePoints = (
     isMobileViewport.value &&
     Array.isArray(door?.mobilePoints) &&
-    door.mobilePoints.length >= 4
+    door.mobilePoints.length >= 3
   )
     ? door.mobilePoints
     : door?.points
-  if (!sourcePoints || sourcePoints.length < 4) return fallback
+  if (!sourcePoints || sourcePoints.length < 3) return fallback
   return sourcePoints.map((p) => ({
     x: clamp(Number.isFinite(+p.x) ? +p.x : 0),
     y: clamp(Number.isFinite(+p.y) ? +p.y : 0)
@@ -505,6 +552,114 @@ const summarizeDoor = (door) => ({
   labelPointsLen: Array.isArray(door?.labelPoints) ? door.labelPoints.length : 0
 })
 
+const alphaImageCache = new Map()
+
+const loadAlphaImage = (url) => {
+  const key = String(url || '').trim()
+  if (!key) return Promise.resolve(null)
+  if (alphaImageCache.has(key)) return alphaImageCache.get(key)
+  const promise = new Promise((resolve) => {
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => resolve(img)
+    img.onerror = () => resolve(null)
+    img.src = key
+  })
+  alphaImageCache.set(key, promise)
+  return promise
+}
+
+const imageFitRatios = (img, localX, localY, width, height, fit = 'contain') => {
+  if (!img?.naturalWidth || !img?.naturalHeight || !width || !height) return null
+  if (fit !== 'contain' && fit !== 'cover') {
+    return {
+      xRatio: Math.max(0, Math.min(1, localX / width)),
+      yRatio: Math.max(0, Math.min(1, localY / height)),
+    }
+  }
+  const imageRatio = img.naturalWidth / img.naturalHeight
+  const boxRatio = width / height
+  const contain = fit === 'contain'
+  const fitByWidth = contain ? boxRatio < imageRatio : boxRatio > imageRatio
+  const drawnWidth = fitByWidth ? width : height * imageRatio
+  const drawnHeight = fitByWidth ? width / imageRatio : height
+  const offsetX = (width - drawnWidth) / 2
+  const offsetY = (height - drawnHeight) / 2
+  const x = localX - offsetX
+  const y = localY - offsetY
+  if (contain && (x < 0 || y < 0 || x > drawnWidth || y > drawnHeight)) return { outside: true }
+  return {
+    xRatio: Math.max(0, Math.min(1, x / drawnWidth)),
+    yRatio: Math.max(0, Math.min(1, y / drawnHeight)),
+  }
+}
+
+const readAlphaAtImage = (img, xRatio, yRatio, threshold) => {
+  try {
+    if (!img || !img.naturalWidth || !img.naturalHeight) return null
+    const canvas = document.createElement('canvas')
+    canvas.width = 1
+    canvas.height = 1
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })
+    if (!ctx) return null
+    const sx = Math.max(0, Math.min(img.naturalWidth - 1, Math.floor(xRatio * img.naturalWidth)))
+    const sy = Math.max(0, Math.min(img.naturalHeight - 1, Math.floor(yRatio * img.naturalHeight)))
+    ctx.drawImage(img, sx, sy, 1, 1, 0, 0, 1, 1)
+    const alpha = ctx.getImageData(0, 0, 1, 1).data[3]
+    return alpha >= threshold
+  } catch (error) {
+    return null
+  }
+}
+
+const isClickInsideFallbackPolygon = (event, door) => {
+  const wrapRect = corridorImageWrap.value?.getBoundingClientRect?.()
+  if (!wrapRect?.width || !wrapRect?.height) return true
+  const point = {
+    x: ((event.clientX - wrapRect.left) / wrapRect.width) * 100,
+    y: ((event.clientY - wrapRect.top) / wrapRect.height) * 100,
+  }
+  return pointInPolygon(point, normalizePoints(door))
+}
+
+const onAlphaDoorClick = async (event, door, index) => {
+  if (isDoorBlurred(door) || isTransitionLocked.value) return
+  const asset = getDoorVisualAssetForMode(door)
+  const url = String(asset.imageURL || '').trim()
+  const alphaConfig = door?.alphaHitTest && typeof door.alphaHitTest === 'object' ? door.alphaHitTest : {}
+  const enabled = alphaConfig.enabled !== false
+  const threshold = Number.isFinite(+alphaConfig.threshold)
+    ? Math.max(0, Math.min(255, Math.round(+alphaConfig.threshold)))
+    : 8
+  if (enabled && url) {
+    const rect = event.currentTarget?.getBoundingClientRect?.()
+    if (rect?.width && rect?.height) {
+      const img = await loadAlphaImage(url)
+      const ratios = img
+        ? imageFitRatios(
+          img,
+          event.clientX - rect.left,
+          event.clientY - rect.top,
+          rect.width,
+          rect.height,
+          door?.visualAsset?.fit || 'contain'
+        )
+        : null
+      if (ratios?.outside) return
+      if (ratios) {
+        const visible = readAlphaAtImage(img, ratios.xRatio, ratios.yRatio, threshold)
+        if (visible === false) return
+        if (visible === true) {
+          await onDoorClick(door, index)
+          return
+        }
+      }
+    }
+  }
+  if (!isClickInsideFallbackPolygon(event, door)) return
+  await onDoorClick(door, index)
+}
+
 const onDoorClick = async (door, index) => {
   if (isDoorBlurred(door) || isTransitionLocked.value) return
   isTransitionLocked.value = true
@@ -686,6 +841,22 @@ onBeforeUnmount(() => {
 }
 
 .door-hitbox-touch:disabled {
+  cursor: default;
+  pointer-events: none;
+}
+
+.door-alpha-object {
+  position: absolute;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background-color: transparent;
+  cursor: pointer;
+  transition: box-shadow 0.24s ease, opacity 0.24s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.door-alpha-object:disabled {
   cursor: default;
   pointer-events: none;
 }
