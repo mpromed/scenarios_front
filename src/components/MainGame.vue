@@ -543,9 +543,9 @@ const startSession = async (fromPlatformCourse) => {
       const qg = route.query.group_id
       const qd = route.query.division_id
       const qc = route.query.course_id
-      if (qg == null || qg === '' || qd == null || qd === '' || qc == null || qc === '') {
+      if (qg == null || qg === '' || qc == null || qc === '') {
         const err = new Error(
-          'platform_query_missing: нужны query group_id, division_id, course_id — иначе сессия курса не создаётся'
+          'platform_query_missing: нужны query group_id и course_id — иначе сессия курса не создаётся'
         )
         console.error(SESSION_LOG, err.message, { qg, qd, qc })
         throw err
