@@ -1,0 +1,8 @@
+# Скопируйте в deploy.local.env и подставьте пароль (локально, не коммитится):
+#   cp deploy.local.env.example deploy.local.env
+#
+# Одна строка, без кавычек (если в пароле нет пробелов):
+DEPLOY_SSH_PASSWORD=MedSite128
+
+# Если в пароле есть пробелы или спецсимволы — в одинарных кавычках:
+# DEPLOY_SSH_PASSWORD='...'
