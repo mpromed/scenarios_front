@@ -275,6 +275,7 @@ function satisfyMinimalBlocking(content) {
  * @param {number} [deps.tickDelayMs]
  * @param {number} [deps.maxTicks]
  * @param {number} [deps.maxWrongHintAttempts]
+ * @param {boolean} [deps.skipHintPhase] — пропустить фазу неверных ответов, сразу ставить правильные (Q+W+Y)
  * @param {() => void} [deps.onAutoplayStart] — только Q+W+T: сброс отчёта перед прогоном
  * @param {() => void} [deps.onAutoplayStoppedLastStep] — достигнут последний шаг сценария (перед stop)
  * @param {(info: { reason: string, tickIndex: number, stepIndex: number, totalSteps: number, internalId?: number, wrongHintSubmits: number, detail?: string }) => void} [deps.onAutoplayEnd] — любая остановка автопрохода (кроме тихого stop из onBeforeUnmount)
@@ -295,6 +296,7 @@ export function createScenarioAutoplayRunner(deps) {
     tickDelayMs = 450,
     maxTicks = 4000,
     maxWrongHintAttempts = 30,
+    skipHintPhase = false,
     onAutoplayStart,
     onAutoplayStoppedLastStep,
     onAutoplayEnd
@@ -424,7 +426,7 @@ export function createScenarioAutoplayRunner(deps) {
     const answersBlock = getFirstContentBlock(content, 'ContentAnswers')
     const answersData = answersBlock?.componentData
     if (answersBlock && answersData && !answersData.isComplete) {
-      const wantsHintPhase = answersData.hints && Number(answersData.totalHints) >= 1
+      const wantsHintPhase = !skipHintPhase && answersData.hints && Number(answersData.totalHints) >= 1
       const nextAction = getNextButtonActionFromContent(content)
       const submit = async () => {
         const base = nextAction && nextAction.name === 'next' ? { ...nextAction } : { name: 'next', checkQuestion: true }

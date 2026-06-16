@@ -41,10 +41,6 @@ const props = defineProps({
 })
 const emit = defineEmits(['action'])
 
-const getImage = () => {
-  return new URL(`/src/assets/images/warningImages/${props.image}`, import.meta.url).href
-}
-
 const buttonClick = (action) => {
   emit('action', action)
 }

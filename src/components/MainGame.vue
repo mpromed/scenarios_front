@@ -47,7 +47,7 @@
           <span class="dev-step-picker-title">Шаги (тест)</span>
           <button type="button" class="dev-step-picker-close" @click="closeDevStepPicker">×</button>
         </div>
-        <p class="dev-step-picker-hint">Сочетание: удерживайте <kbd>Q</kbd> и <kbd>W</kbd>, затем <kbd>E</kbd> — список шагов. <kbd>Q</kbd>+<kbd>W</kbd>+<kbd>T</kbd> — старт/стоп автопрохода сценария. Из конструктора можно открыть ссылку с <code>?autoplay=1</code> — автопроход стартует сам. Закрыть окно: <kbd>Esc</kbd> или клик вне окна.</p>
+        <p class="dev-step-picker-hint">Сочетание: удерживайте <kbd>Q</kbd> и <kbd>W</kbd>, затем <kbd>E</kbd> — список шагов. <kbd>Q</kbd>+<kbd>W</kbd>+<kbd>T</kbd> — старт/стоп автопрохода (с неверными ответами для хинтов). <kbd>Q</kbd>+<kbd>W</kbd>+<kbd>Y</kbd> — старт/стоп автопрохода с правильными ответами сразу. Из конструктора можно открыть ссылку с <code>?autoplay=1</code> — автопроход стартует сам. Закрыть окно: <kbd>Esc</kbd> или клик вне окна.</p>
         <ul class="dev-step-picker-list">
           <li
             v-for="(q, index) in (gameQuestions || [])"
@@ -1034,6 +1034,7 @@ const doAction = async (action) => {
           }
         )
     }
+    checkClose(action)
     step.value += 1
     actualView.value = gameQuestions.value[step.value].body
     isHint.value = false // NEW NEW
@@ -1788,6 +1789,25 @@ const scenarioAutoplay = createScenarioAutoplayRunner({
   }
 })
 
+/** Q+W+Y: автопроход с правильными ответами сразу, без фазы неверных ответов */
+const scenarioAutoplayCorrect = createScenarioAutoplayRunner({
+  getActualView: () => actualView.value,
+  getGameQuestions: () => gameQuestions.value,
+  getStep: () => step.value,
+  getQuestionTypeId: () => Number(gameQuestions.value?.[step.value]?.question_type_id) || 0,
+  doAction,
+  chooseAction,
+  closeModalHint,
+  isModalHintVisible: () => modalHintVisible.value,
+  nextTick,
+  tickDelayMs: 200,
+  maxTicks: 4000,
+  skipHintPhase: true,
+  onAutoplayEnd: (info) => {
+    postEmbedAutoplay('finished', { ...info })
+  }
+})
+
 /** Запуск автопрохода по ссылке из конструктора (?autoplay=1), без ручного Q+W+T */
 const devAutoplayFromQueryStarted = ref(false)
 let devAutoplayFromQueryTimeoutId = null
@@ -1896,7 +1916,7 @@ const onDevChordKeydown = (e) => {
     closeDevStepPicker()
     return
   }
-  if (code !== 'KeyQ' && code !== 'KeyW' && code !== 'KeyE' && code !== 'KeyD' && code !== 'KeyF' && code !== 'KeyT') return
+  if (code !== 'KeyQ' && code !== 'KeyW' && code !== 'KeyE' && code !== 'KeyD' && code !== 'KeyF' && code !== 'KeyT' && code !== 'KeyY') return
   devChordKeysHeld.add(code)
   if (code === 'KeyE' && devChordKeysHeld.has('KeyQ') && devChordKeysHeld.has('KeyW')) {
     e.preventDefault()
@@ -1919,14 +1939,28 @@ const onDevChordKeydown = (e) => {
         scenarioAutoplay.stop()
       }
     } else {
+      scenarioAutoplayCorrect.stop()
       scenarioAutoplay.start()
+    }
+  }
+  if (code === 'KeyY' && devChordKeysHeld.has('KeyQ') && devChordKeysHeld.has('KeyW')) {
+    e.preventDefault()
+    if (scenarioAutoplayCorrect.isRunning()) {
+      if (typeof scenarioAutoplayCorrect.abortUser === 'function') {
+        scenarioAutoplayCorrect.abortUser()
+      } else {
+        scenarioAutoplayCorrect.stop()
+      }
+    } else {
+      scenarioAutoplay.stop()
+      scenarioAutoplayCorrect.start()
     }
   }
 }
 
 const onDevChordKeyup = (e) => {
   const code = e.code
-  if (code === 'KeyQ' || code === 'KeyW' || code === 'KeyE' || code === 'KeyD' || code === 'KeyF' || code === 'KeyT') {
+  if (code === 'KeyQ' || code === 'KeyW' || code === 'KeyE' || code === 'KeyD' || code === 'KeyF' || code === 'KeyT' || code === 'KeyY') {
     devChordKeysHeld.delete(code)
   }
 }
