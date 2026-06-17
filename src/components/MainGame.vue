@@ -26,7 +26,10 @@
         <p class="embed-bootstrap-text">
           Ждём JWT от examination_front (<code>postMessage</code>). Откройте сценарий из курса на платформе.
         </p>
-        <p v-if="embedBootstrapTimedOut" class="embed-bootstrap-warn">
+        <p v-if="embedBootstrapError" class="embed-bootstrap-warn embed-bootstrap-error">
+          {{ embedBootstrapError }}
+        </p>
+        <p v-else-if="embedBootstrapTimedOut" class="embed-bootstrap-warn">
           Долго нет ответа: проверьте родительскую вкладку и параметры <code>is_platform=true</code>, затем обновите страницу.
         </p>
       </div>
@@ -178,6 +181,7 @@ const isPlatform = ref(false)
 const isGame = ref(false)
 /** Ожидание JWT платформы (оверлей / таймаут). */
 const embedBootstrapTimedOut = ref(false)
+const embedBootstrapError = ref('')
 let embedBootstrapTimerId = null
 const numberTry = ref(1)
 const rightAnswers = ref(0)
@@ -507,6 +511,27 @@ function burstRequestScenarioPlayerTokenFromParent() {
   ;[0, 30, 100, 250, 600].forEach((ms) => window.setTimeout(send, ms))
 }
 
+/** Сообщаем родительскому фрейму, что наш postMessage-listener уже зарегистрирован.
+ *  Родитель в ответ повторно пришлёт JWT — это устраняет гонку iframe.onload vs onBeforeMount. */
+function notifyParentReady() {
+  if (typeof window === 'undefined') return
+  const msg = { type: 'SCENARIO_PLAYER_READY' }
+  const hasParent = !!(window.parent && window.parent !== window)
+  const hasOpener = !!(window.opener && window.opener !== window)
+  console.info(SESSION_LOG, 'notifyParentReady:called', {
+    hasParent,
+    hasOpener,
+    href: window.location?.href,
+    isPlatform: isPlatformLikeRoute(),
+  })
+  try {
+    if (hasParent) window.parent.postMessage(msg, '*')
+  } catch (e) { console.warn(SESSION_LOG, 'notifyParentReady:parent_postMessage_failed', String(e)) }
+  try {
+    if (hasOpener) window.opener.postMessage(msg, '*')
+  } catch (e) { console.warn(SESSION_LOG, 'notifyParentReady:opener_postMessage_failed', String(e)) }
+}
+
 function maskSessionId(sid) {
   const s = String(sid ?? '')
   if (!s) return '(empty)'
@@ -678,10 +703,13 @@ const onParentWindowMessage = async (event) => {
     clearEmbedBootstrapTimer()
     logSession('postMessage:bootstrap_ok', { origin: event.origin })
   } catch (e) {
+    const status = e?.response?.status
+    const msg = e?.message || 'неизвестная ошибка'
+    embedBootstrapError.value = status ? `Ошибка ${status}: ${msg}` : msg
     console.error(SESSION_LOG, 'postMessage:bootstrap_failed', {
       origin: event.origin,
-      message: e?.message,
-      status: e?.response?.status,
+      message: msg,
+      status,
       data: e?.response?.data,
     })
   } finally {
@@ -691,6 +719,7 @@ const onParentWindowMessage = async (event) => {
 
 onBeforeMount(() => {
   window.addEventListener('message', onParentWindowMessage)
+  notifyParentReady()
   burstRequestScenarioPlayerTokenFromParent()
   logSession('listener:postMessage_registered', {
     href: typeof window !== 'undefined' ? window.location?.href : '',
@@ -1087,7 +1116,7 @@ const doAction = async (action) => {
     if (action.checkQuestion) {
       let stepChecked = true
       stepChecked = await checkQuestion()
-      if (!stepChecked && !action.actionWithWrongAnswer==true) {
+      if (stepChecked === false && !action.actionWithWrongAnswer==true) {
         return
       }
     }
@@ -1108,7 +1137,7 @@ const doAction = async (action) => {
         )
     }
 
-    checkClose(action)
+    await checkClose(action)
     startTimer()
     step.value = questionIndex
     actualView.value = gameQuestions.value[step.value].body
@@ -1759,6 +1788,14 @@ const postEmbedAutoplay = (type, payload = {}) => {
   }
 }
 
+/** Авто-закрытие iframe после завершения автопрохода (только в режиме встраивания). */
+function scheduleAutoplayClose(delayMs = 2000) {
+  if (!isScenarioPlayerInIframe()) return
+  setTimeout(() => {
+    try { window.parent?.postMessage({ type: 'AUTOPLAY_COMPLETE' }, '*') } catch { /* noop */ }
+  }, delayMs)
+}
+
 const scenarioAutoplay = createScenarioAutoplayRunner({
   getActualView: () => actualView.value,
   getGameQuestions: () => gameQuestions.value,
@@ -1786,6 +1823,7 @@ const scenarioAutoplay = createScenarioAutoplayRunner({
       summaryOk: devAutoplaySummaryReport.value.ok,
       summaryError: devAutoplaySummaryReport.value.error
     })
+    scheduleAutoplayClose(3000)
   }
 })
 
@@ -1805,6 +1843,7 @@ const scenarioAutoplayCorrect = createScenarioAutoplayRunner({
   skipHintPhase: true,
   onAutoplayEnd: (info) => {
     postEmbedAutoplay('finished', { ...info })
+    scheduleAutoplayClose(2000)
   }
 })
 
@@ -2088,6 +2127,12 @@ onBeforeUnmount(() => {
   margin: 12px 0 0;
   font-size: 0.9rem;
   color: #b45309;
+}
+
+.embed-bootstrap-error {
+  color: #dc2626;
+  font-weight: 500;
+  word-break: break-word;
 }
 
 .game-container {
