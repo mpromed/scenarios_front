@@ -429,7 +429,7 @@ export function createScenarioAutoplayRunner(deps) {
       const wantsHintPhase = !skipHintPhase && answersData.hints && Number(answersData.totalHints) >= 1
       const nextAction = getNextButtonActionFromContent(content)
       const submit = async () => {
-        const base = nextAction && nextAction.name === 'next' ? { ...nextAction } : { name: 'next', checkQuestion: true }
+        const base = nextAction ? { ...nextAction } : { name: 'next', checkQuestion: true }
         if (base.name === 'next' && base.checkQuestion !== false) {
           base.checkQuestion = true
         }
