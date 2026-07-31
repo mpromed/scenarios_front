@@ -286,6 +286,25 @@ const isCorridorFullscreenLayout = computed(() => {
   return content.some((item) => item?.componentName === 'ContentCorridor')
 })
 
+/**
+ * Аддитивная числовая шкала баллов (ЦПРИН и т.п.): работает только если у вопроса задан
+ * componentData.scoreBranch — для всех остальных сценариев это no-op.
+ * При смене scoreBranch (переход в другую возрастную ветку) сумма сама обнуляется.
+ */
+const applyCprinScore = (componentData) => {
+  const branch = componentData?.scoreBranch
+  if (!branch) return
+  const selected = componentData.answersList?.find((a) => a.isChecked)
+  if (!selected || typeof selected.score !== 'number') return
+
+  if (globalStore.cprinScoreBranch !== branch) {
+    globalStore.cprinScore = 0
+    globalStore.cprinScoreBranch = branch
+  }
+  const weight = Number(componentData.scoreWeight) || 1
+  globalStore.cprinScore += selected.score * weight
+}
+
 const countAnswers = (isRight, isHint) => {
 
   if(isRight){
@@ -960,7 +979,17 @@ const sendFeedback = async () => {
 }
 
 
-const doAction = async (action) => {
+const doAction = async (actionArg) => {
+  let action = actionArg
+  // Ветвление по накопленному баллу (ЦПРИН): scoreRanges присутствует только у специально
+  // сгенерированных кнопок, для всех остальных сценариев это условие никогда не выполняется.
+  if (action.name === 'moveToStep' && Array.isArray(action.scoreRanges) && action.scoreRanges.length) {
+    const score = Number(globalStore.cprinScore) || 0
+    const matched = action.scoreRanges.find((r) => score >= r.min && score <= r.max)
+    if (matched) {
+      action = { ...action, internalId: matched.internalId }
+    }
+  }
   scrollToTop()
   if (action.trackRepeatAnswer && actualView.value.isComplete) {
     stopTimer()
@@ -1216,6 +1245,7 @@ const checkQuestion = async () => {
       else {
         contentIsCheked = await checkAnswersNew(actualView.value.content[i].componentData)
         await checkAnswerHints(actualView.value.content[i].componentData, contentIsCheked)  // Проверяем на подсказку
+        applyCprinScore(actualView.value.content[i].componentData)
         let answerList = actualView.value.content[i].componentData.answersList.filter(x => x.isChecked).map(x => x.answerText)
 
           await sendingAnswer(

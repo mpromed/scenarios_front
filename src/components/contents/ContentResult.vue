@@ -1,5 +1,5 @@
 <template>
-  <div class="result" :style="resultStyle">{{ result }}%</div>
+  <div class="result" :style="resultStyle">{{ result }}</div>
 </template>
 
 <script setup>
@@ -9,14 +9,26 @@ import { computed } from 'vue'
 const props = defineProps(['componentData', 'testStyle'])
 
 const globalStore = useGlobalStore()
+
+const isPointsMode = computed(() => {
+  const d = props.componentData && typeof props.componentData === 'object' ? props.componentData : {}
+  return d.resultMode === 'points'
+})
+
 const result = computed(() => {
+  if (isPointsMode.value) {
+    const d = props.componentData
+    const score = Math.round(Number(globalStore.cprinScore) || 0)
+    const max = Number(d.pointsMax) || 0
+    return `${score} баллов из возможных ${max} баллов`
+  }
   const right = Number(globalStore.rightAnswers) || 0
   const wrong = Number(globalStore.wrongAnswers) || 0
   const total = right + wrong
-  if (!total) return '0'
+  if (!total) return '0%'
   const percent = (right / total) * 100
-  if (!Number.isFinite(percent)) return '0'
-  return percent.toFixed(0)
+  if (!Number.isFinite(percent)) return '0%'
+  return `${percent.toFixed(0)}%`
 })
 
 const resultStyle = computed(() => {

@@ -7,10 +7,17 @@ export const useGlobalStore = defineStore('globalStore', () => {
   const wrongAnswers = ref(0)
   const contentAnswersCount = ref()
 
+  // Взвешенная сумма баллов ЦПРИН (и любых будущих сценариев с числовой шкалой ответов).
+  // Сбрасывается автоматически при первом отвеченном вопросе новой ветки (см. scoreBranch).
+  const cprinScore = ref(0)
+  const cprinScoreBranch = ref(null)
+
   return {
     originalAnswerCollections,
     wrongAnswers,
     rightAnswers,
-    contentAnswersCount
+    contentAnswersCount,
+    cprinScore,
+    cprinScoreBranch,
   }
 })
