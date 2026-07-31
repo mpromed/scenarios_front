@@ -15,6 +15,16 @@ export default defineConfig({
   },
   server: {
     port: 5175,
+    // Локальная проверка ЦПРИН на tech2: бэкенд отклоняет запросы с Origin=localhost
+    // (отдаёт 404 «host not found»), поэтому проксируем /api-tech2 через сам dev-сервер —
+    // до tech2 запрос уходит уже без браузерного Origin. Влияет только на `npm run dev`.
+    proxy: {
+      '/api-tech2': {
+        target: 'https://tech2.med-game.ru',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api-tech2/, '/api/v1'),
+      },
+    },
   },
   base: ''
   // base: '/ozon-front/'
