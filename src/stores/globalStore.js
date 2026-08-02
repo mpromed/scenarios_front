@@ -11,6 +11,7 @@ export const useGlobalStore = defineStore('globalStore', () => {
   // Сбрасывается автоматически при первом отвеченном вопросе новой ветки (см. scoreBranch).
   const cprinScore = ref(0)
   const cprinScoreBranch = ref(null)
+  const cprinScoreMax = ref(0)
 
   return {
     originalAnswerCollections,
@@ -19,5 +20,6 @@ export const useGlobalStore = defineStore('globalStore', () => {
     contentAnswersCount,
     cprinScore,
     cprinScoreBranch,
+    cprinScoreMax,
   }
 })

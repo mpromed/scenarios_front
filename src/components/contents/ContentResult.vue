@@ -20,6 +20,7 @@ const result = computed(() => {
     const d = props.componentData
     const score = Math.round(Number(globalStore.cprinScore) || 0)
     const max = Number(d.pointsMax) || 0
+    globalStore.cprinScoreMax = max
     return `${score} баллов из возможных ${max} баллов`
   }
   const right = Number(globalStore.rightAnswers) || 0

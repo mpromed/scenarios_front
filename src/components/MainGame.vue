@@ -976,6 +976,29 @@ const sendFeedback = async () => {
           "date": getDateInFormat()
           }
         )
+      // ЦПРИН: платформенный POST /answers сейчас отдаёт 500 на ЛЮБОМ тесте
+      // (проверено — не наш баг, бэкенд платформы), поэтому дублируем отзыв
+      // напрямую в свой отдельный сервис. Срабатывает только когда была
+      // активна ЦПРИН-шкала баллов (globalStore.cprinScoreBranch) — для
+      // остальных сценариев с ContentFeedback это no-op.
+      const feedbackApiBase = import.meta.env?.VITE_CPRIN_FEEDBACK_API
+      if (feedbackApiBase && globalStore.cprinScoreBranch) {
+        try {
+          await fetch(`${feedbackApiBase.replace(/\/$/, '')}/api/feedback`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              age_branch: globalStore.cprinScoreBranch,
+              score: Math.round(Number(globalStore.cprinScore) || 0),
+              max_score: Math.round(Number(globalStore.cprinScoreMax) || 0) || null,
+              rating: contentFeedback.value.rating,
+              text: contentFeedback.value.feedbackText,
+            }),
+          })
+        } catch (e) {
+          console.error(SESSION_LOG, 'sendFeedback:cprin_service_error', { message: e?.message })
+        }
+      }
 }
 
 
@@ -1186,14 +1209,18 @@ const doAction = async (actionArg) => {
   }
   
   if (action.name === 'closeSession') {
+    // ContentFeedback на закрывающем шаге раньше отправлялся только в isPlatform-режиме —
+    // в обычном "game"-режиме (наш случай, ЦПРИН) "Завершить" фидбек терял. Отправляем
+    // всегда, если блок ContentFeedback есть на текущем шаге — безопасно для остальных
+    // сценариев (у них этого блока на closeSession-шаге нет).
+    if(actualView.value.content?.find(item => item.componentName === "ContentFeedback")){
+      sendFeedback()
+    }
     if (isPlatform.value) {
-      if(actualView.value.content.find(item => item.componentName === "ContentFeedback")){
-        sendFeedback()
-      }
       await closeSession()
       //Закрыть фрейм (если на одном домене)
       window.parent.postMessage("closeFrame");
-    }    
+    }
     if(isGame.value) {
       window.parent.postMessage("getReward");
     }
