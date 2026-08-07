@@ -968,11 +968,18 @@ const checkClose = async (action) => {
 
 const sendFeedback = async () => {
       contentFeedback.value = actualView.value.content.find(item => item.componentName === "ContentFeedback").componentData
+      // Новый формат анкеты (N вопросов-шкал 1-5 + пожелания) — если его нет
+      // (componentData.questions), остаёмся на старом одиночном rating/feedbackText.
+      const hasSurvey = Array.isArray(contentFeedback.value.questions) && contentFeedback.value.questions.length
+      const surveyRatings = hasSurvey ? { ...(contentFeedback.value.ratings || {}) } : null
+      const wishesText = hasSurvey ? (contentFeedback.value.wishesText || '') : null
+
       await sendingAnswer({
           "blockTime": blockTime.value,
           "hiddenBlock": true,
           "feedbackRating": contentFeedback.value.rating,
           "feedbackText": contentFeedback.value.feedbackText,
+          ...(hasSurvey ? { "surveyRatings": surveyRatings, "surveyWishes": wishesText } : {}),
           "date": getDateInFormat()
           }
         )
@@ -993,6 +1000,7 @@ const sendFeedback = async () => {
               max_score: Math.round(Number(globalStore.cprinScoreMax) || 0) || null,
               rating: contentFeedback.value.rating,
               text: contentFeedback.value.feedbackText,
+              ...(hasSurvey ? { survey_ratings: surveyRatings, survey_wishes: wishesText } : {}),
             }),
           })
         } catch (e) {
@@ -1165,6 +1173,25 @@ const doAction = async (actionArg) => {
 
   if (action.name === 'moveToStep') {
 
+    // ЦПРИН: не пускаем дальше, если вопрос требует ответа (requireAnswer), а ничего не
+    // выбрано. checkQuestion/actionWithWrongAnswer сюда не годятся — та проверка про
+    // "правильно/неправильно", а не "выбрано ли что-то вообще" (см. коммит). Опциональное
+    // поле — для сценариев без него это no-op.
+    if (action.requireAnswer) {
+      const answersBlock = actualView.value.content?.find((c) => c.componentName === 'ContentAnswers')
+      const hasSelection = answersBlock?.componentData?.answersList?.some((a) => a.isChecked)
+      if (!hasSelection) {
+        await openModalWarning({
+          text: 'Пожалуйста, выберите вариант ответа',
+          color: '#FFA000',
+          image: '',
+          buttons: [{ action: { name: 'closeModalWarning' }, buttonName: 'Закрыть' }],
+          showTime: 2,
+        })
+        return
+      }
+    }
+
     if (action.checkQuestion) {
       let stepChecked = true
       stepChecked = await checkQuestion()
@@ -1214,7 +1241,14 @@ const doAction = async (actionArg) => {
     // всегда, если блок ContentFeedback есть на текущем шаге — безопасно для остальных
     // сценариев (у них этого блока на closeSession-шаге нет).
     if(actualView.value.content?.find(item => item.componentName === "ContentFeedback")){
-      sendFeedback()
+      await sendFeedback()
+      await openModalWarning({
+        text: 'Спасибо за ваш отзыв! Благодаря Вам, мы становимся лучше!',
+        color: '#14b8c4',
+        image: '',
+        buttons: [{ action: { name: 'closeModalWarning' }, buttonName: 'Закрыть' }],
+        showTime: 4,
+      })
     }
     if (isPlatform.value) {
       await closeSession()
