@@ -56,7 +56,11 @@
         />
       </ul>
 
-      <div v-if="props.componentData.answersButtonType === 'buttons'" class="answers-buttons-list">
+      <div
+        v-if="props.componentData.answersButtonType === 'buttons'"
+        class="answers-buttons-list"
+        :class="{ 'answers-buttons-list--fluid': props.componentData.responsiveColumns }"
+      >
         <ButtonAnswer
           v-for="(answer, index) in props.componentData.answersList"
           :answerText="answer.answerText"
@@ -130,7 +134,16 @@ function resetImage() {
   reactiveImagesData.imagesData.imagesList[0].imageURL = originalImageURL.value
 }
 
-if (props.componentData.columns) {
+// responsiveColumns — опциональный флаг (ЦПРИН и т.п.): вместо жёсткого числа колонок
+// раскладываем кнопки через auto-fit. Ширина одной колонки берётся из CSS-переменной
+// --answers-min-col, которая меняется по брейкпоинтам (см. style ниже) — так на широком
+// экране все варианты стоят в одну строку, а на узком телефоне колонки сами
+// поджимаются/переносятся вместо того, чтобы схлопнуться и вытолкнуть текст наружу.
+// Без этого флага поведение прежнее — остальные сценарии платформы не затрагиваются.
+if (props.componentData.responsiveColumns) {
+  gridTemplateColumns.value = 'repeat(auto-fit, minmax(var(--answers-min-col, 90px), 1fr))'
+}
+else if (props.componentData.columns) {
   gridTemplateColumns.value = `repeat(${props.componentData.columns}, minmax(0, 1fr))`
 }
 else {
@@ -232,6 +245,45 @@ const buttonClick = (action) => {
   /* width: 800px; */
   justify-items: stretch;
   width: 90%;
+}
+
+/* --- Адаптивная раскладка кнопок (componentData.responsiveColumns) ---
+   Включается только для шагов, где флаг явно проставлен в JSON (сейчас — ЦПРИН).
+   Все селекторы ниже начинаются с .answers-buttons-list--fluid, поэтому на другие
+   сценарии платформы эти правила не действуют вообще. */
+.answers-buttons-list--fluid{
+  --answers-min-col: 90px;
+  column-gap: 12px;
+  row-gap: 12px;
+  width: 100%;
+}
+/* Без min-width:0 grid-элемент не даёт колонке стать уже своего содержимого:
+   колонка «распирается», и текст с большими паддингами вылезает за рамку кнопки. */
+.answers-buttons-list--fluid .answers-buttons-list-iiem,
+.answers-buttons-list--fluid .answer-button{
+  min-width: 0;
+}
+/* Специфичность 0,3,0 — чтобы уверенно перебить scoped-стиль .answer-button-text
+   из ButtonAnswer.vue (0,2,0) независимо от порядка стилей в бандле.
+   Там жёстко задано padding-left/right 36px/35px — в узкой колонке это больше
+   самой кнопки, из-за чего и ломалась вёрстка на телефоне. */
+.answers-buttons-list--fluid .answer-button .answer-button-text{
+  padding: 14px 6px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+@media screen and (max-width: 900px){
+  .answers-buttons-list--fluid{
+    --answers-min-col: 68px;
+    column-gap: 8px;
+    row-gap: 8px;
+  }
+  .answers-buttons-list--fluid .answer-button .answer-button-text{
+    padding: 12px 4px;
+    font-size: 14px;
+  }
 }
 .right-side .content-text{
   margin-left: 5%;
@@ -407,6 +459,23 @@ const buttonClick = (action) => {
     grid-template-columns: 1fr;
     width: 100%;
     justify-items: center;
+  }
+
+  /* Правило выше схлопывает список в одну колонку (вертикальный список) — для
+     обычных сценариев так и надо. Для ЦПРИН по ТЗ кнопки должны оставаться в
+     строку, чтобы картинка+вопрос+ответы влезали в экран без прокрутки, поэтому
+     возвращаем auto-fit. Селектор 0,2,0 перебивает 0,1,0 выше. */
+  .answers-buttons-list.answers-buttons-list--fluid{
+    --answers-min-col: 44px;
+    grid-template-columns: v-bind('gridTemplateColumns');
+    column-gap: 6px;
+    row-gap: 6px;
+    justify-items: stretch;
+  }
+  .answers-buttons-list--fluid .answer-button .answer-button-text{
+    padding: 10px 3px;
+    font-size: 11px;
+    word-wrap: break-word;
   }
 
   .answers-checkboxes-list-iiem, .answers-checkboxeslist-image-iiem, .answers-buttons-list-iiem {

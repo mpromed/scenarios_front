@@ -14,10 +14,11 @@ dist-ssr
 coverage
 *.local
 
-# Секреты деплоя (пароль SSH не в репозитории)
+# Секреты деплоя (пароль SSH/FTP не в репозитории)
 .deploy/
 deploy.local.env
 .env.deploy
+deploy-ftp.local.env
 
 /cypress/videos/
 /cypress/screenshots/
