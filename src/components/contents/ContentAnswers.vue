@@ -134,16 +134,11 @@ function resetImage() {
   reactiveImagesData.imagesData.imagesList[0].imageURL = originalImageURL.value
 }
 
-// responsiveColumns — опциональный флаг (ЦПРИН и т.п.): вместо жёсткого числа колонок
-// раскладываем кнопки через auto-fit. Ширина одной колонки берётся из CSS-переменной
-// --answers-min-col, которая меняется по брейкпоинтам (см. style ниже) — так на широком
-// экране все варианты стоят в одну строку, а на узком телефоне колонки сами
-// поджимаются/переносятся вместо того, чтобы схлопнуться и вытолкнуть текст наружу.
-// Без этого флага поведение прежнее — остальные сценарии платформы не затрагиваются.
-if (props.componentData.responsiveColumns) {
-  gridTemplateColumns.value = 'repeat(auto-fit, minmax(var(--answers-min-col, 90px), 1fr))'
-}
-else if (props.componentData.columns) {
+// ВАЖНО: для responsiveColumns сетка задаётся ЦЕЛИКОМ в CSS (.answers-buttons-list--fluid),
+// а не здесь. Через v-bind это не работает: значение v-bind-переменной вычисляется на корне
+// компонента, где --answers-min-col ещё не объявлена, поэтому в неё намертво подставлялся
+// запасной вариант 90px и брейкпоинты не срабатывали (на 375px выходило 3 колонки вместо 5).
+if (props.componentData.columns) {
   gridTemplateColumns.value = `repeat(${props.componentData.columns}, minmax(0, 1fr))`
 }
 else {
@@ -253,8 +248,29 @@ const buttonClick = (action) => {
    сценарии платформы эти правила не действуют вообще. */
 .answers-buttons-list--fluid{
   --answers-min-col: 90px;
+  /* Объявление стоит на том же элементе, что и --answers-min-col — только так var()
+     подставляется с учётом брейкпоинтов (см. комментарий в script). */
+  grid-template-columns: repeat(auto-fit, minmax(var(--answers-min-col), 1fr));
   column-gap: 12px;
   row-gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.answers-buttons-list--fluid .answers-buttons-list-iiem{
+  box-sizing: border-box;
+  width: 100%;
+  /* stretch (а не center) — чтобы внутренний li занял всю высоту рамки,
+     иначе текст прижимался к верху кнопки. */
+  align-items: stretch;
+}
+/* Текст строго по центру кнопки — и по горизонтали, и по вертикали. */
+.answers-buttons-list--fluid .answer-button{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.answers-buttons-list--fluid .answer-button .answer-button-text{
   width: 100%;
 }
 /* Без min-width:0 grid-элемент не даёт колонке стать уже своего содержимого:
@@ -467,10 +483,17 @@ const buttonClick = (action) => {
      возвращаем auto-fit. Селектор 0,2,0 перебивает 0,1,0 выше. */
   .answers-buttons-list.answers-buttons-list--fluid{
     --answers-min-col: 44px;
-    grid-template-columns: v-bind('gridTemplateColumns');
+    grid-template-columns: repeat(auto-fit, minmax(var(--answers-min-col), 1fr));
     column-gap: 6px;
     row-gap: 6px;
     justify-items: stretch;
+  }
+  /* Общее правило ниже задаёт всем элементам списка width:99%, из-за чего строка
+     вылезала на ~1px за правый край карточки. Для адаптивного варианта — ровно 100%. */
+  .answers-buttons-list--fluid .answers-buttons-list-iiem{
+    width: 100%;
+    /* 78px на телефоне — избыточно высокая кнопка, из-за неё экран уходит в прокрутку. */
+    min-height: 56px;
   }
   .answers-buttons-list--fluid .answer-button .answer-button-text{
     padding: 10px 3px;
