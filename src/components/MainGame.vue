@@ -1181,13 +1181,17 @@ const doAction = async (actionArg) => {
       const answersBlock = actualView.value.content?.find((c) => c.componentName === 'ContentAnswers')
       const hasSelection = answersBlock?.componentData?.answersList?.some((a) => a.isChecked)
       if (!hasSelection) {
-        await openModalWarning({
+        // ВАЖНО: openModalWarning возвращает действие закрытия — его обязательно нужно
+        // выполнить, иначе окно висит на экране поверх контента и не исчезает
+        // (так сделано во всех остальных вызовах в этом файле).
+        const closeAction = await openModalWarning({
           text: 'Пожалуйста, выберите вариант ответа',
           color: '#FFA000',
           image: '',
           buttons: [{ action: { name: 'closeModalWarning' }, buttonName: 'Закрыть' }],
           showTime: 2,
         })
+        if (closeAction) doAction(closeAction)
         return
       }
     }
@@ -1242,13 +1246,14 @@ const doAction = async (actionArg) => {
     // сценариев (у них этого блока на closeSession-шаге нет).
     if(actualView.value.content?.find(item => item.componentName === "ContentFeedback")){
       await sendFeedback()
-      await openModalWarning({
+      const thanksClose = await openModalWarning({
         text: 'Спасибо за ваш отзыв! Благодаря Вам, мы становимся лучше!',
         color: '#14b8c4',
         image: '',
         buttons: [{ action: { name: 'closeModalWarning' }, buttonName: 'Закрыть' }],
         showTime: 4,
       })
+      if (thanksClose) doAction(thanksClose)
     }
     if (isPlatform.value) {
       await closeSession()
