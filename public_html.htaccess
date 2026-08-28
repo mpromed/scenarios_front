@@ -13,8 +13,8 @@
 #
 # Правило намеренно ограничено одним файлом — на front/, constructor/ и
 # остальной сайт не влияет.
-<Files "demo.html">
+<FilesMatch "^(demo\.html|demo-config\.json)$">
   <IfModule mod_headers.c>
     Header set Cache-Control "no-cache, must-revalidate"
   </IfModule>
-</Files>
+</FilesMatch>

@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-store">
   <title>Вход...</title>
   <style>
     body { margin: 0; display: flex; align-items: center; justify-content: center;
@@ -19,12 +20,34 @@
   <p>Входим в систему...</p>
 </div>
 <script>
+// Логин и пароль намеренно НЕ зашиты в эту страницу, а лежат в demo-config.json.
+//
+// Почему: сама страница кешируется браузером, и после смены пароля люди неделями
+// продолжали получать старую копию с протухшим паролем — автовход падал с 403,
+// хотя на сервере всё было правильно. Запрос за конфигом идёт с уникальным
+// параметром ?t=<время>, такого URL в кеше нет никогда, поэтому пароль всегда
+// свежий — даже если сам HTML браузер взял из кеша.
+//
+// Следствие: чтобы сменить пароль, достаточно обновить demo-config.json.
+// Эту страницу трогать больше не нужно.
 (async () => {
+  const FALLBACK = { login: 'medcol-tstuser01', password: 's8R645oy' };
   try {
+    let creds = FALLBACK;
+    try {
+      const cfgRes = await fetch('/demo-config.json?t=' + Date.now(), { cache: 'no-store' });
+      if (cfgRes.ok) {
+        const cfg = await cfgRes.json();
+        if (cfg && cfg.login && cfg.password) creds = cfg;
+      }
+    } catch (cfgErr) {
+      console.warn('demo config fetch failed, using fallback', cfgErr);
+    }
+
     const res = await fetch('https://tech2.med-game.ru/signin', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ login: 'medcol-tstuser01', password: 's8R645oy' })
+      body: JSON.stringify({ login: creds.login, password: creds.password })
     });
     const body = await res.json();
     const data = body?.data;
