@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Вход...</title>
+  <style>
+    body { margin: 0; display: flex; align-items: center; justify-content: center;
+           min-height: 100vh; font-family: sans-serif; background: #f0f4f8; }
+    .box { text-align: center; color: #555; }
+    .spinner { width: 36px; height: 36px; border: 3px solid #ddd;
+               border-top-color: #4f8ef7; border-radius: 50%;
+               animation: spin .8s linear infinite; margin: 0 auto 14px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+<div class="box">
+  <div class="spinner"></div>
+  <p>Входим в систему...</p>
+</div>
+<script>
+(async () => {
+  try {
+    const res = await fetch('https://tech2.med-game.ru/signin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ login: 'medcol-tstuser01', password: 's8R645oy' })
+    });
+    const body = await res.json();
+    const data = body?.data;
+    const token = data?.token?.auth_token;
+    if (!token) throw new Error('no token');
+    localStorage.setItem('token', token);
+    localStorage.setItem('login', data.login);
+    localStorage.setItem('name', data.name);
+    localStorage.removeItem('isReporter');
+  } catch (e) {
+    console.warn('demo autologin failed', e);
+  }
+  const isMobile = window.innerWidth <= 768;
+  window.location.replace(isMobile ? '/#/MobileMenu' : '/');
+})();
+</script>
+</body>
+</html>
