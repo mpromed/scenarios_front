@@ -157,6 +157,7 @@ import api, { apiClient, extractSessionIdFromTestResponse, setToken, setSession 
 // import telegramService from '@/Services/telegramService'
 import { sendStatistics, sendUserStatistics } from '@/Services/statistics';
 import { createScenarioAutoplayRunner } from '@/Services/scenarioAutoplay'
+import { buildCprinDynamicHtml } from '@/Services/cprinDynamicList'
 import gameDataJSON from '@/data/data.json'
 import ModalWarning from '@/components/ModalWarning.vue'
 import ModalHint from '@/components/ModalHint.vue'
@@ -300,10 +301,43 @@ const applyCprinScore = (componentData) => {
   if (globalStore.cprinScoreBranch !== branch) {
     globalStore.cprinScore = 0
     globalStore.cprinScoreBranch = branch
+    globalStore.cprinAnswerScores = {}
   }
   const weight = Number(componentData.scoreWeight) || 1
   globalStore.cprinScore += selected.score * weight
+  // Сырой балл (без коэффициента темы) по номеру вопроса — на нём строится
+  // «сложная форма» рекомендаций (ТЗ-дополнение-3, п.2).
+  const questionNo = Number(componentData.scoreQuestionNo)
+  if (questionNo > 0) {
+    globalStore.cprinAnswerScores = { ...globalStore.cprinAnswerScores, [questionNo]: selected.score }
+  }
 }
+
+/**
+ * «Сложная форма» рекомендаций (ТЗ-дополнение-3, п.2): на шаге с cprinDynamicList
+ * показываем только те пункты, по чьим вопросам родитель набрал <= maxScore.
+ * Пункт alwaysItem показывается всегда. Для сценариев без cprinDynamicList — no-op.
+ */
+const applyCprinDynamicList = (componentData) => {
+  const cfg = componentData?.cprinDynamicList
+  if (!cfg) return
+  // Базовый текст запоминаем один раз: шаг можно открыть повторно (кнопкой «Назад»),
+  // и без этого список дописывался бы к уже дописанному.
+  if (componentData.cprinDynamicBaseText == null) componentData.cprinDynamicBaseText = componentData.text || ''
+  componentData.text =
+    componentData.cprinDynamicBaseText + buildCprinDynamicHtml(cfg, globalStore.cprinAnswerScores)
+}
+
+// Пересобираем «сложную форму» при каждом показе шага: actualView меняется во многих
+// местах (переход по кнопке, по клику ответа, восстановление шага), и вешать вызов
+// на каждое из них легко забыть.
+watch(
+  actualView,
+  (view) => {
+    for (const block of view?.content || []) applyCprinDynamicList(block?.componentData)
+  },
+  { immediate: true, deep: false }
+)
 
 const countAnswers = (isRight, isHint) => {
 

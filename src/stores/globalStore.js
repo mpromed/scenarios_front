@@ -12,6 +12,9 @@ export const useGlobalStore = defineStore('globalStore', () => {
   const cprinScore = ref(0)
   const cprinScoreBranch = ref(null)
   const cprinScoreMax = ref(0)
+  // Баллы по каждому вопросу ветки: { [номер вопроса]: балл }. Нужны «сложной форме»
+  // рекомендаций (ТЗ-дополнение-3, п.2) — какие пункты показать родителю.
+  const cprinAnswerScores = ref({})
 
   return {
     originalAnswerCollections,
@@ -21,5 +24,6 @@ export const useGlobalStore = defineStore('globalStore', () => {
     cprinScore,
     cprinScoreBranch,
     cprinScoreMax,
+    cprinAnswerScores,
   }
 })
