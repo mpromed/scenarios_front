@@ -1356,6 +1356,23 @@ const doAction = async (actionArg) => {
     checkClose(action)
   }
   
+  // «Завершить» с возвратом на сайт (ЦПРИН: раздел «Детям» на cprin.ru).
+  // Опциональное действие: другие сценарии его не генерируют. Отзыв с шага анкеты
+  // отправляем ДО ухода — иначе он потеряется вместе со страницей.
+  if (action.name === 'openUrl' && action.url) {
+    if (actualView.value.content?.find(item => item.componentName === "ContentFeedback")) {
+      await sendFeedback()
+    }
+    const url = String(action.url)
+    try {
+      // Чек-лист встраивается на сайт центра во фрейме — уводим верхнее окно.
+      window.top.location.href = url
+    } catch {
+      window.location.href = url
+    }
+    return
+  }
+
   if (action.name === 'closeSession') {
     // ContentFeedback на закрывающем шаге раньше отправлялся только в isPlatform-режиме —
     // в обычном "game"-режиме (наш случай, ЦПРИН) "Завершить" фидбек терял. Отправляем
