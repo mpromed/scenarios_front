@@ -117,7 +117,10 @@
   >
     <div
       class="game-container"
-      :class="{ 'game-container--corridor-fullscreen': isCorridorFullscreenLayout }"
+      :class="{
+        'game-container--corridor-fullscreen': isCorridorFullscreenLayout,
+        'game-container--compact': isCompactLayout,
+      }"
     >
       <div
         v-if="actualView.content"
@@ -281,6 +284,29 @@ const gameWrapperStyle = computed(() => {
   }
 })
 
+/**
+ * Карточка по высоте содержимого вместо min-height: 50% экрана.
+ *
+ * На окнах результата ЦПРИН текст короткий (два-три абзаца), и под кнопками
+ * оставалась пустая половина окна. Включаем ТОЛЬКО внутри прохождения ЦПРИН
+ * (globalStore.cprinScoreBranch выставляется первым же отвеченным вопросом с баллами)
+ * и только на шагах без «тяжёлых» блоков. Другие сценарии этот флаг не получают
+ * никогда — их вёрстка не меняется.
+ */
+const COMPACT_EXCLUDED_COMPONENTS = [
+  'ContentImages',
+  'ContentImagesAndText',
+  'ContentAnswers',
+  'ContentSections',
+  'ContentCorridor',
+  'ContentLabReport',
+]
+const isCompactLayout = computed(() => {
+  if (!globalStore.cprinScoreBranch) return false
+  const names = new Set((actualView.value?.content || []).map((c) => c?.componentName))
+  return !COMPACT_EXCLUDED_COMPONENTS.some((name) => names.has(name))
+})
+
 /** Шаг с коридором: без «окна» game-container, картинка на весь экран (остальные блоки шага — сверху/снизу) */
 const isCorridorFullscreenLayout = computed(() => {
   const content = actualView.value?.content
@@ -398,6 +424,14 @@ function mergeContentImagesIntoLabReportForAllQuestions(questions) {
 }
 
 function sortQuestionsAndSetup() {
+  // Состояние ЦПРИН-шкалы обнуляем при загрузке ЛЮБОГО сценария. Иначе после
+  // прохождения чек-листа признак оставался в памяти, и следующий открытый в той же
+  // сессии тест получал и компактную вёрстку, и отправку отзыва «за ЦПРИН».
+  globalStore.cprinScore = 0
+  globalStore.cprinScoreBranch = null
+  globalStore.cprinScoreMax = 0
+  globalStore.cprinAnswerScores = {}
+
   gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
  
   if (typeof calculateContentAnswers === 'function') {
@@ -2284,6 +2318,57 @@ onBeforeUnmount(() => {
   border-radius: 10px;
 
 }
+
+/* Текстовые шаги ЦПРИН (окна результата и рекомендаций) — см. isCompactLayout.
+   Класс ставится только внутри прохождения ЦПРИН и только на шагах без картинок
+   и ответов, поэтому вёрстка остальных сценариев не меняется.
+   Что чиним: карточка держала min-height 50% экрана, и под кнопками оставалась
+   пустая половина окна; текст при этом растягивался на всю ширину (на широком
+   мониторе — больше 1400px в строке), читать такое неудобно. */
+.game-container--compact {
+  min-height: auto;
+  align-items: center;
+  /* Карточка по ширине текста: иначе узкая колонка висит посреди широкого окна. */
+  width: min(80%, 860px);
+}
+
+.game-container--compact .game-content {
+  height: auto;
+  /* Комфортная длина строки вместо всей ширины экрана. */
+  max-width: 760px;
+  margin: 0 auto;
+  /* Воздух между абзацами текста, списком и кнопками. */
+  gap: 22px;
+}
+
+.game-container--compact .content-text {
+  /* 22px при кегле 18 — тесно для сплошного текста. */
+  line-height: 28px;
+}
+
+.game-container--compact .content-text p {
+  margin: 0 0 14px;
+}
+
+.game-container--compact .content-text p:last-child {
+  margin-bottom: 0;
+}
+
+/* Нумерованный список рекомендаций: отступ, чтобы номера не липли к краю. */
+.game-container--compact .content-text ol,
+.game-container--compact .content-text ul {
+  margin: 0;
+  padding-left: 24px;
+}
+
+.game-container--compact .content-text li {
+  margin-bottom: 10px;
+}
+
+.game-container--compact .content-text li:last-child {
+  margin-bottom: 0;
+}
+
 
 .result-container{
   width: 48%;
