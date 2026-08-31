@@ -15,6 +15,10 @@ export const useGlobalStore = defineStore('globalStore', () => {
   // Баллы по каждому вопросу ветки: { [номер вопроса]: балл }. Нужны «сложной форме»
   // рекомендаций (ТЗ-дополнение-3, п.2) — какие пункты показать родителю.
   const cprinAnswerScores = ref({})
+  // Взвешенный вклад каждого вопроса (балл × коэффициент темы). Сумма считается
+  // отсюда ПЕРЕСЧЁТОМ, а не накоплением — иначе возврат по «Предыдущий вопрос»
+  // (ТЗ-дополнение-2, п.5) прибавлял бы балл за один вопрос дважды.
+  const cprinWeightedScores = ref({})
 
   return {
     originalAnswerCollections,
@@ -25,5 +29,6 @@ export const useGlobalStore = defineStore('globalStore', () => {
     cprinScoreBranch,
     cprinScoreMax,
     cprinAnswerScores,
+    cprinWeightedScores,
   }
 })

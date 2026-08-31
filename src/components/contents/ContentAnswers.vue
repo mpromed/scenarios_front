@@ -158,7 +158,9 @@ const switchAnswer = (index) => {
     }
   }
 
-  if (props.componentData.isComplete) {
+  // Вопросы ЦПРИН (scoreBranch) можно переотвечать: родитель возвращается кнопкой
+  // «Предыдущий вопрос» именно чтобы изменить ответ (ТЗ-дополнение-2, п.5).
+  if (props.componentData.isComplete && !props.componentData.scoreBranch) {
     return;
   }
 

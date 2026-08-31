@@ -127,6 +127,12 @@
         class="game-content"
         :class="{ 'game-content--corridor-fullscreen': isCorridorFullscreenLayout }"
       >
+        <button
+          v-if="cprinPrevQuestionId"
+          type="button"
+          class="cprin-prev-question"
+          @click="goPrevCprinQuestion"
+        >Предыдущий вопрос</button>
         <component
           v-for="content in actualView.content"
           :key="`${step}-${content.id}`"
@@ -307,6 +313,22 @@ const isCompactLayout = computed(() => {
   return !COMPACT_EXCLUDED_COMPONENTS.some((name) => names.has(name))
 })
 
+/**
+ * «Предыдущий вопрос» (ТЗ-дополнение-2, п.5): кнопка над карточкой вопроса ЦПРИН,
+ * возвращает на предыдущий шаг, чтобы родитель мог изменить ответ. Появляется только
+ * когда у ContentAnswers задан prevQuestionInternalId — остальные сценарии её не видят.
+ */
+const cprinPrevQuestionId = computed(() => {
+  const answers = (actualView.value?.content || []).find((c) => c?.componentName === 'ContentAnswers')
+  const id = Number(answers?.componentData?.prevQuestionInternalId)
+  return answers?.componentData?.scoreBranch && id > 0 ? id : 0
+})
+
+const goPrevCprinQuestion = () => {
+  if (!cprinPrevQuestionId.value) return
+  doAction({ name: 'moveToStep', internalId: cprinPrevQuestionId.value, checkQuestion: false })
+}
+
 /** Шаг с коридором: без «окна» game-container, картинка на весь экран (остальные блоки шага — сверху/снизу) */
 const isCorridorFullscreenLayout = computed(() => {
   const content = actualView.value?.content
@@ -329,15 +351,22 @@ const applyCprinScore = (componentData) => {
     globalStore.cprinScore = 0
     globalStore.cprinScoreBranch = branch
     globalStore.cprinAnswerScores = {}
-  feedbackSentForStep.value = null
+    globalStore.cprinWeightedScores = {}
+    feedbackSentForStep.value = null
   }
   const weight = Number(componentData.scoreWeight) || 1
-  globalStore.cprinScore += selected.score * weight
-  // Сырой балл (без коэффициента темы) по номеру вопроса — на нём строится
-  // «сложная форма» рекомендаций (ТЗ-дополнение-3, п.2).
   const questionNo = Number(componentData.scoreQuestionNo)
   if (questionNo > 0) {
+    // Сырой балл — для «сложной формы» рекомендаций (ТЗ-3, п.2), взвешенный — для суммы.
     globalStore.cprinAnswerScores = { ...globalStore.cprinAnswerScores, [questionNo]: selected.score }
+    globalStore.cprinWeightedScores = { ...globalStore.cprinWeightedScores, [questionNo]: selected.score * weight }
+    // Сумма ПЕРЕСЧИТЫВАЕТСЯ по ответам, а не накапливается: родитель может вернуться
+    // кнопкой «Предыдущий вопрос» (ТЗ-2, п.5) и изменить ответ — старый вклад вопроса
+    // при этом просто замещается, двойного счёта не возникает.
+    globalStore.cprinScore = Object.values(globalStore.cprinWeightedScores).reduce((a, b) => a + b, 0)
+  } else {
+    // Страховка для шага без номера вопроса (не должно случаться на ЦПРИН).
+    globalStore.cprinScore += selected.score * weight
   }
 }
 
@@ -1375,7 +1404,9 @@ const checkQuestion = async () => {
   for (let i = 0; i < actualView.value.content.length; i++) {
     
     //Проверяем ответы
-    if (actualView.value.content[i].componentName === 'ContentAnswers' && !actualView.value.content[i].componentData.isComplete) {
+    // Вопросы ЦПРИН (scoreBranch) проверяются и при повторном заходе: по «Предыдущий
+    // вопрос» родитель возвращается изменить ответ, и isComplete не должен это глушить.
+    if (actualView.value.content[i].componentName === 'ContentAnswers' && (!actualView.value.content[i].componentData.isComplete || actualView.value.content[i].componentData.scoreBranch)) {
       actualView.value.content[i].componentData.numberTry = actualView.value.content[i].componentData.numberTry? actualView.value.content[i].componentData.numberTry + 1 :1
       numberTry.value = actualView.value.content[i].componentData.numberTry
 
@@ -2340,6 +2371,24 @@ onBeforeUnmount(() => {
    Что чиним: карточка держала min-height 50% экрана, и под кнопками оставалась
    пустая половина окна; текст при этом растягивался на всю ширину (на широком
    мониторе — больше 1400px в строке), читать такое неудобно. */
+/* «Предыдущий вопрос» (ТЗ-2, п.5) — по макету: синяя кнопка справа над вопросом.
+   Рендерится только на вопросах ЦПРИН (см. cprinPrevQuestionId). */
+.cprin-prev-question {
+  align-self: flex-end;
+  margin-bottom: 6px;
+  padding: 8px 18px;
+  border: none;
+  border-radius: 18px;
+  background: #00ADD9;
+  color: #fff;
+  font-family: Montserrat, sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+}
+.cprin-prev-question:hover {
+  background: #0095bb;
+}
+
 .game-container--compact {
   min-height: auto;
   align-items: center;
