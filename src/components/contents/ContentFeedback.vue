@@ -147,6 +147,11 @@ const setSurveyRating = (key, value) => {
 .survey-wishes-input{
     margin-left: 0;
     width: 100%;
+    /* .feedback-input задаёт padding: 2vw, и без border-box он прибавлялся К 100% —
+       поле вылезало за колонку (818px внутри 760px), и у окна анкеты появлялся
+       горизонтальный скролл. Правило только для анкеты: у старого формата
+       обратной связи своя ширина в vw, его не трогаем. */
+    box-sizing: border-box;
 }
 
 @media screen and (max-width: 480px){
@@ -185,6 +190,19 @@ const setSurveyRating = (key, value) => {
 .star {
     width: 14vw;
     height: 14vw;
+}
+}
+
+/* Мобильное правило .feedback-input задаёт width: 88vw — это ширина для СТАРОГО
+   формата обратной связи, который центрируется по экрану. В анкете поле должно быть
+   по ширине своей колонки, иначе оно вылезает за неё и внутри окна появляется
+   горизонтальный скролл. Блок идёт последним, чтобы перебить правило из медиазапроса
+   выше; старый формат не затронут. */
+@media screen and (max-width: 480px){
+.survey-wishes-input{
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
 }
 }
 </style>
