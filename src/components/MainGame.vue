@@ -329,6 +329,7 @@ const applyCprinScore = (componentData) => {
     globalStore.cprinScore = 0
     globalStore.cprinScoreBranch = branch
     globalStore.cprinAnswerScores = {}
+  feedbackSentForStep.value = null
   }
   const weight = Number(componentData.scoreWeight) || 1
   globalStore.cprinScore += selected.score * weight
@@ -1035,7 +1036,21 @@ const checkClose = async (action) => {
   }
 }
 
+/**
+ * Отзыв отправляется один раз на шаг. sendFeedback() зовут три разные ветки
+ * (переход по шагу, переход по кнопке и closeSession), и по «Завершить» срабатывали
+ * две подряд — в сервисе появлялись два одинаковых отзыва с разницей в секунду
+ * (ТЗ-дополнение-2, п.6). Ключ — internal_id шага, чтобы повторное прохождение
+ * другого шага с анкетой отправлялось нормально.
+ */
+const feedbackSentForStep = ref(null)
+
 const sendFeedback = async () => {
+      const feedbackStepId = gameQuestions.value?.[step.value]?.internal_id ?? null
+      if (feedbackStepId !== null && feedbackSentForStep.value === feedbackStepId) {
+        return
+      }
+      feedbackSentForStep.value = feedbackStepId
       contentFeedback.value = actualView.value.content.find(item => item.componentName === "ContentFeedback").componentData
       // Новый формат анкеты (N вопросов-шкал 1-5 + пожелания) — если его нет
       // (componentData.questions), остаёмся на старом одиночном rating/feedbackText.
