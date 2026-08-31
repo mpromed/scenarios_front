@@ -120,6 +120,7 @@
       :class="{
         'game-container--corridor-fullscreen': isCorridorFullscreenLayout,
         'game-container--compact': isCompactLayout,
+        'game-container--cprin-question': isCprinQuestionStep,
       }"
     >
       <div
@@ -323,6 +324,13 @@ const cprinPrevQuestionId = computed(() => {
   const id = Number(answers?.componentData?.prevQuestionInternalId)
   return answers?.componentData?.scoreBranch && id > 0 ? id : 0
 })
+
+/**
+ * Шаг-вопрос ЦПРИН (есть возврат на предыдущий). Нужен, чтобы поджать вертикаль:
+ * заголовок + картинка + текст + 5 вариантов + кнопка возврата не помещались на
+ * ноутбучных экранах, и кнопка уезжала под срез карточки.
+ */
+const isCprinQuestionStep = computed(() => cprinPrevQuestionId.value > 0)
 
 const goPrevCprinQuestion = () => {
   if (!cprinPrevQuestionId.value) return
@@ -2393,7 +2401,53 @@ onBeforeUnmount(() => {
    вариантами ответа, а не улетала в низ карточки. */
 .content-buttons--cprin-prev {
   flex-grow: 0;
-  padding-top: 4px;
+  padding: 6px 0 0;
+}
+
+/* Шаг-вопрос ЦПРИН: вертикаль поджата, чтобы весь экран помещался без прокрутки.
+   Картинка не имела ограничения по высоте и на ноутбуке занимала половину окна —
+   кнопка возврата оказывалась за срезом карточки. Ограничение в vh: на низких
+   экранах картинка ужимается, на высоких не раздувается сверх разумного.
+   Класс ставится только на вопросах ЦПРИН — другие сценарии не затронуты. */
+.game-container--cprin-question {
+  padding-top: 24px;
+  padding-bottom: 20px;
+}
+
+.game-container--cprin-question .content-image-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+}
+
+.game-container--cprin-question .content-image-image {
+  width: auto;
+  max-width: 100%;
+  max-height: clamp(160px, 34vh, 340px);
+  object-fit: contain;
+}
+
+/* Низкие экраны (ноутбуки 1366x768 и окна с открытой панелью разработчика):
+   ужимаем картинку сильнее и поджимаем отступы, иначе кнопка возврата упирается
+   в нижний край карточки. Ориентируемся на ВЫСОТУ окна, а не на ширину. */
+@media screen and (max-height: 760px) {
+  .game-container--cprin-question {
+    padding-top: 16px;
+    padding-bottom: 12px;
+  }
+  .game-container--cprin-question .content-image-image {
+    max-height: 25vh;
+  }
+  .game-container--cprin-question .content-buttons--cprin-prev {
+    padding-top: 2px;
+  }
+}
+
+@media screen and (max-height: 620px) {
+  .game-container--cprin-question .content-image-image {
+    max-height: 21vh;
+  }
 }
 
 .game-container--compact {
