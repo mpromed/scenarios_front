@@ -1049,7 +1049,11 @@ const doAction = async (actionArg) => {
   // Ветвление по накопленному баллу (ЦПРИН): scoreRanges присутствует только у специально
   // сгенерированных кнопок, для всех остальных сценариев это условие никогда не выполняется.
   if (action.name === 'moveToStep' && Array.isArray(action.scoreRanges) && action.scoreRanges.length) {
-    const score = Number(globalStore.cprinScore) || 0
+    // Округляем ТЕМ ЖЕ способом, что и показ балла на экране результата (ContentResult).
+    // Коэффициенты тем дробные (1.2), поэтому ~79% сумм получаются дробными, а границы
+    // диапазонов в ТЗ целые: сырые 35.6 или 16.4 не попадали НИ В ОДИН диапазон и уходили
+    // на запасной шаг — то есть ребёнку с задержкой показывалась «норма».
+    const score = Math.round(Number(globalStore.cprinScore) || 0)
     const matched = action.scoreRanges.find((r) => score >= r.min && score <= r.max)
     if (matched) {
       action = { ...action, internalId: matched.internalId }
