@@ -127,12 +127,6 @@
         class="game-content"
         :class="{ 'game-content--corridor-fullscreen': isCorridorFullscreenLayout }"
       >
-        <button
-          v-if="cprinPrevQuestionId"
-          type="button"
-          class="cprin-prev-question"
-          @click="goPrevCprinQuestion"
-        >Предыдущий вопрос</button>
         <component
           v-for="content in actualView.content"
           :key="`${step}-${content.id}`"
@@ -143,6 +137,12 @@
             @action="doAction($event)"
             @chooseAction="chooseAction($event)"
           />
+        <!-- «Предыдущий вопрос» (ТЗ-дополнение-2, п.5) — в общем ряду кнопок под
+             вариантами ответа. Классы штатные, чтобы кнопка выглядела как «Назад»
+             и «Далее» на остальных шагах. -->
+        <div v-if="cprinPrevQuestionId" class="content-buttons content-buttons--cprin-prev">
+          <div class="content-buttons-item" @click="goPrevCprinQuestion">Предыдущий вопрос</div>
+        </div>
       </div>
     </div>
   </div>
@@ -2388,22 +2388,12 @@ onBeforeUnmount(() => {
    Что чиним: карточка держала min-height 50% экрана, и под кнопками оставалась
    пустая половина окна; текст при этом растягивался на всю ширину (на широком
    мониторе — больше 1400px в строке), читать такое неудобно. */
-/* «Предыдущий вопрос» (ТЗ-2, п.5) — по макету: синяя кнопка справа над вопросом.
-   Рендерится только на вопросах ЦПРИН (см. cprinPrevQuestionId). */
-.cprin-prev-question {
-  align-self: flex-end;
-  margin-bottom: 6px;
-  padding: 8px 18px;
-  border: none;
-  border-radius: 18px;
-  background: #00ADD9;
-  color: #fff;
-  font-family: Montserrat, sans-serif;
-  font-size: 14px;
-  cursor: pointer;
-}
-.cprin-prev-question:hover {
-  background: #0095bb;
+/* Ряд с «Предыдущий вопрос» (ТЗ-2, п.5): сама кнопка — штатная .content-buttons-item,
+   тут только убираем растяжку и лишние отступы, чтобы она села вплотную под
+   вариантами ответа, а не улетала в низ карточки. */
+.content-buttons--cprin-prev {
+  flex-grow: 0;
+  padding-top: 4px;
 }
 
 .game-container--compact {
