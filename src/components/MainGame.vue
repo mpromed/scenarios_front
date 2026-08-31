@@ -158,6 +158,7 @@ import api, { apiClient, extractSessionIdFromTestResponse, setToken, setSession 
 import { sendStatistics, sendUserStatistics } from '@/Services/statistics';
 import { createScenarioAutoplayRunner } from '@/Services/scenarioAutoplay'
 import { buildCprinDynamicHtml } from '@/Services/cprinDynamicList'
+import { roundCprinScore } from '@/Services/cprinScore'
 import gameDataJSON from '@/data/data.json'
 import ModalWarning from '@/components/ModalWarning.vue'
 import ModalHint from '@/components/ModalHint.vue'
@@ -1030,7 +1031,7 @@ const sendFeedback = async () => {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               age_branch: globalStore.cprinScoreBranch,
-              score: Math.round(Number(globalStore.cprinScore) || 0),
+              score: roundCprinScore(globalStore.cprinScore),
               max_score: Math.round(Number(globalStore.cprinScoreMax) || 0) || null,
               rating: contentFeedback.value.rating,
               text: contentFeedback.value.feedbackText,
@@ -1049,11 +1050,11 @@ const doAction = async (actionArg) => {
   // Ветвление по накопленному баллу (ЦПРИН): scoreRanges присутствует только у специально
   // сгенерированных кнопок, для всех остальных сценариев это условие никогда не выполняется.
   if (action.name === 'moveToStep' && Array.isArray(action.scoreRanges) && action.scoreRanges.length) {
-    // Округляем ТЕМ ЖЕ способом, что и показ балла на экране результата (ContentResult).
+    // Тем же способом, что и показ балла на экране результата (см. cprinScore.js).
     // Коэффициенты тем дробные (1.2), поэтому ~79% сумм получаются дробными, а границы
     // диапазонов в ТЗ целые: сырые 35.6 или 16.4 не попадали НИ В ОДИН диапазон и уходили
     // на запасной шаг — то есть ребёнку с задержкой показывалась «норма».
-    const score = Math.round(Number(globalStore.cprinScore) || 0)
+    const score = roundCprinScore(globalStore.cprinScore)
     const matched = action.scoreRanges.find((r) => score >= r.min && score <= r.max)
     if (matched) {
       action = { ...action, internalId: matched.internalId }

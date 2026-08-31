@@ -4,6 +4,7 @@
 
 <script setup>
 import { useGlobalStore } from '@/stores/globalStore.js'
+import { roundCprinScore } from '@/Services/cprinScore.js'
 import { computed } from 'vue'
 
 const props = defineProps(['componentData', 'testStyle'])
@@ -18,7 +19,7 @@ const isPointsMode = computed(() => {
 const result = computed(() => {
   if (isPointsMode.value) {
     const d = props.componentData
-    const score = Math.round(Number(globalStore.cprinScore) || 0)
+    const score = roundCprinScore(globalStore.cprinScore)
     const max = Number(d.pointsMax) || 0
     globalStore.cprinScoreMax = max
     return `${score} баллов из возможных ${max} баллов`
