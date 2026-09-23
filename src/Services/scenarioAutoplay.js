@@ -63,6 +63,35 @@ export function getNextButtonActionFromContent(content) {
   return picked?.action ?? null
 }
 
+/**
+ * Кнопка, которой отправляется ответ на вопрос.
+ *
+ * Обычный порядок навигации (moveToStep > next) здесь не годится: на шаге с вопросом
+ * «Назад» часто оформлен как moveToStep на шаг-хаб (осмотр), а «Далее» — как next с
+ * checkQuestion. По навигационному приоритету выбиралась именно «Назад»: ответ уходил
+ * без проверки, шаг не засчитывался, а автопроход возвращало на хаб — и дальше он
+ * ходил по кругу «хаб → вопрос → хаб».
+ *
+ * Поэтому берём ту кнопку, которая реально проверяет вопрос (checkQuestion), и только
+ * если такой нет — обычную «вперёд». Кнопки «назад» не берём никогда.
+ */
+export function pickAnswerSubmitAction(content) {
+  const normalized = collectButtonsListsFromContent(content)
+    .map((button) => normalizeNavAction(button?.action))
+    .filter((action) => action?.name && action.name !== 'previous')
+
+  const byName = (list, name) => list.find((a) => a.name === name) ?? null
+  const checking = normalized.filter((a) => a.checkQuestion === true)
+
+  return (
+    byName(checking, 'next') ||
+    byName(checking, 'moveToStep') ||
+    checking[0] ||
+    byName(normalized, 'next') ||
+    null
+  )
+}
+
 /** Как ContentCorridor.vue: двери с blurLabel отключены. */
 export function isCorridorDoorInteractive(door) {
   if (!door || typeof door !== 'object') return false
@@ -427,7 +456,7 @@ export function createScenarioAutoplayRunner(deps) {
     const answersData = answersBlock?.componentData
     if (answersBlock && answersData && !answersData.isComplete) {
       const wantsHintPhase = !skipHintPhase && answersData.hints && Number(answersData.totalHints) >= 1
-      const nextAction = getNextButtonActionFromContent(content)
+      const nextAction = pickAnswerSubmitAction(content)
       const submit = async () => {
         const base = nextAction ? { ...nextAction } : { name: 'next', checkQuestion: true }
         if (base.name === 'next' && base.checkQuestion !== false) {
@@ -437,7 +466,11 @@ export function createScenarioAutoplayRunner(deps) {
       }
 
       let wrong = 0
+      // Если после отправки нас увело на другой шаг, добивать подсказку нечем и незачем:
+      // продолжать — значит вхолостую слать действия в уже покинутый шаг.
+      const stepAtAnswer = getStep()
       while (running && wantsHintPhase && !isModalHintVisible() && wrong < maxWrongHintAttempts) {
+        if (getStep() !== stepAtAnswer) break
         setWrongSelection(answersData)
         await nextTick(() => {})
         await submit()
@@ -449,7 +482,7 @@ export function createScenarioAutoplayRunner(deps) {
 
       await closeHintModalAfterDelay()
 
-      if (running && !answersData.isComplete) {
+      if (running && !answersData.isComplete && getStep() === stepAtAnswer) {
         setCorrectSelection(answersData)
         await nextTick(() => {})
         syncSingleAnswerSideEffects(answersData, chooseAction, doAction)
