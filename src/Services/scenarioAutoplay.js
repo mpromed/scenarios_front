@@ -7,6 +7,13 @@
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
+/**
+ * Пауза между тиками автопрохода — одна на оба режима (Q+W+T и Q+W+Y).
+ * Раньше у Q+W+T она была 450 мс против 200 мс у Q+W+Y, и прогон с неверными
+ * ответами тянулся вдвое дольше без всякой причины.
+ */
+export const AUTOPLAY_TICK_DELAY_MS = 200
+
 export function findContentBlocks(content, componentName) {
   if (!Array.isArray(content)) return []
   return content.filter((item) => item?.componentName === componentName)
@@ -322,7 +329,7 @@ export function createScenarioAutoplayRunner(deps) {
     nextTick = async (fn) => {
       fn()
     },
-    tickDelayMs = 450,
+    tickDelayMs = AUTOPLAY_TICK_DELAY_MS,
     maxTicks = 4000,
     maxWrongHintAttempts = 30,
     skipHintPhase = false,
@@ -369,10 +376,12 @@ export function createScenarioAutoplayRunner(deps) {
 
   const abortUser = () => terminate('manual')
 
-  /** Как нажатие «Понятно» в ModalHint: пауза 1 с, затем закрытие. */
+  /** Как нажатие «Понятно» в ModalHint: короткая пауза, затем закрытие.
+   *  Пауза — тот же тик, что и везде: секунда на каждую подсказку заметно
+   *  растягивала прогон, а ничего, кроме «дать модалке отрисоваться», она не делала. */
   const closeHintModalAfterDelay = async () => {
     if (!isModalHintVisible()) return
-    await sleep(1000)
+    await sleep(tickDelayMs)
     if (!running) return
     closeModalHint()
     await nextTick(() => {})

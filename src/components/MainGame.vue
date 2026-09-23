@@ -2046,7 +2046,6 @@ const scenarioAutoplay = createScenarioAutoplayRunner({
   closeModalHint,
   isModalHintVisible: () => modalHintVisible.value,
   nextTick,
-  tickDelayMs: 450,
   maxTicks: 4000,
   maxWrongHintAttempts: 30,
   onAutoplayStart: () => {
@@ -2078,7 +2077,6 @@ const scenarioAutoplayCorrect = createScenarioAutoplayRunner({
   closeModalHint,
   isModalHintVisible: () => modalHintVisible.value,
   nextTick,
-  tickDelayMs: 200,
   maxTicks: 4000,
   skipHintPhase: true,
   onAutoplayEnd: (info) => {
