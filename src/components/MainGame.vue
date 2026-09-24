@@ -461,6 +461,58 @@ function mergeContentImagesIntoLabReportForAllQuestions(questions) {
   }
 }
 
+/** Честная перетасовка (Фишер — Йетс). sort(() => Math.random() - 0.5) даёт
+ *  неравномерный результат: часть вопросов выпадала бы заметно чаще других. */
+function shuffleInPlace(list) {
+  for (let i = list.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1))
+    const tmp = list[i]
+    list[i] = list[j]
+    list[j] = tmp
+  }
+}
+
+/**
+ * Выборка вопросов по диапазонам из конструктора: в каждом диапазоне оставляем
+ * случайные N вопросов, остальные убираем. Вопросы уже отсортированы по seq_no,
+ * поэтому startRange/endRange — это позиции в списке, считая с единицы.
+ */
+function applyRandomQuestions() {
+  const config = testData.value.data.data.body?.randomQuestions
+  if (!config?.enableRandomQuestions || !Array.isArray(config.rangeList)) return
+
+  const questions = testData.value.data.data.questions
+
+  // По убыванию начала: вырезание ближе к концу не сдвигает позиции диапазонов,
+  // идущих раньше. Прежний компаратор сравнивал начало одного диапазона с концом
+  // другого и при двух и более диапазонах резал не те вопросы.
+  // Копия — чтобы не переупорядочивать настройку самого теста.
+  const ranges = [...config.rangeList].sort(
+    (a, b) => Number(b.startRange) - Number(a.startRange)
+  )
+
+  for (const range of ranges) {
+    const start = Number(range.startRange)
+    const end = Number(range.endRange)
+    const amount = Number(range.randomQuestionsAmout)
+
+    // Битый диапазон пропускаем целиком: лучше показать тест как есть, чем вырезать наугад.
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) continue
+    const from = start - 1
+    if (from < 0 || from >= questions.length) continue
+
+    const picked = questions.splice(from, end - start + 1)
+    shuffleInPlace(picked)
+    // Количество больше диапазона (или не задано) — оставляем диапазон целиком.
+    if (Number.isFinite(amount) && amount > 0 && amount < picked.length) {
+      picked.length = amount
+    }
+    questions.splice(from, 0, ...picked)
+  }
+
+  gameQuestions.value = questions
+}
+
 function sortQuestionsAndSetup() {
   // Состояние ЦПРИН-шкалы обнуляем при загрузке ЛЮБОГО сценария. Иначе после
   // прохождения чек-листа признак оставался в памяти, и следующий открытый в той же
@@ -476,17 +528,7 @@ function sortQuestionsAndSetup() {
     calculateContentAnswers()
   }
 
-  if (testData.value.data.data.body?.randomQuestions?.enableRandomQuestions) {
-    const rangeList = testData.value.data.data.body.randomQuestions.rangeList
-    rangeList.sort((a, b) => b.startRange - a.endRange)
-    for (let i = 0; i < rangeList.length; i++) {
-      const rangeLength = rangeList[i].endRange - rangeList[i].startRange + 1        
-      const tempRangeList = testData.value.data.data.questions.splice((rangeList[i].startRange - 1), rangeLength)
-      tempRangeList.sort(() => Math.random() - 0.5)
-      tempRangeList.splice(rangeList[i].randomQuestionsAmout)
-      testData.value.data.data.questions.splice((rangeList[i].startRange - 1), 0, ...tempRangeList)
-    }
-  }
+  applyRandomQuestions()
 
   mergeContentImagesIntoLabReportForAllQuestions(gameQuestions.value)
   
