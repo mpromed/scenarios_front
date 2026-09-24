@@ -492,19 +492,34 @@ function sortQuestionsAndSetup() {
   
   actualView.value = gameQuestions.value[step.value].body
 
-  if (testData.value.data.data.global_style) {
-    for (const key of Object.keys(testData.value.data.data.global_style)) {
-      if (testData.value.data.data.global_style[key]) {
-        testStyle.value[key] = testData.value.data.data.global_style[key]
+  // Оформление (стили + список литературы) отделено от сборки сценария намеренно.
+  // У теста без доп. параметров body приходит с бэка как null, и обращение к
+  // body.literatureParameters роняло sortQuestionsAndSetup, а с ним и startSession:
+  // не уходил стартовый ответ с startDate, не гасился оверлей ожидания платформы.
+  // Сессия держалась только на запасном ensurePlatformSessionId() при первом ответе.
+  try {
+    applyTestPresentation()
+  } catch (e) {
+    console.warn(SESSION_LOG, 'sortQuestionsAndSetup:presentation_failed', {
+      message: e?.message,
+    })
+  }
+}
+
+function applyTestPresentation() {
+  const data = testData.value?.data?.data
+
+  if (data?.global_style) {
+    for (const key of Object.keys(data.global_style)) {
+      if (data.global_style[key]) {
+        testStyle.value[key] = data.global_style[key]
       }
     }
   }
 
-  if (
-    testData.value.data.data.body.literatureParameters &&
-    testData.value.data.data.body.literatureParameters.showLiteratureReferences
-  ) {
-    literatureParams.value = testData.value.data.data.body.literatureParameters;
+  const literature = data?.body?.literatureParameters
+  if (literature && literature.showLiteratureReferences) {
+    literatureParams.value = literature
   }
 }
 
