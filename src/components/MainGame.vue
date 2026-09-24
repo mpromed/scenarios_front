@@ -135,7 +135,7 @@
             :testStyle="testStyle"
             :literatureParams="literatureParams"
             :componentData="content.componentData"
-            @action="doAction($event)"
+            @action="onUserAction($event)"
             @chooseAction="chooseAction($event)"
           />
         <!-- «Предыдущий вопрос» (ТЗ-дополнение-2, п.5) — в общем ряду кнопок под
@@ -154,7 +154,7 @@
       <chatMain
         :chatData="actualView.chatData"
         :testStyle="testStyle"
-        @action="doAction($event)"
+        @action="onUserAction($event)"
       />
     </div>
   </div>
@@ -196,9 +196,12 @@ const embedBootstrapTimedOut = ref(false)
 const embedBootstrapError = ref('')
 let embedBootstrapTimerId = null
 const numberTry = ref(1)
-const rightAnswers = ref(0)
-const wrongAnswers = ref(0)
-const isHint = ref(false)
+const actionInFlight = ref(false)
+// Счётчики верных/неверных живут в globalStore и выводятся из реестра отвеченных
+// вопросов. Локальных копий больше нет: раньше их было две, и в payload уходила
+// одна, а на экране показывалась другая.
+// isHint тоже больше не общий: подсказка — свойство конкретной попытки конкретного
+// вопроса, а общий флаг протекал между вопросами (ветка moveToStep его не сбрасывала).
 const modalHintVisible = ref(false)
 const modalHintData = ref({})
 const answerBeforeHint = ref()
@@ -404,21 +407,24 @@ watch(
   { immediate: true, deep: false }
 )
 
-const countAnswers = (isRight, isHint) => {
-
-  if(isRight){
+/**
+ * Записать результат вопроса в статистику.
+ *
+ * Все решающие значения приходят аргументами — снимками, снятыми ДО await'ов
+ * в checkQuestion. Раньше функция читала общие ref'ы numberTry и isHint уже после
+ * модалки и сетевого запроса, и повторный клик по «Проверить» успевал поднять
+ * numberTry с 1 до 2 — ответ терялся и не попадал ни в числитель, ни в знаменатель.
+ *
+ * Правило: засчитывается только первая попытка. Подсказка, показанная до неё,
+ * делает ответ неверным, но вопрос остаётся в знаменателе.
+ */
+const countAnswers = ({ questionKey, isRight, hintUsed, tryNo }) => {
+  if (isRight) {
     answerIndex.value++
   }
 
-  if(isHint == false && numberTry.value == 1){
-    if(isRight){
-      globalStore.rightAnswers += 1
-      rightAnswers.value += 1
-    } else {
-      globalStore.wrongAnswers += 1
-      wrongAnswers.value += 1
-    }
-  }
+  if (tryNo !== 1) return
+  globalStore.registerAnswer(questionKey, { isRight, hintUsed })
 }
 
 
@@ -521,6 +527,10 @@ function sortQuestionsAndSetup() {
   globalStore.cprinScoreBranch = null
   globalStore.cprinScoreMax = 0
   globalStore.cprinAnswerScores = {}
+  // Статистику ответов обнуляем здесь же. Функция вызывается из startSession при
+  // каждой загрузке сценария, включая «Пройти заново» в той же вкладке — раньше
+  // счётчики там не сбрасывались, и во вторую сессию уходила сумма двух прохождений.
+  globalStore.resetAnswers()
 
   gameQuestions.value = testData.value.data.data.questions.sort((a, b) => a.seq_no - b.seq_no)
  
@@ -981,6 +991,17 @@ const calculateContentAnswers = () => {
     };
 
 /** Бэкенд ждёт question_id; в части тестов в JSON только internal_id — иначе POST user/answers → 400 */
+/**
+ * Ключ вопроса для статистики: идентификатор шага + индекс блока на нём.
+ * Индекс нужен потому, что на одном шаге теоретически бывает несколько блоков
+ * с вопросами, и считать их одним вопросом нельзя.
+ */
+function resolveQuestionStatsKey(blockIndex) {
+  const question = gameQuestions.value?.[step.value]
+  const id = resolveQuestionIdForApi(question) ?? `step-${step.value}`
+  return `${id}:${blockIndex}`
+}
+
 function resolveQuestionIdForApi(question) {
   if (!question || typeof question !== 'object') return null
   return (
@@ -1086,8 +1107,8 @@ const componentId = (componentName) => {
 const closeSession = async () => {
   try {
     const payload = {
-      right_answers: rightAnswers.value,
-      wrong_answers: wrongAnswers.value,
+      right_answers: globalStore.rightAnswers,
+      wrong_answers: globalStore.wrongAnswers,
     }
     // В режиме курса бэку часто нужно course_id, иначе прогресс не обновляется в course.statuses.
     if (hasCompleteCourseContextQuery()) {
@@ -1287,7 +1308,6 @@ const doAction = async (actionArg) => {
         actualView.value = gameQuestions.value[step.value].body
         stepHistory.value.push(gameQuestions.value[step.value].internal_id)
 
-        isHint.value = false // NEW NEW
         return
         
       } else {
@@ -1308,7 +1328,6 @@ const doAction = async (actionArg) => {
     checkClose(action)
     step.value += 1
     actualView.value = gameQuestions.value[step.value].body
-    isHint.value = false // NEW NEW
       startTimer()
   }
 
@@ -1473,6 +1492,31 @@ const doAction = async (actionArg) => {
   // }
 }
 
+/**
+ * Точка входа для кликов пользователя по кнопкам сценария.
+ *
+ * Пока действие в работе, повторные клики игнорируются: между проверкой ответа,
+ * модалкой и сетевым запросом проходит около секунды, и второй клик успевал
+ * запустить проверку того же вопроса заново — попытка поднималась с 1 до 2,
+ * и ответ терялся для статистики.
+ *
+ * Кнопки модалок и внутренние вызовы doAction идут напрямую, мимо обёртки:
+ * они срабатывают как раз тогда, когда внешнее действие ещё висит в await,
+ * и блокировать их нельзя — сценарий остановится.
+ */
+const onUserAction = async (actionArg) => {
+  if (actionInFlight.value) {
+    console.warn(SESSION_LOG, 'doAction:ignored_while_in_flight', { name: actionArg?.name })
+    return
+  }
+  actionInFlight.value = true
+  try {
+    await doAction(actionArg)
+  } finally {
+    actionInFlight.value = false
+  }
+}
+
 const chooseAction = (action) => {
   answerAction.value = action
 }
@@ -1491,11 +1535,17 @@ const checkQuestion = async () => {
     if (actualView.value.content[i].componentName === 'ContentAnswers' && (!actualView.value.content[i].componentData.isComplete || actualView.value.content[i].componentData.scoreBranch)) {
       actualView.value.content[i].componentData.numberTry = actualView.value.content[i].componentData.numberTry? actualView.value.content[i].componentData.numberTry + 1 :1
       numberTry.value = actualView.value.content[i].componentData.numberTry
+      // Снимок попытки и ключ вопроса берём СЕЙЧАС, до любых await. Ниже идут
+      // модалка и сетевой запрос — за это время общие ref'ы успевают измениться,
+      // и статистика, посчитанная по ним, теряла ответы.
+      const tryNo = actualView.value.content[i].componentData.numberTry
+      const questionKey = resolveQuestionStatsKey(i)
 
       let contentIsCheked = false
+      let hintUsed = false
       if (actualView.value.content[i].componentData.answerCollections && actualView.value.content[i].componentData.answerCollections.length > 0) {
         contentIsCheked = await checkCollections(actualView.value.content[i].componentData) // Проверяем правильность
-        await checkAnswerHints(actualView.value.content[i].componentData, contentIsCheked)  // Проверяем на подсказку
+        hintUsed = await checkAnswerHints(actualView.value.content[i].componentData, contentIsCheked)  // Проверяем на подсказку
         let answerList = actualView.value.content[i].componentData.answersList.filter(x => x.isChecked).map(x => x.answerText)
 
           await sendingAnswer(
@@ -1503,15 +1553,14 @@ const checkQuestion = async () => {
             "questionText": actualView.value.content[i].componentData.questionText,
             "answers": answerList,
             "isRight": contentIsCheked,
-            "numberTry": numberTry.value,
-            "isHint": isHint.value,
+            "numberTry": tryNo,
+            "isHint": hintUsed,
           }
         )
-        isHint.value = false
       }
       else {
         contentIsCheked = await checkAnswersNew(actualView.value.content[i].componentData)
-        await checkAnswerHints(actualView.value.content[i].componentData, contentIsCheked)  // Проверяем на подсказку
+        hintUsed = await checkAnswerHints(actualView.value.content[i].componentData, contentIsCheked)  // Проверяем на подсказку
         applyCprinScore(actualView.value.content[i].componentData)
         let answerList = actualView.value.content[i].componentData.answersList.filter(x => x.isChecked).map(x => x.answerText)
 
@@ -1520,8 +1569,8 @@ const checkQuestion = async () => {
             "questionText": actualView.value.content[i].componentData.questionText,
             "answers": answerList,
             "isRight": contentIsCheked,
-            "numberTry": numberTry.value,
-            "isHint": isHint.value,
+            "numberTry": tryNo,
+            "isHint": hintUsed,
           }
         )
       }
@@ -1529,8 +1578,7 @@ const checkQuestion = async () => {
       if(contentIsCheked){
           actualView.value.content[i].componentData.isComplete = true
         }
-        countAnswers(contentIsCheked, isHint.value)
-        isHint.value = false
+        countAnswers({ questionKey, isRight: contentIsCheked, hintUsed, tryNo })
         return contentIsCheked 
     }
 
@@ -1867,9 +1915,14 @@ const checkAnswers = async (answersData) => {
 }
 
 //Проверить на подсказки
+/**
+ * Показать подсказку, если она положена на этой попытке.
+ * Возвращает true, если подсказка была показана — вызывающий сам решает, что с этим
+ * делать. Раньше функция писала в общий ref isHint, и признак протекал на соседние
+ * вопросы: ветка moveToStep его не сбрасывала.
+ */
 const checkAnswerHints = async (answersData, isRight) => {
     if (answersData.hints && (answersData.numberTry >= answersData.totalHints)) {
-    isHint.value = true
     let modalAction = {}
     if(!isRight) {
       modalAction = await openModalWarning(answersData.hintWarning)
@@ -1917,11 +1970,9 @@ const checkAnswerHints = async (answersData, isRight) => {
     //   answersData.answersList = answersData.answersList.map(x => ({...x, isChecked: x.isRight}))
     //   answersData.isComplete = true
     // }
-    if(answersData.totalHints == answersData.numberTry){
-      isHint.value = false
-    }
+    return true
   }
-  // return false
+  return false
 }
 
 //Проверить секции

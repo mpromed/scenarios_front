@@ -3,8 +3,37 @@ import { defineStore } from 'pinia'
 
 export const useGlobalStore = defineStore('globalStore', () => {
   const originalAnswerCollections = ref(null)
-  const rightAnswers = ref(0)
-  const wrongAnswers = ref(0)
+
+  // Реестр отвеченных вопросов: { [ключ вопроса]: { isRight, hintUsed } }.
+  // Раньше здесь были два накопительных счётчика, и каждый вызов countAnswers их
+  // увеличивал. Из-за этого повторный клик по «Проверить» мог как потерять ответ,
+  // так и посчитать его дважды, а «Пройти заново» в той же вкладке уносило в новую
+  // сессию сумму двух прохождений. Реестр хранит по одной записи на вопрос, поэтому
+  // числитель и знаменатель ВЫВОДЯТСЯ, а не накапливаются.
+  const answeredQuestions = ref({})
+
+  const answeredTotal = computed(() => Object.keys(answeredQuestions.value).length)
+  const rightAnswers = computed(
+    () => Object.values(answeredQuestions.value).filter((a) => a.isRight).length
+  )
+  const wrongAnswers = computed(() => answeredTotal.value - rightAnswers.value)
+
+  /**
+   * Записать результат вопроса. Засчитывается ТОЛЬКО первая попытка, и только один
+   * раз: вопрос, уже попавший в реестр, повторно не трогаем.
+   * Подсказка до первой проверки = неверный ответ, но вопрос остаётся в знаменателе.
+   */
+  function registerAnswer(questionKey, { isRight, hintUsed }) {
+    const key = String(questionKey ?? '')
+    if (!key || key in answeredQuestions.value) return false
+    answeredQuestions.value[key] = { isRight: Boolean(isRight) && !hintUsed, hintUsed: Boolean(hintUsed) }
+    return true
+  }
+
+  function resetAnswers() {
+    answeredQuestions.value = {}
+  }
+
   const contentAnswersCount = ref()
 
   // Взвешенная сумма баллов ЦПРИН (и любых будущих сценариев с числовой шкалой ответов).
@@ -22,8 +51,12 @@ export const useGlobalStore = defineStore('globalStore', () => {
 
   return {
     originalAnswerCollections,
+    answeredQuestions,
+    answeredTotal,
     wrongAnswers,
     rightAnswers,
+    registerAnswer,
+    resetAnswers,
     contentAnswersCount,
     cprinScore,
     cprinScoreBranch,
