@@ -30,7 +30,8 @@ const result = computed(() => {
   if (!total) return '0%'
   const percent = (right / total) * 100
   if (!Number.isFinite(percent)) return '0%'
-  return `${percent.toFixed(0)}%`
+  // До десятых — то же округление, что в «Моих результатах» и «Истории» платформы.
+  return `${percent.toFixed(1)}%`
 })
 
 const resultStyle = computed(() => {
