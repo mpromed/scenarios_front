@@ -169,6 +169,7 @@ import { sendStatistics, sendUserStatistics } from '@/Services/statistics';
 import { createScenarioAutoplayRunner } from '@/Services/scenarioAutoplay'
 import { buildCprinDynamicHtml } from '@/Services/cprinDynamicList'
 import { roundCprinScore } from '@/Services/cprinScore'
+import { createReviewNavigation } from '@/Services/reviewNavigation'
 import gameDataJSON from '@/data/data.json'
 import ModalWarning from '@/components/ModalWarning.vue'
 import ModalHint from '@/components/ModalHint.vue'
@@ -197,6 +198,7 @@ const embedBootstrapError = ref('')
 let embedBootstrapTimerId = null
 const numberTry = ref(1)
 const actionInFlight = ref(false)
+const reviewBootReady = ref(false)
 // Счётчики верных/неверных живут в globalStore и выводятся из реестра отвеченных
 // вопросов. Локальных копий больше нет: раньше их было две, и в payload уходила
 // одна, а на экране показывалась другая.
@@ -921,6 +923,7 @@ onBeforeMount(() => {
 
 //Загрузка с бэка
 const getTestData = async (iSstartAgain) => {
+  reviewBootReady.value = false
   logSession('getTestData:begin', { iSstartAgain: Boolean(iSstartAgain) })
   try {
     if (route.query.is_game === 'true') {
@@ -977,6 +980,8 @@ const getTestData = async (iSstartAgain) => {
       status: error?.response?.status,
       data: error?.response?.data,
     })
+  } finally {
+    reviewBootReady.value = true
   }
 }
 
@@ -2371,6 +2376,33 @@ const isDevStepCorridor = (question) => {
   return content.some((item) => item?.componentName === 'ContentCorridor')
 }
 
+const reviewNavigation = createReviewNavigation({
+  win: window,
+  enabled: () => isGame.value && !isPlatformLikeRoute(),
+  getTestId: () => route.params.id,
+  getQuestions: () => gameQuestions.value,
+  isReady: () => reviewBootReady.value,
+  isBusy: () => actionInFlight.value || scenarioAutoplay.isRunning() || scenarioAutoplayCorrect.isRunning(),
+  navigate: async (internalId) => {
+    // Preview navigation deliberately skips answer submission and scoring.
+    const index = gameQuestions.value.findIndex(q => Number(q.internal_id) === internalId)
+    stopTimer()
+    closeDevStepPicker()
+    closeModalWarning()
+    modalHintVisible.value = false
+    answerAction.value = undefined
+    step.value = index
+    actualView.value = gameQuestions.value[index].body
+    if (stepHistory.value.at(-1) !== internalId) stepHistory.value.push(internalId)
+    startTimer()
+    await nextTick()
+    scrollToTop()
+    document.querySelector('.game-container')?.scrollTo(0, 0)
+  }
+})
+onBeforeMount(() => reviewNavigation.start())
+watch([gameQuestions, actualView, reviewBootReady], () => reviewNavigation.announce())
+
 // const shuffleAnswers = () => {
 //   if (componentData.answersList) {
 //     for (let i = componentData.answersList.length - 1; i > 0; i--) {
@@ -2411,6 +2443,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  reviewNavigation.stop()
   window.removeEventListener('message', onParentWindowMessage)
   clearEmbedBootstrapTimer()
   logSession('listener:postMessage_removed', {})
