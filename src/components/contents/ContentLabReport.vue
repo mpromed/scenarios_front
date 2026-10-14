@@ -362,17 +362,24 @@ const rowStyle = (textColor) => {
 
 .lab-report__note {
   margin-top: 12px;
-  font-size: 22px;
+  font-size: 24px;
+  font-weight: 500;
   line-height: 1.35;
+  color: v-bind('testStyle.textColor');
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #d7deea;
+  background: #ffffff;
   white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .lab-report__note--inline {
   margin-top: 0;
   padding: 8px 12px;
   border-radius: 10px;
-  border: 1px dashed #b8c6d8;
-  background: #eef3fa;
+  border: 1px solid #d7deea;
+  background: #ffffff;
   white-space: pre-line;
 }
 
@@ -418,7 +425,7 @@ const rowStyle = (textColor) => {
     min-width: 0;
   }
   .lab-report__note {
-    font-size: 16px;
+    font-size: 18px;
   }
   .lab-report__section {
     font-size: 18px;
