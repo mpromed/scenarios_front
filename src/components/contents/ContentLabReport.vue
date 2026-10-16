@@ -334,8 +334,8 @@ const rowStyle = (textColor) => {
 .lab-report__name {
   font-weight: 500;
   min-width: clamp(7rem, 18vw, 13rem);
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .lab-report__name--continuation {
