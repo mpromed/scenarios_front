@@ -244,6 +244,43 @@ const buttonClick = (action) => {
   width: 90%;
 }
 
+/* Обычные текстовые ответы должны сжиматься внутри кнопки. На средней ширине
+   уменьшаем боковые отступы, а на узкой панели используем одну колонку. */
+.answers-buttons-list:not(.answers-buttons-list--fluid) .answers-buttons-list-iiem,
+.answers-buttons-list:not(.answers-buttons-list--fluid) .answer-button {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.answers-buttons-list:not(.answers-buttons-list--fluid) .answer-button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.answers-buttons-list:not(.answers-buttons-list--fluid) .answer-button-text {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+@media screen and (max-width: 1000px) {
+  .answers-buttons-list:not(.answers-buttons-list--fluid) .answer-button-text {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+@media screen and (max-width: 760px) {
+  .answers-buttons-list:not(.answers-buttons-list--fluid) {
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
+    width: 100%;
+  }
+  .answers-buttons-list:not(.answers-buttons-list--fluid) .answer-button-text {
+    width: 100%;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
 /* --- Адаптивная раскладка кнопок (componentData.responsiveColumns) ---
    Включается только для шагов, где флаг явно проставлен в JSON (сейчас — ЦПРИН).
    Все селекторы ниже начинаются с .answers-buttons-list--fluid, поэтому на другие
