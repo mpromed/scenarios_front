@@ -735,14 +735,20 @@ const playDoorClickSound = () => {
       audio.addEventListener('ended', finish, { once: true })
       audio.addEventListener('error', finish, { once: true })
 
+      // Playback itself can stay pending (media/network/browser suspension).
+      // Set the deadline before play(), so sound can never lock the door.
+      const playbackStartedAt = Date.now()
+      fallbackTimer = setTimeout(finish, 700)
       audio.play()
         .then(() => {
+          if (finished) return
+          clearTimeout(fallbackTimer)
           const durationMs = Number.isFinite(audio.duration) && audio.duration > 0
             ? Math.ceil(audio.duration * 1000)
             : 1400
           // Сокращаем блокирующую паузу перед переходом примерно в 3 раза.
           const shortenedDelayMs = Math.max(120, Math.ceil(durationMs / 3))
-          fallbackTimer = setTimeout(finish, shortenedDelayMs)
+          fallbackTimer = setTimeout(finish, Math.max(0, Math.min(700 - (Date.now() - playbackStartedAt), shortenedDelayMs)))
         })
         .catch(() => {
           finish()
