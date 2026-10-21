@@ -466,6 +466,22 @@ const buttonClick = (action) => {
   }
 }
 
+/* Earlier single-column layout for ordinary text checkbox answers only. */
+@media screen and (max-width: 1100px) {
+  .content-answers .answers-checkboxes-list {
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
+  }
+  .content-answers .answers-checkboxes-list > li {
+    min-width: 0;
+  }
+  .content-answers .answers-checkboxes-list .answer-checkbox-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+}
+
 @media screen and (max-width: 1000px){
   .answers-image-checkboxes-list{
   flex-wrap: wrap;
