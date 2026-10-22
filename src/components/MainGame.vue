@@ -1927,6 +1927,8 @@ const checkAnswers = async (answersData) => {
  * вопросы: ветка moveToStep его не сбрасывала.
  */
 const checkAnswerHints = async (answersData, isRight) => {
+    // A correct retry does not display a hint and must not be logged as one.
+    if (isRight) return false
     if (answersData.hints && (answersData.numberTry >= answersData.totalHints)) {
     let modalAction = {}
     if(!isRight) {
