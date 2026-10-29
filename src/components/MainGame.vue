@@ -112,7 +112,7 @@
     <div
     v-if="actualView&&gameQuestions[step].question_type_id!==5"
     class="game-wrapper"
-    :class="{ 'game-wrapper--corridor-fullscreen': isCorridorFullscreenLayout }"
+    :class="{ 'game-wrapper--corridor-fullscreen': isCorridorFullscreenLayout, 'game-wrapper--cprin-scroll': isCprinV5Scenario }"
     :style="gameWrapperStyle"
   >
     <div
@@ -121,8 +121,11 @@
         'game-container--corridor-fullscreen': isCorridorFullscreenLayout,
         'game-container--compact': isCompactLayout,
         'game-container--cprin-question': isCprinQuestionStep,
+        'game-container--cprin-v5': isCprinV5Question,
+        'cprin-v5-busy': isCprinV5Scenario && actionInFlight,
       }"
     >
+      <div v-if="sourceReviewEnabled && sourceReviewVisible" class="source-review-badge" role="status">Режим проверки источников · Z+X+C — выключить</div>
       <div
         v-if="actualView.content"
         class="game-content"
@@ -134,6 +137,8 @@
             :is="componentId(content.componentName)"
             :testStyle="testStyle"
             :literatureParams="literatureParams"
+              :sourceReviewEnabled="sourceReviewEnabled"
+              :sourceReviewVisible="sourceReviewVisible"
             :componentData="content.componentData"
             @action="onUserAction($event)"
             @chooseAction="chooseAction($event)"
@@ -141,6 +146,7 @@
         <!-- «Предыдущий вопрос» (ТЗ-дополнение-2, п.5) — в общем ряду кнопок под
              вариантами ответа. Классы штатные, чтобы кнопка выглядела как «Назад»
              и «Далее» на остальных шагах. -->
+        <div v-if="isCprinV5Scenario" class="cprin-v5-status" role="status" aria-live="polite">{{ cprinActionStatus }}</div>
         <div v-if="cprinPrevQuestionId" class="content-buttons content-buttons--cprin-prev">
           <div class="content-buttons-item" @click="goPrevCprinQuestion">Предыдущий вопрос</div>
         </div>
@@ -169,6 +175,8 @@ import { sendStatistics, sendUserStatistics } from '@/Services/statistics';
 import { createScenarioAutoplayRunner } from '@/Services/scenarioAutoplay'
 import { buildCprinDynamicHtml } from '@/Services/cprinDynamicList'
 import { roundCprinScore } from '@/Services/cprinScore'
+import { postCprinFeedback } from '@/Services/cprinFeedback'
+import { createSourceReviewChord, isSourceReviewEnabled } from '@/Services/reviewSources.js'
 import { createReviewNavigation } from '@/Services/reviewNavigation'
 import gameDataJSON from '@/data/data.json'
 import ModalWarning from '@/components/ModalWarning.vue'
@@ -190,6 +198,20 @@ const blockTime = ref()
 const totalTime = ref()
 
 const testData = ref()
+const sourceReviewVisible = ref(false)
+const sourceReviewEnabled = computed(() => isSourceReviewEnabled(testData.value?.data?.data))
+const sourceReviewTargets = [window]
+try { if (window.parent !== window && window.parent.location.origin === window.location.origin) sourceReviewTargets.push(window.parent) } catch {}
+const sourceReviewChord = createSourceReviewChord({
+  enabled: () => sourceReviewEnabled.value,
+  toggle: () => { sourceReviewVisible.value = !sourceReviewVisible.value },
+  targets: sourceReviewTargets,
+})
+watch(() => testData.value?.data?.data?.id, () => { sourceReviewVisible.value = false; sourceReviewChord.reset() })
+watch(sourceReviewEnabled, () => { sourceReviewVisible.value = false; sourceReviewChord.reset() })
+onMounted(() => sourceReviewChord.start())
+onBeforeUnmount(() => sourceReviewChord.stop())
+
 const isPlatform = ref(false)
 const isGame = ref(false)
 /** Ожидание JWT платформы (оверлей / таймаут). */
@@ -336,10 +358,15 @@ const cprinPrevQuestionId = computed(() => {
  * ноутбучных экранах, и кнопка уезжала под срез карточки.
  */
 const isCprinQuestionStep = computed(() => cprinPrevQuestionId.value > 0)
+const isCprinV5Question = computed(() => (actualView.value?.content || []).some(c => c.componentName === 'ContentAnswers' && c.componentData?.cprinVersion === 5))
+const isCprinV5Scenario = computed(() => (gameQuestions.value || []).some(q => (q.body?.content || []).some(c => c.componentName === 'ContentAnswers' && c.componentData?.cprinVersion === 5)))
+const cprinActionStatus = ref('')
 
 const goPrevCprinQuestion = () => {
   if (!cprinPrevQuestionId.value) return
-  doAction({ name: 'moveToStep', internalId: cprinPrevQuestionId.value, checkQuestion: false })
+  const action = { name: 'moveToStep', internalId: cprinPrevQuestionId.value, checkQuestion: false }
+  if (isCprinV5Scenario.value) onUserAction(action)
+  else doAction(action)
 }
 
 /** Шаг с коридором: без «окна» game-container, картинка на весь экран (остальные блоки шага — сверху/снизу) */
@@ -623,6 +650,10 @@ function needsWaitForParentBootstrap() {
  */
 function isLikelyConstructorPreviewShell() {
   if (isPlatformLikeRoute()) return false
+  // An explicitly public game also runs inside QA embeds without a course JWT.
+  // Keep the constructor handshake for embeds that did not request public mode.
+  const publicMode = String(route.query.is_game ?? '').trim().toLowerCase()
+  if (['true', '1', 'yes', 'y'].includes(publicMode)) return false
   try {
     if (typeof window === 'undefined') return false
     if (window.opener && window.opener !== window) return true
@@ -1048,6 +1079,10 @@ async function ensurePlatformSessionId(reason = '') {
 }
 
 async function sendingAnswer (data) {
+  // Anonymous CPRIN is a local screening questionnaire, not a learner course.
+  // The legacy anonymous /answers endpoint returns 500 and delays every click.
+  // Keep course statistics and the dedicated feedback service unchanged.
+  if (isCprinV5Scenario.value && String(route.query.is_game) === 'true' && !isPlatformLikeRoute()) return
   // if(isGame.value) return
   const qid = resolveQuestionIdForApi(gameQuestions.value?.[step.value])
   // Платформенный режим определяем по query, а не по isPlatform.value,
@@ -1147,7 +1182,7 @@ const checkClose = async (action) => {
 
     setTimeout(() => {
       try {
-        window.parent.postMessage("getReward");
+        window.parent.postMessage("getReward", "*");
 
       } catch (e) {
 
@@ -1195,7 +1230,8 @@ const sendFeedback = async () => {
       const feedbackApiBase = import.meta.env?.VITE_CPRIN_FEEDBACK_API
       if (feedbackApiBase && globalStore.cprinScoreBranch) {
         try {
-          await fetch(`${feedbackApiBase.replace(/\/$/, '')}/api/feedback`, {
+          const request = isCprinV5Scenario.value ? async (url, options) => postCprinFeedback(url, JSON.parse(options.body)) : fetch
+          await request(`${feedbackApiBase.replace(/\/$/, '')}/api/feedback`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -1209,6 +1245,10 @@ const sendFeedback = async () => {
           })
         } catch (e) {
           console.error(SESSION_LOG, 'sendFeedback:cprin_service_error', { message: e?.message })
+          if (isCprinV5Scenario.value) {
+            feedbackSentForStep.value = null
+            throw e
+          }
         }
       }
 }
@@ -1484,7 +1524,7 @@ const doAction = async (actionArg) => {
       window.parent.postMessage("closeFrame");
     }
     if(isGame.value) {
-      window.parent.postMessage("getReward");
+      window.parent.postMessage("getReward", "*");
     }
   }
 
@@ -1515,10 +1555,15 @@ const onUserAction = async (actionArg) => {
     return
   }
   actionInFlight.value = true
+  if (isCprinV5Scenario.value) cprinActionStatus.value = 'Обрабатываем…'
   try {
     await doAction(actionArg)
+  } catch (error) {
+    if (!isCprinV5Scenario.value) throw error
+    cprinActionStatus.value = 'Не удалось отправить данные. Проверьте соединение и повторите нажатие.'
   } finally {
     actionInFlight.value = false
+    if (cprinActionStatus.value === 'Обрабатываем…') cprinActionStatus.value = ''
   }
 }
 
@@ -2462,6 +2507,8 @@ onBeforeUnmount(() => {
 </script>
 
 <style>
+.source-review-badge{position:fixed;right:12px;top:12px;z-index:9999;background:#164c72;color:white;padding:8px 14px;border-radius:8px;font:14px/1.4 system-ui;pointer-events:none}
+
 
 .embed-bootstrap-overlay {
   position: fixed;
@@ -3010,6 +3057,10 @@ html, body {
 .game-container{
   display: flex;
   justify-content: center;
+  /* Без flex-start карточка растягивает .game-content на свою высоту: содержимое
+     уезжает за край внутреннего блока, а сам контейнер считает, что всё поместилось,
+     и не прокручивается — кнопки «Закрыть»/«Далее» становились недоступны. */
+  align-items: flex-start;
 
   background-color: v-bind("testStyle.windowBackgroundColor");
 
@@ -3042,6 +3093,8 @@ html, body {
     max-height: 100dvh;
     min-height: 100dvh;
     height: 100dvh;
+    /* Коридор занимает весь экран, поэтому картинку растягиваем как раньше. */
+    align-items: stretch;
   }
 .game-content{
 
@@ -3051,11 +3104,15 @@ html, body {
   width: 90%;
   height: auto;
   min-height: auto;
-  overflow-y: visible;
+  /* Только visible по обеим осям: пара «overflow-x: hidden» + «overflow-y: visible»
+     по спецификации превращает y в auto, и внутри карточки появлялся второй,
+     невидимый скролл вместо прокрутки самой карточки. По горизонтали обрезает
+     .game-container. */
+  overflow: visible;
+  max-width: 100%;
   padding: 0;
   margin: 0;
   box-sizing: border-box;
-  overflow-x: hidden;
   justify-content: flex-start;
   padding-bottom: 16px;
 }
@@ -3072,6 +3129,8 @@ html, body {
     padding: 0;
     align-items: center;
     height: auto;
+    /* Базовые 60vh на телефоне держали пустое место под короткими ответами. */
+    min-height: auto;
     box-sizing: border-box;
     overflow-y: visible;
   }
@@ -3095,3 +3154,6 @@ html, body {
 
 }
 </style>
+
+<style src="../styles/cprin-v5.css"></style>
+<style src="../styles/cprin-scroll.css"></style>

@@ -1,0 +1,45 @@
+/* One touch scroller for every screen of the explicitly opted-in CPRIN v5. */
+.game-wrapper--cprin-scroll {
+  height:100vh;
+  height:100dvh;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  box-sizing:border-box;
+  padding:12px 0;
+  padding:max(12px,env(safe-area-inset-top)) 0 max(12px,env(safe-area-inset-bottom));
+  overflow:hidden;
+  touch-action:pan-y;
+  overscroll-behavior-y:none;
+}
+.game-wrapper--cprin-scroll > .game-container {
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+  align-items:stretch;
+  flex:0 1 auto;
+  height:auto;
+  min-height:0;
+  max-height:calc(100vh - 24px);
+  max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  box-sizing:border-box;
+  overflow-x:hidden;
+  overflow-y:auto;
+  touch-action:pan-y;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.game-wrapper--cprin-scroll > .game-container > .game-content {
+  flex:0 0 auto;
+  width:100%;
+  height:auto;
+  min-height:0;
+  max-height:none;
+  justify-content:flex-start;
+  overflow:visible;
+}
+.game-wrapper--cprin-scroll > .game-container > .game-content > * {
+  flex-shrink:0;
+}

@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "dev:1574": "vite --port 1574 --strictPort",
+    "dev:cprin-preview": "VITE_BASE_URL=http://localhost:4310/api/v1/ VITE_CPRIN_FEEDBACK_API= vite --port 5180 --strictPort",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs --fix --ignore-path .gitignore",

@@ -24,6 +24,11 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api-tech2/, '/api/v1'),
       },
+      '/api-dev2': {
+        target: 'https://dev2.med-game.ru',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api-dev2/, '/api/v1'),
+      },
     },
   },
   base: ''

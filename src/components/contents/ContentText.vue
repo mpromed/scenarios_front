@@ -8,14 +8,17 @@
 
 <script setup>
 import { computed } from 'vue'
+import { renderReviewSources } from '@/Services/reviewSources.js'
 import { formatRationaleHtml } from '@/utils/formatRationaleHtml.js'
 
-const props = defineProps(['componentData', 'testStyle'])
+const props = defineProps(['componentData', 'testStyle', 'sourceReviewEnabled', 'sourceReviewVisible'])
 
-const displayHtml = computed(() => formatRationaleHtml(props.componentData?.text || ''))
+const displayHtml = computed(() => renderReviewSources(formatRationaleHtml(props.componentData?.text || ''), props.componentData?.reviewSources, props.sourceReviewEnabled, props.sourceReviewVisible))
 </script>
 
 <style>
+.content-text .review-source{border-left:3px solid #164c72;padding-left:10px;overflow-wrap:anywhere}
+
 .content-text{
   font-family: Montserrat;
   font-size: 18px;

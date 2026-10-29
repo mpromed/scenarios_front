@@ -1,0 +1,25 @@
+/* Explicit ContentAnswers.cprinVersion=5 only. Other scenarios keep their layout. */
+.game-container--cprin-v5 {padding:18px 30px 20px;min-height:0;max-width:1100px}
+.game-container--cprin-v5 .game-content {gap:10px;height:auto;max-width:100%;min-width:0}
+.game-container--cprin-v5 .content-text {padding:0;margin:0}
+.game-container--cprin-v5 .cprin-domain-label-v5 {font-size:14px;line-height:1.4;font-weight:400;text-align:left}
+.game-container--cprin-v5 .content-title {font-size:30px;line-height:1.3;margin:6px 0 0;height:auto;max-width:100%;min-width:0}
+.game-container--cprin-v5 .content-title span {display:inline}
+.game-container--cprin-v5 .content-images {padding:0;margin:0;flex:0 0 auto}
+.game-container--cprin-v5 .content-image-item {padding:0;margin:0;display:flex;align-items:center;justify-content:center}
+.game-container--cprin-v5 .content-image-image {width:auto!important;max-width:100%;height:auto;max-height:clamp(200px,39vh,400px);object-fit:contain}
+.game-container--cprin-v5 .content-answers {padding:0;margin-top:0;flex:0 0 auto;min-width:0}
+.game-container--cprin-v5 .answers-buttons-list {margin-top:0;padding:0;min-width:0}
+.game-container--cprin-v5 .answers-buttons-list-iiem {min-width:0;white-space:normal;overflow-wrap:break-word;height:auto;min-height:52px}
+.game-container--cprin-v5 .content-buttons--cprin-prev {padding-top:2px;flex:0 0 auto}
+.game-container--cprin-v5 .cprin-v5-status:empty {display:none}
+.cprin-v5-status {width:100%;text-align:center;font-size:14px;line-height:1.5;color:#305861}
+.cprin-v5-busy .content-answers,.cprin-v5-busy .content-buttons {pointer-events:none;opacity:.7}
+@media(max-width:700px){
+ .game-container--cprin-v5 {width:94%;padding:14px 14px 18px}
+ .game-container--cprin-v5 .content-title {font-size:22px;line-height:1.35;margin:2px 0}
+ .game-container--cprin-v5 .cprin-domain-label-v5 {font-size:12px}
+ .game-container--cprin-v5 .content-image-image {max-height:clamp(180px,34vh,300px)}
+ .game-container--cprin-v5 .game-content {gap:8px}
+ .game-container--cprin-v5 .content-buttons-item {min-height:44px;white-space:normal;height:auto;line-height:1.3;padding:12px}
+}
