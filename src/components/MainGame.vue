@@ -1,5 +1,9 @@
 <template>
   <div>
+    <div v-if="questSaveError" class="quest-save-error" role="status">
+      Не удалось сохранить прохождение. Проверьте соединение.
+      <button @click="persistQuest(questFinishRequested)">Повторить сохранение</button>
+    </div>
     <ModalWarning
     v-if="showModalWarning"
     :text="modalWarningData.text"
@@ -172,6 +176,7 @@ import { useRouter, useRoute } from 'vue-router'
 import api, { apiClient, extractSessionIdFromTestResponse, setToken, setSession } from '@/api'
 // import telegramService from '@/Services/telegramService'
 import { sendStatistics, sendUserStatistics } from '@/Services/statistics';
+import { gameQuestContext, saveGameQuest } from '@/Services/gameQuestBackend'
 import { createScenarioAutoplayRunner } from '@/Services/scenarioAutoplay'
 import { buildCprinDynamicHtml } from '@/Services/cprinDynamicList'
 import { roundCprinScore } from '@/Services/cprinScore'
@@ -213,7 +218,7 @@ onMounted(() => sourceReviewChord.start())
 onBeforeUnmount(() => sourceReviewChord.stop())
 
 const isPlatform = ref(false)
-const isGame = ref(false)
+const isGame = ref(true)
 /** Ожидание JWT платформы (оверлей / таймаут). */
 const embedBootstrapTimedOut = ref(false)
 const embedBootstrapError = ref('')
@@ -239,6 +244,32 @@ const authData = ref({})
 const step = ref(0)
 const userStep = ref(0)
 const actualView = ref()
+const questSaveError = ref(false)
+const questContext = computed(() => gameQuestContext(route.query, route.params.id))
+let questSaved = false, questFinished = false, questFinishRequested = false, questSaving = null, questRetry
+async function persistQuest(finish = false) {
+  if (!questContext.value) return
+  questFinishRequested = questFinishRequested || finish
+  if (questFinished || (questSaved && !questFinishRequested)) return
+  if (questSaving) { await questSaving; if (questFinishRequested && !questFinished && !questSaveError.value) return persistQuest(true); return }
+  const current = gameQuestions.value?.[step.value]
+  if (step.value !== gameQuestions.value?.length - 1 || Number(current?.internal_id) !== questContext.value.finalStepId) return
+  clearTimeout(questRetry)
+  const phase = questFinishRequested ? 'finish' : 'final-step'
+  questSaving = (async () => {
+    try {
+      await saveGameQuest(questContext.value, phase, current.internal_id)
+      questSaved = true; questFinished = phase === 'finish'; questSaveError.value = false
+    } catch {
+      questSaveError.value = true
+      questRetry = setTimeout(() => { void persistQuest(questFinishRequested) }, 5000)
+    }
+  })()
+  try { await questSaving } finally { questSaving = null }
+}
+watch(() => actualView.value, () => { void persistQuest() }, { flush: 'post' })
+onBeforeUnmount(() => clearTimeout(questRetry))
+
 const testStyle = ref({
   "backgroundImage": "https://ec888558-9aef-47ea-b714-138f4c46d9f3.selstorage.ru/files/style10/bg_office_small.jpg",
   "windowBorderColor": "#FFFFFF",
@@ -636,7 +667,7 @@ function hasCompleteCourseContextQuery() {
  * Иначе плеер дергает GET test/:id (часто 404 для тестов, доступных только внутри курса).
  */
 function isPlatformLikeRoute() {
-  return isPlatformQueryEnabled() || hasCompleteCourseContextQuery()
+  return false
 }
 
 /** Ждём postMessage с JWT только в режиме платформы (examination_front iframe). */
@@ -649,6 +680,7 @@ function needsWaitForParentBootstrap() {
  * На части стендов GET test/:id без Bearer → 404; ждём JWT из конструктора по postMessage.
  */
 function isLikelyConstructorPreviewShell() {
+  if (isGame.value) return false
   if (isPlatformLikeRoute()) return false
   // An explicitly public game also runs inside QA embeds without a course JWT.
   // Keep the constructor handshake for embeds that did not request public mode.
@@ -724,12 +756,12 @@ function burstRequestScenarioPlayerTokenFromParent() {
   const send = () => {
     const msg = { type: 'REQUEST_SCENARIO_PLAYER_TOKEN' }
     try {
-      if (window.opener && window.opener !== window) window.opener.postMessage(msg, '*')
+      if (window.opener && window.opener !== window) void 0
     } catch {
       /* noop */
     }
     try {
-      if (window.parent && window.parent !== window) window.parent.postMessage(msg, '*')
+      if (window.parent && window.parent !== window) void 0
     } catch {
       /* noop */
     }
@@ -751,10 +783,10 @@ function notifyParentReady() {
     isPlatform: isPlatformLikeRoute(),
   })
   try {
-    if (hasParent) window.parent.postMessage(msg, '*')
+    if (hasParent) void 0
   } catch (e) { console.warn(SESSION_LOG, 'notifyParentReady:parent_postMessage_failed', String(e)) }
   try {
-    if (hasOpener) window.opener.postMessage(msg, '*')
+    if (hasOpener) void 0
   } catch (e) { console.warn(SESSION_LOG, 'notifyParentReady:opener_postMessage_failed', String(e)) }
 }
 
@@ -943,14 +975,7 @@ const onParentWindowMessage = async (event) => {
   }
 }
 
-onBeforeMount(() => {
-  window.addEventListener('message', onParentWindowMessage)
-  notifyParentReady()
-  burstRequestScenarioPlayerTokenFromParent()
-  logSession('listener:postMessage_registered', {
-    href: typeof window !== 'undefined' ? window.location?.href : '',
-  })
-})
+
 
 //Загрузка с бэка
 const getTestData = async (iSstartAgain) => {
@@ -1182,7 +1207,7 @@ const checkClose = async (action) => {
 
     setTimeout(() => {
       try {
-        window.parent.postMessage("getReward", "*");
+        void persistQuest(true);
 
       } catch (e) {
 
@@ -1521,10 +1546,10 @@ const doAction = async (actionArg) => {
     if (isPlatform.value) {
       await closeSession()
       //Закрыть фрейм (если на одном домене)
-      window.parent.postMessage("closeFrame");
+      void 0;
     }
     if(isGame.value) {
-      window.parent.postMessage("getReward", "*");
+      void persistQuest(true);
     }
   }
 
@@ -2174,15 +2199,7 @@ const postEmbedAutoplay = (type, payload = {}) => {
       ? decodeRouteParentOrigin()
       : '*'
   try {
-    window.parent?.postMessage(
-      {
-        source: EMBED_AUTOPLAY_MSG_SOURCE,
-        type,
-        testId: tid,
-        ...payload
-      },
-      targetOrigin
-    )
+    return // Backend-only player: no iframe message transport.
   } catch (err) {
     console.warn('[MainGame] embed postMessage', err)
   }
@@ -2192,7 +2209,7 @@ const postEmbedAutoplay = (type, payload = {}) => {
 function scheduleAutoplayClose(delayMs = 2000) {
   if (!isScenarioPlayerInIframe()) return
   setTimeout(() => {
-    try { window.parent?.postMessage({ type: 'AUTOPLAY_COMPLETE' }, '*') } catch { /* noop */ }
+    try { void 0 } catch { /* noop */ }
   }, delayMs)
 }
 
@@ -2491,9 +2508,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   reviewNavigation.stop()
-  window.removeEventListener('message', onParentWindowMessage)
+
   clearEmbedBootstrapTimer()
-  logSession('listener:postMessage_removed', {})
   if (devAutoplayFromQueryTimeoutId != null) {
     clearTimeout(devAutoplayFromQueryTimeoutId)
     devAutoplayFromQueryTimeoutId = null
@@ -3157,3 +3173,7 @@ html, body {
 
 <style src="../styles/cprin-v5.css"></style>
 <style src="../styles/cprin-scroll.css"></style>
+
+<style scoped>
+.quest-save-error{position:fixed;bottom:16px;left:16px;right:16px;z-index:100000;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding:14px;background:#fff4d8;border-radius:14px;color:#27384a;font:16px/1.4 sans-serif;box-shadow:0 2px 12px #0003}.quest-save-error button{padding:10px 16px;border:0;border-radius:12px;background:#3973c5;color:white;font:inherit;cursor:pointer}
+</style>
